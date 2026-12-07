@@ -1,0 +1,394 @@
+package com.modstudio.app.data
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import com.modstudio.app.model.ApkMetadata
+import com.modstudio.app.model.OverlayMetadata
+import com.modstudio.app.model.PatchJob
+import com.modstudio.app.model.PatchJobStatus
+import com.modstudio.app.model.PatchStatus
+import com.modstudio.app.patcher.ApkInputValidator
+import com.modstudio.app.patcher.ApkInspector
+import com.modstudio.app.patcher.ApkPatchRunner
+import com.modstudio.app.patcher.FileHasher
+import com.modstudio.app.patcher.OverlayPackage
+import com.modstudio.app.patcher.SigningIdentityStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+
+class StudioRepository(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val jobStore = JobStore(appContext)
+    private val runner = ApkPatchRunner(SigningIdentityStore(appContext.filesDir))
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val activeJobs = ConcurrentHashMap<String, Job>()
+
+    init {
+        cleanupStaleBuildFiles()
+    }
+
+    val jobs: StateFlow<List<PatchJob>> = jobStore.jobs
+
+    suspend fun inspectUri(uri: Uri): ApkMetadata = withContext(Dispatchers.IO) {
+        val directory = File(appContext.cacheDir, "inspection").apply { mkdirs() }
+        val temporary = File.createTempFile("inspect-", ".apk", directory)
+        try {
+            validateProviderSize(uri, ApkInputValidator.MAX_APK_BYTES, "APK")
+            copyUriToFile(uri, temporary, ApkInputValidator.MAX_APK_BYTES, "APK")
+            ApkInspector.inspect(temporary) { ensureActive() }
+        } finally {
+            temporary.delete()
+        }
+    }
+
+    suspend fun inspectOverlayUri(uri: Uri): OverlayMetadata = withContext(Dispatchers.IO) {
+        val directory = File(appContext.cacheDir, "inspection").apply { mkdirs() }
+        val temporary = File.createTempFile("overlay-", ".zip", directory)
+        try {
+            validateProviderSize(uri, OverlayPackage.MAX_TOTAL_BYTES, "Overlay ZIP")
+            copyUriToFile(uri, temporary, OverlayPackage.MAX_TOTAL_BYTES, "Overlay ZIP")
+            OverlayPackage.open(temporary) { ensureActive() }.use { overlay ->
+                OverlayMetadata(
+                    fileName = queryDisplayName(uri) ?: temporary.name,
+                    entryCount = overlay.entryCount,
+                    totalSizeBytes = overlay.totalSizeBytes,
+                    entries = overlay.entries.map { it.name },
+                )
+            }
+        } finally {
+            temporary.delete()
+        }
+    }
+
+    fun startBuild(
+        uri: Uri,
+        targetId: String,
+        selectedPatchIds: Set<String>,
+        removedPermissions: Set<String>,
+        overlayUri: Uri? = null,
+    ): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val initialJob = PatchJob(
+            id = id,
+            targetId = targetId,
+            sourceFileName = queryDisplayName(uri) ?: "app.apk",
+            packageName = "pending",
+            versionName = "pending",
+            versionCode = 0L,
+            patchIds = selectedPatchIds.sorted(),
+            removedPermissions = removedPermissions.sorted(),
+            overlayName = overlayUri?.let { queryDisplayName(it) ?: "overlay.zip" },
+            status = PatchJobStatus.Queued,
+            progress = 0,
+            message = "Waiting for APK import",
+            createdAt = now,
+        )
+        runBlocking { jobStore.upsert(initialJob) }
+
+        val job = scope.launch {
+            var input: File? = null
+            var overlayInput: File? = null
+            try {
+                val inputFile = File(appContext.filesDir, "inputs/$id.apk").apply {
+                    parentFile?.mkdirs()
+                }
+                input = inputFile
+                update(initialJob.copy(status = PatchJobStatus.Inspecting, progress = 3, message = "Importing APK"))
+                validateProviderSize(uri, ApkInputValidator.MAX_APK_BYTES, "APK")
+                copyUriToFile(uri, inputFile, ApkInputValidator.MAX_APK_BYTES, "APK")
+
+                val metadata = ApkInspector.inspect(inputFile) { ensureActive() }
+                update(
+                    initialJob.copy(
+                        packageName = metadata.packageName,
+                        versionName = metadata.versionName,
+                        versionCode = metadata.versionCode,
+                        status = PatchJobStatus.Inspecting,
+                        progress = 10,
+                        message = "Inspected ${metadata.packageName} ${metadata.versionName}",
+                    ),
+                )
+
+                var overlayExpandedBytes = 0L
+                if (overlayUri != null) {
+                    val overlayFile = File(appContext.filesDir, "inputs/$id.overlay.zip").apply {
+                        parentFile?.mkdirs()
+                    }
+                    overlayInput = overlayFile
+                    update(
+                        (jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob).copy(
+                            status = PatchJobStatus.Inspecting,
+                            progress = 12,
+                            message = "Importing asset overlay",
+                        ),
+                    )
+                    validateProviderSize(overlayUri, OverlayPackage.MAX_TOTAL_BYTES, "Overlay ZIP")
+                    copyUriToFile(overlayUri, overlayFile, OverlayPackage.MAX_TOTAL_BYTES, "Overlay ZIP")
+                    val overlayMetadata = OverlayPackage.open(overlayFile) { ensureActive() }.use { overlay ->
+                        overlayExpandedBytes = overlay.totalSizeBytes
+                        OverlayMetadata(
+                            fileName = queryDisplayName(overlayUri) ?: overlayFile.name,
+                            entryCount = overlay.entryCount,
+                            totalSizeBytes = overlay.totalSizeBytes,
+                            entries = overlay.entries.map { it.name },
+                        )
+                    }
+                    update(
+                        (jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob).copy(
+                            status = PatchJobStatus.Inspecting,
+                            progress = 15,
+                            message = "Validated ${overlayMetadata.entryCount} overlay files",
+                            overlayName = overlayMetadata.fileName,
+                            overlayEntries = overlayMetadata.entryCount,
+                        ),
+                    )
+                }
+
+                validateRequest(targetId, selectedPatchIds, removedPermissions, metadata, overlayUri != null)
+                val outputName = buildString {
+                    append(metadata.packageName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                    append('-')
+                    append(metadata.versionName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                    append("-modstudio.apk")
+                }
+                val output = File(appContext.filesDir, "outputs/$id/$outputName")
+                val estimatedOutputBytes = inputFile.length() + overlayExpandedBytes + 16L * 1024L * 1024L
+                val requiredBytes = inputFile.length() + (overlayInput?.length() ?: 0L) +
+                    estimatedOutputBytes * 2L + 32L * 1024L * 1024L
+                check(appContext.filesDir.usableSpace > requiredBytes + requiredBytes / 4) {
+                    "Not enough free storage for the input, overlay, unsigned APK, and signed output"
+                }
+
+                update(
+                    (jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob).copy(
+                        status = PatchJobStatus.Patching,
+                        progress = 20,
+                        message = "Applying patches",
+                    ),
+                )
+
+                runner.run(
+                    source = inputFile,
+                    metadata = metadata,
+                    selectedPatchIds = selectedPatchIds,
+                    removedPermissions = removedPermissions,
+                    overlayFile = overlayInput,
+                    output = output,
+                    checkCancelled = { ensureActive() },
+                ) { stage, percent ->
+                    runBlocking {
+                        val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob
+                        if (current.status == PatchJobStatus.Cancelled) return@runBlocking
+                        if (current.progress == percent && current.message == stage) return@runBlocking
+                        update(
+                            current.copy(
+                                status = if (percent >= 85) PatchJobStatus.Signing else PatchJobStatus.Patching,
+                                progress = percent,
+                                message = stage,
+                            ),
+                        )
+                    }
+                }
+
+                val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob
+                val outputHash = FileHasher.sha256(output) { ensureActive() }
+                update(
+                    current.copy(
+                        status = PatchJobStatus.Completed,
+                        progress = 100,
+                        message = "Signed and verified",
+                        completedAt = System.currentTimeMillis(),
+                        outputPath = output.canonicalPath,
+                        outputSha256 = outputHash,
+                    ),
+                )
+            } catch (cancelled: CancellationException) {
+                val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob
+                update(
+                    current.copy(
+                        status = PatchJobStatus.Cancelled,
+                        message = "Cancelled",
+                        completedAt = System.currentTimeMillis(),
+                    ),
+                )
+                throw cancelled
+            } catch (error: Exception) {
+                val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob
+                update(
+                    current.copy(
+                        status = PatchJobStatus.Failed,
+                        message = "Build failed",
+                        error = error.message ?: error.javaClass.simpleName,
+                        completedAt = System.currentTimeMillis(),
+                    ),
+                )
+            } finally {
+                input?.delete()
+                overlayInput?.delete()
+                activeJobs.remove(id)
+            }
+        }
+
+        activeJobs[id] = job
+        if (job.isCompleted) activeJobs.remove(id, job)
+        return id
+    }
+
+    fun cancelJob(id: String) {
+        activeJobs.remove(id)?.cancel()
+        runBlocking {
+            val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: return@runBlocking
+            if (current.isActive) {
+                jobStore.upsert(
+                    current.copy(
+                        status = PatchJobStatus.Cancelled,
+                        message = "Cancelled",
+                        completedAt = System.currentTimeMillis(),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun deleteJob(id: String) {
+        cancelJob(id)
+        runBlocking {
+            val job = jobStore.jobs.value.firstOrNull { it.id == id }
+            job?.outputPath?.let { File(it).delete() }
+            jobStore.remove(id)
+        }
+    }
+
+    fun clearFinished() {
+        runBlocking {
+            jobStore.jobs.value
+                .filterNot { it.isActive }
+                .forEach { job -> job.outputPath?.let { File(it).delete() } }
+            jobStore.clearFinished()
+        }
+    }
+
+    private suspend fun update(job: PatchJob) {
+        jobStore.upsert(job)
+    }
+
+    private fun cleanupStaleBuildFiles() {
+        File(appContext.filesDir, "inputs").listFiles()?.forEach { it.delete() }
+        File(appContext.filesDir, "outputs").walkTopDown()
+            .filter { it.isFile && it.name.endsWith(".unsigned.apk") }
+            .forEach { it.delete() }
+    }
+
+    private fun validateRequest(
+        targetId: String,
+        selectedPatchIds: Set<String>,
+        removedPermissions: Set<String>,
+        metadata: ApkMetadata,
+        hasOverlay: Boolean,
+    ) {
+        val target = BuiltInCatalog.target(targetId) ?: error("Unknown target app")
+        check(target.accepts(metadata.packageName)) {
+            "${metadata.packageName} does not match ${target.name}. Expected ${target.packageNames.joinToString()}."
+        }
+
+        check(selectedPatchIds.isNotEmpty()) { "Select at least one patch" }
+        val supported = BuiltInCatalog.patchesFor(targetId)
+            .filter { it.status == PatchStatus.Available }
+            .map { it.id }
+            .toSet()
+        val unsupported = selectedPatchIds - supported
+        check(unsupported.isEmpty()) {
+            "These patches are not implemented yet: ${unsupported.joinToString()}"
+        }
+
+        check(removedPermissions.isEmpty() || "core.permissions" in selectedPatchIds) {
+            "Select the permission remover when permissions are queued for removal"
+        }
+        val undeclared = removedPermissions - metadata.permissions.toSet()
+        check(undeclared.isEmpty()) {
+            "Selected permissions are not declared by this APK: ${undeclared.joinToString()}"
+        }
+
+        check(("core.asset_overlay" in selectedPatchIds) == hasOverlay) {
+            "Select the asset overlay patch exactly when an overlay ZIP is provided"
+        }
+    }
+
+    private fun validateProviderSize(uri: Uri, maxBytes: Long, label: String) {
+        val size = querySize(uri) ?: return
+        if (size > 0) {
+            require(size <= maxBytes) { "$label is larger than the safety limit" }
+            check(appContext.cacheDir.usableSpace > size + 32L * 1024L * 1024L) {
+                "Not enough free space to import $label"
+            }
+        }
+    }
+
+    private fun querySize(uri: Uri): Long? {
+        val projection = arrayOf(OpenableColumns.SIZE)
+        return runCatching {
+            appContext.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (index >= 0 && !cursor.isNull(index)) cursor.getLong(index) else null
+                } else {
+                    null
+                }
+            }
+        }.getOrNull()
+    }
+
+    private suspend fun copyUriToFile(
+        uri: Uri,
+        destination: File,
+        maxBytes: Long,
+        label: String,
+    ) {
+        val input = appContext.contentResolver.openInputStream(uri)
+            ?: error("Could not open the selected $label")
+        input.use { source ->
+            destination.outputStream().use { output ->
+                val buffer = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val read = source.read(buffer)
+                    if (read < 0) break
+                    if (read == 0) continue
+                    total += read
+                    require(total <= maxBytes) { "$label is larger than the safety limit" }
+                    output.write(buffer, 0, read)
+                }
+            }
+        }
+    }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        val projection = arrayOf(OpenableColumns.DISPLAY_NAME)
+        return runCatching {
+            appContext.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) cursor.getString(index) else null
+                } else {
+                    null
+                }
+            }
+        }.getOrNull()
+    }
+}
