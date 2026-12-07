@@ -73,11 +73,19 @@ jobs:
           mkdir -p output
           if ! ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "$PATCH_SET" \
             2>&1 | tee facebook-mod-build.log; then
-            message="$(tail -n 400 facebook-mod-build.log)"
-            message="${message//'%'/'%25'}"
-            message="${message//$'\r'/'%0D'}"
-            message="${message//$'\n'/'%0A'}"
-            echo "::error title=Facebook mod build failed::$message"
+            # GitHub truncates each check annotation to roughly 4 KiB. Emit the
+            # useful tail in separate annotations so a patch failure is not lost.
+            python3 - facebook-mod-build.log <<'PY'
+          import pathlib
+          import sys
+
+          text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")[-16000:]
+          chunk_size = 3500
+          chunks = [text[i:i + chunk_size] for i in range(0, len(text), chunk_size)] or [""]
+          for index, chunk in enumerate(chunks, 1):
+              chunk = chunk.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=Facebook mod build failed ({index}/{len(chunks)})::{chunk}")
+          PY
             exit 1
           fi
 
@@ -102,4 +110,5 @@ jobs:
           path: |
             facebook-mod-build.log
             output/*.log
+            output/patch-report.json
           if-no-files-found: ignore
