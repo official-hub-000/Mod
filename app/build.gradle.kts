@@ -1,3 +1,6 @@
+import java.net.URI
+import java.util.zip.ZipFile
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -92,7 +95,7 @@ val prepareFacebookPatches by tasks.registering {
         if (!bundle.isFile || bundle.length() != facebookPatchBundleSize) {
             val temporary = bundle.resolveSibling(bundle.name + ".part")
             temporary.delete()
-            val connection = java.net.URI(facebookPatchBundleUrl).toURL().openConnection()
+            val connection = URI(facebookPatchBundleUrl).toURL().openConnection()
             connection.connectTimeout = 30_000
             connection.readTimeout = 120_000
             connection.getInputStream().use { input ->
@@ -103,7 +106,7 @@ val prepareFacebookPatches by tasks.registering {
             }
             check(temporary.renameTo(bundle)) { "Could not store the Hushfacebook bundle" }
         }
-        java.util.zip.ZipFile(bundle).use { zip ->
+        ZipFile(bundle).use { zip ->
             listOf("extensions/shared.mpe", "extensions/facebook.mpe").forEach { name ->
                 val entry = zip.getEntry(name) ?: error("Hushfacebook bundle is missing $name")
                 val target = resources.resolve(name)

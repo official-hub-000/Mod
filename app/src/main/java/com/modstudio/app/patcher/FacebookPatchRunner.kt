@@ -64,7 +64,7 @@ internal class FacebookPatchRunner(context: Context) {
                         checkCancelled()
                         result.exception?.let { throw PatchException("Facebook module '${result.patch.name}' failed", it) }
                         completed++
-                        onProgress(result.patch.name ?: "Facebook module", 10 + completed * 75 / selected.size)
+                        onProgress(result.patch.name ?: "Facebook module", (10 + completed * 75 / selected.size).coerceAtMost(90))
                     }
                 }
                 checkCancelled()
