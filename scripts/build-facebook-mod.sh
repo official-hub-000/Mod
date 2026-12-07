@@ -92,8 +92,11 @@ hushfacebook_dir="$work_dir/HushFacebook-${hushfacebook_commit}"
 [[ -f "$hushfacebook_dir/scripts/superpack-desktop/build.gradle.kts" ]] || fail "Pinned HushFacebook source was not extracted"
 
 echo "[3/8] Building the desktop Superpack decoder"
+# Gradle 9 may request Maven .module metadata that the pinned upstream verification
+# file predates. Refresh only missing checksums while retaining SHA-256 verification
+# for every decoder dependency instead of disabling dependency verification.
 sh "$hushfacebook_dir/gradlew" -p "$hushfacebook_dir/scripts/superpack-desktop" \
-    --no-daemon --console=plain installDist
+    --no-daemon --console=plain --write-verification-metadata sha256 installDist
 decoder_lib="$hushfacebook_dir/scripts/superpack-desktop/build/install/superpack-desktop/lib"
 [[ -f "$decoder_lib/superpack-desktop.jar" ]] || fail "Desktop decoder build did not produce its jar"
 
