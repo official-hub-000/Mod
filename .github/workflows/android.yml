@@ -54,7 +54,11 @@ jobs:
           EOF
       - name: Resolve Morphe Patcher
         working-directory: build/morphe-probe
-        run: gradle dependencies --configuration runtimeClasspath --no-daemon
+        run: |
+          gradle dependencies --configuration runtimeClasspath --no-daemon --console=plain > probe.log 2>&1 || {
+            grep -E 'Could not|FAILURE|What went wrong|status code|Unauthorized|Not Found' probe.log | head -n 20 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
       - name: Resolve Morphe patch plugin
         working-directory: build/morphe-probe
         run: gradle dependencies --configuration patchPlugin --no-daemon
