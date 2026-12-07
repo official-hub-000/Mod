@@ -84,7 +84,7 @@ object ApkZipEntryFactory {
             repeat(entryCount) {
                 require(centralOffset + 46 <= input.length()) { "Truncated ZIP central directory" }
                 input.seek(centralOffset)
-                check(readU32(input) == CENTRAL_DIRECTORY_SIGNATURE) { "Invalid ZIP central directory" }
+                require(readU32(input) == CENTRAL_DIRECTORY_SIGNATURE) { "Invalid ZIP central directory" }
 
                 input.seek(centralOffset + 10)
                 val method = readU16(input)
@@ -114,13 +114,13 @@ object ApkZipEntryFactory {
                         "Truncated ZIP local header"
                     }
                     input.seek(localHeaderOffset)
-                    check(readU32(input) == LOCAL_FILE_SIGNATURE) { "Invalid ZIP local header" }
+                    require(readU32(input) == LOCAL_FILE_SIGNATURE) { "Invalid ZIP local header" }
                     input.seek(localHeaderOffset + 26)
                     val localNameSize = readU16(input).toLong()
                     input.seek(localHeaderOffset + 28)
                     val localExtraSize = readU16(input).toLong()
                     val dataOffset = localHeaderOffset + LOCAL_FILE_HEADER_SIZE + localNameSize + localExtraSize
-                    check(dataOffset % alignment == 0L) {
+                    require(dataOffset % alignment == 0L) {
                         "Stored entry ${String(name, Charsets.UTF_8)} is not $alignment-byte aligned"
                     }
                 }
