@@ -41,7 +41,7 @@ jobs:
       - name: Run unit tests
         run: |
           ./gradlew :app:testDebugUnitTest --stacktrace --console=plain > unit-tests.log 2>&1 || {
-            grep -E '^e:|^FAILURE:|^\* What went wrong:|Module version|binary version|incompatible|Could not resolve|Could not find' unit-tests.log | head -n 30 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E '^e:|^FAILURE:|^\* What went wrong:|Module version|binary version|incompatible|Could not resolve|Could not find|maven.pkg|401|403|PKIX|status code' unit-tests.log | head -n 50 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
 
