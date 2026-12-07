@@ -169,7 +169,8 @@ object ScriptRuntime {
         } catch (error: RhinoException) {
             throw IllegalArgumentException("Module ${module.id}: ${describe(error)}", error)
         } catch (error: IllegalArgumentException) {
-            throw IllegalArgumentException("Module ${module.id}: ${error.message ?: "script error"}", error)
+            val detail = error.message ?: error.javaClass.simpleName
+            throw IllegalArgumentException("Module ${module.id}: $detail", error)
         } catch (error: Throwable) {
             throw IllegalArgumentException("Module ${module.id}: ${error.message ?: error.javaClass.simpleName}", error)
         } finally {
