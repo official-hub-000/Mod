@@ -12,57 +12,6 @@ permissions:
   packages: read
 
 jobs:
-  morphe-probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Create probe project
-        run: |
-          mkdir -p build/morphe-probe
-          cat > build/morphe-probe/settings.gradle <<'EOF'
-          rootProject.name = 'morphe-probe'
-          dependencyResolutionManagement {
-            repositories {
-              google()
-              mavenCentral()
-              maven {
-                name = 'GitHubPackages'
-                url = uri('https://maven.pkg.github.com/MorpheApp/registry')
-                credentials {
-                  username = providers.gradleProperty('gpr.user').getOrElse(System.getenv('GITHUB_ACTOR'))
-                  password = providers.gradleProperty('gpr.key').getOrElse(System.getenv('GITHUB_TOKEN'))
-                }
-              }
-              maven { url = uri('https://jitpack.io') }
-            }
-          }
-          EOF
-          cat > build/morphe-probe/build.gradle <<'EOF'
-          plugins { id 'java' }
-          repositories {}
-          dependencies {
-            implementation 'app.morphe:morphe-patcher:2.8.2'
-            patchPlugin 'app.morphe:morphe-patches-gradle-plugin:2.1.0'
-          }
-          EOF
-      - name: Resolve Morphe Patcher
-        working-directory: build/morphe-probe
-        run: |
-          gradle dependencies --configuration runtimeClasspath --no-daemon --console=plain > probe.log 2>&1 || {
-            grep -E 'Could not|FAILURE|What went wrong|status code|Unauthorized|Not Found' probe.log | head -n 20 | while IFS= read -r line; do echo "::error::$line"; done
-            exit 1
-          }
-      - name: Resolve Morphe patch plugin
-        working-directory: build/morphe-probe
-        run: gradle dependencies --configuration patchPlugin --no-daemon
-
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30

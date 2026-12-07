@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.apksig)
     implementation(libs.bouncycastle.bcpkix)
     implementation(libs.bouncycastle.bcprov)
+    implementation(libs.morphe.patcher)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

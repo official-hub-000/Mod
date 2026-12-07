@@ -12,6 +12,7 @@ apksig = "8.7.3"
 bouncyCastle = "1.78.1"
 junit = "4.13.2"
 json = "20240303"
+morphePatcher = "2.8.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,6 +36,7 @@ bouncycastle-bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", ver
 bouncycastle-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncyCastle" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 json = { group = "org.json", name = "json", version.ref = "json" }
+morphe-patcher = { group = "app.morphe", name = "morphe-patcher", version.ref = "morphePatcher" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
