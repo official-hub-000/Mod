@@ -167,7 +167,7 @@ object ScriptRuntime {
             api.sealObject()
             apply.call(cx, scope, scope, arrayOf(api))
         } catch (error: RhinoException) {
-            throw IllegalArgumentException("Module ${module.id}: ${error.message ?: "script error"}", error)
+            throw IllegalArgumentException("Module ${module.id}: ${describe(error)}", error)
         } catch (error: IllegalArgumentException) {
             throw IllegalArgumentException("Module ${module.id}: ${error.message ?: "script error"}", error)
         } catch (error: Throwable) {
@@ -190,7 +190,7 @@ object ScriptRuntime {
             cx.instructionObserverThreshold = OBSERVER_THRESHOLD
             compile(cx, module)
         } catch (error: RhinoException) {
-            throw IllegalArgumentException("${error.message ?: "Script error"}", error)
+            throw IllegalArgumentException(describe(error), error)
         } finally {
             Context.exit()
         }
@@ -198,6 +198,9 @@ object ScriptRuntime {
 
     private fun compile(cx: Context, module: ScriptModule): org.mozilla.javascript.Script =
         cx.compileString(module.source, module.id, 1, null)
+
+    private fun describe(error: RhinoException): String =
+        error.details()?.takeIf { it.isNotBlank() } ?: error.toString()
 
     private fun stringArg(args: Array<out Any?>?, index: Int, label: String): String =
         args?.getOrNull(index) as? String ?: error("Argument ${index + 1} must be a $label")
