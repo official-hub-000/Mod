@@ -59,10 +59,10 @@ object ApkInputValidator {
 
     private fun validateEntryName(entry: ZipEntry) {
         val name = entry.name
-            require(!name.startsWith("/") && !name.contains("\\") && '\u0000' !in name) {
-                "ZIP entry $name has an unsafe path"
-            }
-            require(':' !in name) { "ZIP entry $name has an unsafe path" }
+        require(!name.startsWith("/") && !name.contains("\\") && '\u0000' !in name) {
+            "ZIP entry $name has an unsafe path"
+        }
+        require(':' !in name) { "ZIP entry $name has an unsafe path" }
         val segments = name.split('/')
         require(segments.none { it == ".." }) { "ZIP entry $name has an unsafe path" }
     }
