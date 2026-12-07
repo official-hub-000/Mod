@@ -1,5 +1,6 @@
 package com.modstudio.app.data
 
+import com.modstudio.app.model.CustomModule
 import com.modstudio.app.model.PatchStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
