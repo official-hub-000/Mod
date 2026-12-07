@@ -34,7 +34,7 @@ object ApkSigner {
             .verify()
 
         check(verification.isVerified) {
-            verification.errors.joinToString("; ") { "${it.name}: ${it.message}" }
+            verification.errors.joinToString("; ") { it.toString() }
                 .ifBlank { "APK signature verification failed" }
         }
     }

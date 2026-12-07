@@ -32,23 +32,23 @@ object ApkZipEntryFactory {
             method = source.method
         }
 
-        if (method == ZipEntry.STORED) {
+        if (output.method == ZipEntry.STORED) {
             if (bytes != null) {
                 val crc = CRC32().apply { update(bytes) }
-                size = bytes.size.toLong()
-                compressedSize = bytes.size.toLong()
-                this.crc = crc.value
+                output.size = bytes.size.toLong()
+                output.compressedSize = bytes.size.toLong()
+                output.crc = crc.value
             } else {
                 require(source.size >= 0 && source.compressedSize >= 0) {
                     "Stored entry ${source.name} has no known size"
                 }
-                size = source.size
-                compressedSize = source.compressedSize
-                crc = source.crc
+                output.size = source.size
+                output.compressedSize = source.compressedSize
+                output.crc = source.crc
             }
 
-            val alignment = if (name.endsWith(".so", ignoreCase = true)) 16 * 1024 else 4
-            val nameSize = name.toByteArray(Charsets.UTF_8).size.toLong()
+            val alignment = if (output.name.endsWith(".so", ignoreCase = true)) 16 * 1024 else 4
+            val nameSize = output.name.toByteArray(Charsets.UTF_8).size.toLong()
             val dataOffset = currentOutputOffset + LOCAL_FILE_HEADER_SIZE + nameSize + originalExtra.size
             val remainder = (dataOffset % alignment).toInt()
             val minimumPadding = if (remainder == 0) 0 else alignment - remainder
@@ -56,13 +56,13 @@ object ApkZipEntryFactory {
             require(originalExtra.size + padding <= 0xffff) {
                 "ZIP extra field is too large for ${source.name}"
             }
-            extra = if (padding == 0) {
+            output.extra = if (padding == 0) {
                 originalExtra
             } else {
                 originalExtra + alignmentExtra(padding)
             }
         } else {
-            extra = originalExtra
+            output.extra = originalExtra
         }
 
         return output

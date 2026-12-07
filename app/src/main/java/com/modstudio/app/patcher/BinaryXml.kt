@@ -200,7 +200,7 @@ object BinaryXml {
                         continue
                     }
 
-                    val element = parseElement(xml, chunk.offset, pool)
+                    val element = parseElement(xml, chunk, pool)
                     if (element.name == "uses-permission" || element.name == "uses-permission-sdk-23") {
                         val permission = element.attributeValue("name")
                         if (permission in permissions) {
