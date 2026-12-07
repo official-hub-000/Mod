@@ -307,6 +307,32 @@ fun AppDetailScreen(
         }
 
         item { SectionTitle("2. Select patches", "Only implemented modules can be included in a build.") }
+        if (availablePatches.isNotEmpty()) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(
+                        onClick = {
+                            selectedPatchIds = availablePatches
+                                .filter { it.id != "core.asset_overlay" && it.defaultSelected }
+                                .map { it.id }
+                                .toSet()
+                        },
+                    ) { Text("Defaults") }
+                    TextButton(
+                        onClick = {
+                            selectedPatchIds = availablePatches
+                                .filter { it.id != "core.asset_overlay" }
+                                .map { it.id }
+                                .toSet()
+                        },
+                    ) { Text("Select all") }
+                    TextButton(onClick = { selectedPatchIds = emptySet() }) { Text("Clear") }
+                }
+            }
+        }
         if (availablePatches.isEmpty()) {
             item {
                 Text(

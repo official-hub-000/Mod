@@ -36,7 +36,10 @@ internal class FacebookPatchRunner(context: Context) {
         checkCancelled()
 
         val bundle = materializeBundle()
-        val optimizedDirectory = File(appContext.cacheDir, "facebook-dex-opt").apply { mkdirs() }
+        val optimizedDirectory = File(appContext.cacheDir, "facebook-dex-opt")
+        check(optimizedDirectory.isDirectory || optimizedDirectory.mkdirs()) {
+            "Could not create the Facebook DEX optimization directory"
+        }
         val patches = try {
             loadPatchesFromDex(setOf(bundle), optimizedDirectory)
                 .byPatchesFile
@@ -86,7 +89,8 @@ internal class FacebookPatchRunner(context: Context) {
     }
 
     private fun materializeBundle(): File {
-        val directory = File(appContext.filesDir, "facebook-patches").apply { mkdirs() }
+        val directory = File(appContext.filesDir, "facebook-patches")
+        check(directory.isDirectory || directory.mkdirs()) { "Could not create the Facebook module directory" }
         val name = "patches-${FacebookPatchCatalog.BUNDLE_VERSION}.mpp"
         val target = File(directory, name)
         if (target.isFile && target.length() == FACEBOOK_PATCH_BUNDLE_SIZE &&

@@ -49,7 +49,7 @@ Requirements:
 - Android SDK 35
 - Gradle wrapper 8.9
 
-Morphe Patcher 2.8.2 is built from its pinned upstream tag with its own Gradle 9.9.2 wrapper and published to Maven Local. This avoids requiring a GitHub Packages personal access token; the build uses only public source repositories. Run this once per machine (CI does it automatically):
+Morphe Patcher 2.8.2 is built from its pinned upstream tag with its own Gradle 9.9.2 wrapper and published to Maven Local. The bootstrap applies `scripts/morphe-patcher-unsigned.patch` to remove only the release GPG-signing block; Patcher source code is unchanged. This avoids requiring GitHub Packages credentials or a GPG key and uses only public source repositories. Run this once per machine (CI does it automatically):
 
 ```bash
 ./scripts/build-morphe-patcher.sh

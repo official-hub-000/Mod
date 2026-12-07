@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.net.URI
 import java.security.MessageDigest
 import java.util.zip.ZipFile
@@ -40,10 +41,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -71,6 +68,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 val facebookPatchBundleVersion = "0.27.0"
 val facebookPatchBundleUrl =
     "https://github.com/SysAdminDoc/HushFacebook/releases/download/v$facebookPatchBundleVersion/patches-$facebookPatchBundleVersion.mpp"
@@ -85,6 +88,7 @@ fun sha256(file: File): String = MessageDigest.getInstance("SHA-256")
 
 val prepareFacebookPatches by tasks.registering {
     outputs.cacheIf { false }
+    outputs.upToDateWhen { false }
     group = "build setup"
     description = "Downloads the pinned Hushfacebook bundle and exposes its extension resources to the app class loader."
     inputs.property("bundleUrl", facebookPatchBundleUrl)

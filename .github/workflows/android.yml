@@ -55,10 +55,24 @@ jobs:
           }
 
       - name: Run Android lint
-        run: ./gradlew :app:lintDebug --stacktrace
+        run: |
+          ./gradlew :app:lintDebug --stacktrace --console=plain > android-lint.log 2>&1 || {
+            {
+              grep -A25 '^\* What went wrong:' android-lint.log || true
+              grep -E '^e:|^FAILURE:|Error:|error:|Warning:|Could not|FAILED' android-lint.log || true
+            } | head -n 120 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: |
+          ./gradlew :app:assembleDebug --stacktrace --console=plain > assemble.log 2>&1 || {
+            {
+              grep -A25 '^\* What went wrong:' assemble.log || true
+              grep -E '^e:|^FAILURE:|Error:|error:|Could not|DUPLICATE|FAILED' assemble.log || true
+            } | head -n 120 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
