@@ -20,6 +20,8 @@
 - Binary XML structure validation and balanced permission-element removal
 - Cancellation and hard size limits during SAF imports, validation, and hashing
 - Central-directory-based stored-entry alignment verification
+- Split-APK bundle import, validation, patching, signing, and `.apks` output
+- Facebook mod catalog entries for independently selectable feed, ad, media, privacy, and appearance options
 
 ### Planned
 

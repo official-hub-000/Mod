@@ -6,7 +6,8 @@ This repository currently contains a working **prototype foundation**, not a fin
 
 ## What works now
 
-- Local APK import with the Android system file picker
+- Local APK and split-APK bundle import with the Android system file picker
+- Base/split bundle validation, rewriting, signing, and `.apks` output
 - Binary `AndroidManifest.xml` parsing
 - Package, version, SDK, activity, permission, and SHA-256 inspection
 - Universal permission-declaration removal, including `uses-permission-sdk-23`
@@ -68,7 +69,8 @@ app/src/main/java/com/modstudio/app/
 │   └── StudioRepository.kt     # Import, validation, and build orchestration
 ├── model/                      # App, patch, APK, and job models
 ├── patcher/
-│   ├── ApkInspector.kt         # APK and binary manifest inspection
+│   ├── ApkInspector.kt         # APK, bundle, and binary manifest inspection
+│   ├── ApkBundle.kt            # Split-APK bundle extraction and validation
 │   ├── ApkInputValidator.kt    # Size, path, entry-count, and ZIP-bomb checks
 │   ├── BinaryXml.kt            # Binary XML parser and chunk-preserving editor
 │   ├── OverlayPackage.kt       # Validated assets/ overlay ZIPs
