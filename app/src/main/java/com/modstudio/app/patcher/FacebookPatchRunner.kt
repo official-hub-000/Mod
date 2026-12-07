@@ -81,7 +81,11 @@ internal class FacebookPatchRunner(context: Context) {
         val directory = File(appContext.filesDir, "facebook-patches").apply { mkdirs() }
         val name = "patches-${FacebookPatchCatalog.BUNDLE_VERSION}.mpp"
         val target = File(directory, name)
-        if (target.isFile && target.length() == FACEBOOK_PATCH_BUNDLE_SIZE) return target
+        if (target.isFile && target.length() == FACEBOOK_PATCH_BUNDLE_SIZE &&
+            FileHasher.sha256(target) == FACEBOOK_PATCH_BUNDLE_SHA256
+        ) {
+            return target
+        }
 
         val temporary = File(directory, "$name.part")
         appContext.assets.open("facebook/$name").use { input ->
@@ -89,6 +93,9 @@ internal class FacebookPatchRunner(context: Context) {
         }
         check(temporary.length() == FACEBOOK_PATCH_BUNDLE_SIZE) {
             "Bundled Facebook adapter failed its size check"
+        }
+        check(FileHasher.sha256(temporary) == FACEBOOK_PATCH_BUNDLE_SHA256) {
+            "Bundled Facebook adapter failed its SHA-256 check"
         }
         if (!temporary.renameTo(target)) {
             temporary.copyTo(target, overwrite = true)
@@ -99,5 +106,6 @@ internal class FacebookPatchRunner(context: Context) {
 
     private companion object {
         const val FACEBOOK_PATCH_BUNDLE_SIZE = 11_372_884L
+        const val FACEBOOK_PATCH_BUNDLE_SHA256 = "4ada487d8d55480592fe2bfca601638f9bf953a02feee23cc4a394fe11e4ca99"
     }
 }

@@ -1,4 +1,5 @@
 import java.net.URI
+import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 plugins {
@@ -74,8 +75,13 @@ val facebookPatchBundleVersion = "0.27.0"
 val facebookPatchBundleUrl =
     "https://github.com/SysAdminDoc/HushFacebook/releases/download/v$facebookPatchBundleVersion/patches-$facebookPatchBundleVersion.mpp"
 val facebookPatchBundleSize = 11_372_884L
+val facebookPatchBundleSha256 = "4ada487d8d55480592fe2bfca601638f9bf953a02feee23cc4a394fe11e4ca99"
 val facebookAssetsDir = layout.buildDirectory.dir("generated/facebookAssets")
 val facebookResourcesDir = layout.buildDirectory.dir("generated/facebookResources")
+
+fun sha256(file: File): String = MessageDigest.getInstance("SHA-256")
+    .digest(file.readBytes())
+    .joinToString("") { "%02x".format(it) }
 
 val prepareFacebookPatches by tasks.registering {
     outputs.cacheIf { false }
@@ -83,6 +89,7 @@ val prepareFacebookPatches by tasks.registering {
     description = "Downloads the pinned Hushfacebook bundle and exposes its extension resources to the app class loader."
     inputs.property("bundleUrl", facebookPatchBundleUrl)
     inputs.property("bundleSize", facebookPatchBundleSize)
+    inputs.property("bundleSha256", facebookPatchBundleSha256)
     outputs.dir(facebookAssetsDir)
     outputs.dir(facebookResourcesDir)
     doLast {
@@ -92,7 +99,9 @@ val prepareFacebookPatches by tasks.registering {
         resources.mkdirs()
         val bundle = assets.resolve("facebook/patches-$facebookPatchBundleVersion.mpp")
         bundle.parentFile?.mkdirs()
-        if (!bundle.isFile || bundle.length() != facebookPatchBundleSize) {
+        if (!bundle.isFile || bundle.length() != facebookPatchBundleSize ||
+            sha256(bundle) != facebookPatchBundleSha256
+        ) {
             val temporary = bundle.resolveSibling(bundle.name + ".part")
             temporary.delete()
             val connection = URI(facebookPatchBundleUrl).toURL().openConnection()
@@ -103,6 +112,10 @@ val prepareFacebookPatches by tasks.registering {
             }
             check(temporary.length() == facebookPatchBundleSize) {
                 "Hushfacebook bundle size mismatch: expected $facebookPatchBundleSize bytes, got ${temporary.length()}"
+            }
+            val actualSha256 = sha256(temporary)
+            check(actualSha256 == facebookPatchBundleSha256) {
+                "Hushfacebook bundle SHA-256 mismatch: expected $facebookPatchBundleSha256, got $actualSha256"
             }
             check(temporary.renameTo(bundle)) { "Could not store the Hushfacebook bundle" }
         }

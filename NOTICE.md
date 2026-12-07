@@ -26,7 +26,7 @@ This project depends on third-party open-source components, including:
 - Gradle wrapper — Apache License 2.0
 - Android `apksig` — Apache License 2.0
 - Bouncy Castle — Bouncy Castle license
-- [Morphe Patcher](https://github.com/MorpheApp/morphe-patcher) 2.8.2 — GPL-3.0 with additional Section 7 branding conditions; see `app/src/main/resources/morphe-patcher-NOTICE.txt`
+- [Morphe Patcher](https://github.com/MorpheApp/morphe-patcher) 2.8.2 — GPL-3.0 with additional Section 7 branding conditions; built from the pinned public tag by `scripts/build-morphe-patcher.sh`, with notices in `app/src/main/resources/morphe-patcher-NOTICE.txt`
 - [Hushfacebook](https://github.com/SysAdminDoc/HushFacebook) 0.27.0 — GPL-3.0; its patch bundle and extension resources are packaged at build time, and its upstream notices are in `app/src/main/resources/facebook-patches-NOTICE.txt`
 
 Refer to each dependency's published license and source repository for complete terms. Dependency versions are declared in `gradle/libs.versions.toml` and the pinned Facebook bundle version is declared in `app/build.gradle.kts`.

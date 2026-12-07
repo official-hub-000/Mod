@@ -1,6 +1,7 @@
 package com.modstudio.app.data
 
 import app.morphe.patcher.patch.Patch
+import com.modstudio.app.patcher.FileHasher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +26,11 @@ class FacebookPatchCatalogTest {
     fun `pinned bundle contains every cataloged patch`() {
         val bundle = File(requireNotNull(System.getProperty("facebookPatchBundle")))
         assertTrue("Missing pinned Facebook bundle at $bundle", bundle.isFile)
+        assertEquals(11_372_884L, bundle.length())
+        assertEquals(
+            "4ada487d8d55480592fe2bfca601638f9bf953a02feee23cc4a394fe11e4ca99",
+            FileHasher.sha256(bundle).lowercase().replace(":", ""),
+        )
         val classNames = JarFile(bundle).use { jar ->
             jar.entries().asSequence()
                 .filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/versions/") }

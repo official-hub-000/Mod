@@ -49,7 +49,13 @@ Requirements:
 - Android SDK 35
 - Gradle wrapper 8.9
 
-The build downloads the pinned Hushfacebook `patches-0.27.0.mpp` release asset (11,372,884 bytes) from GitHub on a clean build, checks its size, and packages it with the two `.mpe` extension resources. GitHub network access is therefore required. CI uses `GITHUB_TOKEN` for the Morphe GitHub Packages dependency.
+Morphe Patcher 2.8.2 is built from its pinned upstream tag and published to Maven Local. This avoids requiring a GitHub Packages personal access token; the build uses only public source repositories. Run this once per machine (CI does it automatically):
+
+```bash
+./scripts/build-morphe-patcher.sh
+```
+
+The app build then downloads the pinned Hushfacebook `patches-0.27.0.mpp` release asset (11,372,884 bytes, SHA-256 `4ada487d8d55480592fe2bfca601638f9bf953a02feee23cc4a394fe11e4ca99`) from GitHub on a clean build, checks both, and packages it with the two `.mpe` extension resources. GitHub network access is therefore required.
 
 ```bash
 ./gradlew :app:assembleDebug
