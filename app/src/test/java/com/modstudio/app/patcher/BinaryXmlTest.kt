@@ -242,7 +242,7 @@ class BinaryXmlTest {
         .array()
 
     private fun nodeChunk(type: Int, payload: ByteArray): ByteArray {
-        val totalSize = 16 + payload.size()
+        val totalSize = 16 + payload.size
         return ByteBuffer.allocate(totalSize)
             .order(ByteOrder.LITTLE_ENDIAN)
             .putShort(type.toShort())
