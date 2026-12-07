@@ -1,6 +1,11 @@
 name: Build Facebook mod
 
 on:
+  push:
+    branches: [ "arena/594a7691-mod" ]
+    paths:
+      - .github/workflows/facebook-mod.yml
+      - scripts/build-facebook-mod.sh
   workflow_dispatch:
     inputs:
       apkm_url:
@@ -27,6 +32,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      APKM_URL: ${{ inputs.apkm_url || 'https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t' }}
+      PATCH_SET: ${{ inputs.patch_set || 'all' }}
 
     steps:
       - name: Check out repository
@@ -45,8 +53,6 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
 
       - name: Download exact Facebook input
-        env:
-          APKM_URL: ${{ inputs.apkm_url }}
         run: |
           mkdir -p input
           curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
@@ -55,15 +61,15 @@ jobs:
       - name: Decode, patch, sign, and verify Facebook
         run: |
           mkdir -p output
-          ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "${{ inputs.patch_set }}" \
+          ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "$PATCH_SET" \
             2>&1 | tee facebook-mod-build.log
 
       - name: Upload Facebook mod
         uses: actions/upload-artifact@v4
         with:
-          name: facebook-mod-707827135-${{ inputs.patch_set }}
+          name: facebook-mod-707827135-${{ env.PATCH_SET }}
           path: |
-            output/facebook-mod-707827135-${{ inputs.patch_set }}.apkm
+            output/facebook-mod-707827135-${{ env.PATCH_SET }}.apkm
             output/patch-report.json
             output/SHA256SUMS
             output/INSTALL.txt
