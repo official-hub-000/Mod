@@ -53,13 +53,23 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
 
       - name: Download exact Facebook input
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p input
           curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
             --output input/facebook-707827135.apkm "$APKM_URL"
+          test "$(stat -c '%s' input/facebook-707827135.apkm)" = "87794615" || {
+            echo "Downloaded file is not the expected APKM; first bytes:"
+            head -c 200 input/facebook-707827135.apkm || true
+            exit 1
+          }
+          echo "b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook-707827135.apkm" | sha256sum --check -
 
       - name: Decode, patch, sign, and verify Facebook
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p output
           ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "$PATCH_SET" \
             2>&1 | tee facebook-mod-build.log
