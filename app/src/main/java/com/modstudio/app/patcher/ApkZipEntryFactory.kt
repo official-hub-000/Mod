@@ -1,5 +1,6 @@
 package com.modstudio.app.patcher
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.zip.CRC32
@@ -25,11 +26,29 @@ object ApkZipEntryFactory {
         bytes: ByteArray?,
         currentOutputOffset: Long,
     ): ZipEntry {
-        val originalExtra = source.extra?.copyOf() ?: ByteArray(0)
         val output = ZipEntry(source.name).apply {
-            time = source.time
             comment = source.comment
             method = source.method
+            // ZipOutputStream regenerates timestamp fields from lastModifiedTime.
+            // Drop the source timestamp fields before calculating alignment so the
+            // local header length matches what the writer will actually emit.
+            val retainedFields = mutableListOf<ByteArray>()
+            val originalExtra = source.extra?.copyOf() ?: ByteArray(0)
+            var offset = 0
+            while (offset + 4 <= originalExtra.size) {
+                val id = readU16(originalExtra, offset)
+                val size = readU16(originalExtra, offset + 2)
+                if (offset + 4 + size > originalExtra.size) break
+                if (id != 0x5455 && id != 0x0001) {
+                    retainedFields += originalExtra.copyOfRange(offset, offset + 4 + size)
+                }
+                offset += 4 + size
+            }
+            extra = ByteArrayOutputStream().apply {
+                retainedFields.forEach { write(it) }
+                if (offset < originalExtra.size) write(originalExtra, offset, originalExtra.size - offset)
+            }.toByteArray()
+            lastModifiedTime = source.lastModifiedTime
         }
 
         if (output.method == ZipEntry.STORED) {
@@ -49,20 +68,16 @@ object ApkZipEntryFactory {
 
             val alignment = if (output.name.endsWith(".so", ignoreCase = true)) 16 * 1024 else 4
             val nameSize = output.name.toByteArray(Charsets.UTF_8).size.toLong()
-            val dataOffset = currentOutputOffset + LOCAL_FILE_HEADER_SIZE + nameSize + originalExtra.size
+            val dataOffset = currentOutputOffset + LOCAL_FILE_HEADER_SIZE + nameSize + output.extra.size
             val remainder = (dataOffset % alignment).toInt()
             val minimumPadding = if (remainder == 0) 0 else alignment - remainder
             val padding = if (minimumPadding in 1..3) minimumPadding + alignment else minimumPadding
-            require(originalExtra.size + padding <= 0xffff) {
+            require(output.extra.size + padding <= 0xffff) {
                 "ZIP extra field is too large for ${source.name}"
             }
-            output.extra = if (padding == 0) {
-                originalExtra
-            } else {
-                originalExtra + alignmentExtra(padding)
+            if (padding > 0) {
+                output.extra += alignmentExtra(padding)
             }
-        } else {
-            output.extra = originalExtra
         }
 
         return output
@@ -121,7 +136,9 @@ object ApkZipEntryFactory {
                     val localExtraSize = readU16(input).toLong()
                     val dataOffset = localHeaderOffset + LOCAL_FILE_HEADER_SIZE + localNameSize + localExtraSize
                     require(dataOffset % alignment == 0L) {
-                        "Stored entry ${String(name, Charsets.UTF_8)} is not $alignment-byte aligned"
+                        "Stored entry ${String(name, Charsets.UTF_8)} is not $alignment-byte aligned " +
+                            "(dataOffset=$dataOffset, localHeaderOffset=$localHeaderOffset, " +
+                            "nameSize=$localNameSize, extraSize=$localExtraSize)"
                     }
                 }
 

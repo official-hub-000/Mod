@@ -1,6 +1,5 @@
 package com.modstudio.app.patcher
 
-import android.util.Base64
 import com.android.apksig.ApkSigner
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
@@ -14,6 +13,7 @@ import java.security.KeyStore
 import java.security.PrivateKey
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
+import java.util.Base64
 import java.util.Date
 
 /**
@@ -53,7 +53,7 @@ class SigningIdentityStore(filesDir: File) {
         }
 
         val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
-        val encoded = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        val encoded = Base64.getEncoder().encodeToString(bytes)
         passwordFile.writeText(encoded)
         return encoded.toCharArray()
     }
