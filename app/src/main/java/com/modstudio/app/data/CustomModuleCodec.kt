@@ -48,24 +48,26 @@ object CustomModuleCodec {
         output.parentFile?.mkdirs()
         if (output.exists()) output.delete()
         ZipOutputStream(output.outputStream()).use { zip ->
-            zip.putNextEntry(ZipEntry(MODULE_ENTRY)).use { entry ->
-                entry.write(json.encodeToString(module).toByteArray(Charsets.UTF_8))
-            }
-            zip.putNextEntry(ZipEntry(README_ENTRY)).use { entry ->
-                entry.write(
-                    """
-                    Mod Studio declarative module: ${module.name}
-                    Schema: ${module.schemaVersion}
-                    Operations: ${module.operationSummary()}
+            zip.putNextEntry(ZipEntry(MODULE_ENTRY))
+            zip.write(json.encodeToString(module).toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
 
-                    This package contains data only. Mod Studio never executes downloaded code.
-                    """.trimIndent().toByteArray(Charsets.UTF_8),
-                )
-            }
+            zip.putNextEntry(ZipEntry(README_ENTRY))
+            zip.write(
+                """
+                Mod Studio declarative module: ${module.name}
+                Schema: ${module.schemaVersion}
+                Operations: ${module.operationSummary()}
+
+                This package contains data only. Mod Studio never executes downloaded code.
+                """.trimIndent().toByteArray(Charsets.UTF_8),
+            )
+            zip.closeEntry()
+
             if (overlayFile != null) {
-                zip.putNextEntry(ZipEntry(OVERLAY_ENTRY)).use { entry ->
-                    overlayFile.inputStream().use { input -> input.copyTo(entry) }
-                }
+                zip.putNextEntry(ZipEntry(OVERLAY_ENTRY))
+                overlayFile.inputStream().use { input -> input.copyTo(zip) }
+                zip.closeEntry()
             }
         }
     }
