@@ -57,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p input
-          curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 3 --connect-timeout 30 \
             --output input/facebook-707827135.apkm "$APKM_URL"
           test "$(stat -c '%s' input/facebook-707827135.apkm)" = "87794615" || {
             echo "Downloaded file is not the expected APKM; first bytes:"

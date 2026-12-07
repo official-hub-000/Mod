@@ -21,6 +21,9 @@ esac
 
 readonly input_sha256="b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465"
 readonly hushfacebook_commit="9e4596668354b003da0dccfa38da300e21a6f19a"
+readonly hushfacebook_sha256="f176c461f0bf851d6db74280b4b31de6315f55a446398279eccc2f385a827263"
+readonly hushfacebook_size="18843391"
+readonly hushfacebook_url="https://codeload.github.com/SysAdminDoc/HushFacebook/tar.gz/${hushfacebook_commit}"
 readonly bundle_version="0.27.0"
 readonly bundle_sha256="4ada487d8d55480592fe2bfca601638f9bf953a02feee23cc4a394fe11e4ca99"
 readonly bundle_size="11372884"
@@ -63,7 +66,7 @@ download_verified() {
     fi
     mkdir -p "$(dirname "$target")"
     rm -f "$target.part"
-    curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
+    curl --fail --location --silent --show-error --retry 3 --retry-delay 3 --connect-timeout 30 \
         --output "$target.part" "$url"
     [[ "$(stat -c '%s' "$target.part")" == "$expected_size" ]] || fail "Downloaded file has the wrong size: $target"
     echo "$expected_sha256  $target.part" | sha256sum --check --status || fail "Downloaded file has the wrong SHA-256: $target"
@@ -82,13 +85,11 @@ bundle="$work_dir/tools/patches-${bundle_version}.mpp"
 download_verified "$bundle_url" "$bundle" "$bundle_sha256" "$bundle_size"
 
 echo "[2/8] Fetching pinned HushFacebook desktop decoder source"
-hushfacebook_dir="$work_dir/HushFacebook"
-if [[ ! -d "$hushfacebook_dir/.git" ]]; then
-    git clone --filter=blob:none --no-checkout https://github.com/SysAdminDoc/HushFacebook.git "$hushfacebook_dir"
-fi
-git -C "$hushfacebook_dir" fetch --depth 1 origin "$hushfacebook_commit"
-git -C "$hushfacebook_dir" checkout --detach "$hushfacebook_commit"
-git -C "$hushfacebook_dir" reset --hard "$hushfacebook_commit"
+hushfacebook_archive="$work_dir/tools/HushFacebook-${hushfacebook_commit}.tar.gz"
+download_verified "$hushfacebook_url" "$hushfacebook_archive" "$hushfacebook_sha256" "$hushfacebook_size"
+tar -xzf "$hushfacebook_archive" -C "$work_dir"
+hushfacebook_dir="$work_dir/HushFacebook-${hushfacebook_commit}"
+[[ -f "$hushfacebook_dir/scripts/superpack-desktop/build.gradle.kts" ]] || fail "Pinned HushFacebook source was not extracted"
 
 echo "[3/8] Building the desktop Superpack decoder"
 sh "$hushfacebook_dir/gradlew" -p "$hushfacebook_dir/scripts/superpack-desktop" \
