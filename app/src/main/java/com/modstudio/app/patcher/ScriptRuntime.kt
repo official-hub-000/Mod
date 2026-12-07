@@ -60,7 +60,7 @@ object ScriptRuntime {
                 })
             }
 
-            bind("list") { cx, _, _ -> cx.newArray(scope, state.entryNames.toTypedArray()) }
+            bind("list") { cx, _, _ -> scriptArray(cx, scope, state.entryNames) }
             bind("has") { _, _, args -> state.has(stringArg(args, 0, "entry name")) }
             bind("readBase64") { _, _, args -> state.read(stringArg(args, 0, "entry name")).toBase64String() }
             bind("readText") { _, _, args -> state.readText(stringArg(args, 0, "entry name")) }
@@ -132,7 +132,7 @@ object ScriptRuntime {
                     stringArg(args, 0, "entry name"),
                     stringArg(args, 1, "search hex"),
                 )
-                cx.newArray(scope, offsets.map { it.toDouble() }.toTypedArray())
+                scriptArray(cx, scope, offsets.map { it.toDouble() })
             }
             bind("textToHex") { _, _, args ->
                 stringArg(args, 0, "text").toByteArray(Charsets.UTF_8)
@@ -167,14 +167,7 @@ object ScriptRuntime {
         } catch (error: RhinoException) {
             throw IllegalArgumentException("Module ${module.id}: ${describe(error)}", error)
         } catch (error: IllegalArgumentException) {
-            val detail = error.message ?: buildString {
-                append(error.javaClass.simpleName)
-                append(" at ")
-                append(
-                    error.stackTraceToString().lineSequence()
-                        .firstOrNull { it.contains("at com.modstudio") }?.trim().orEmpty(),
-                )
-            }
+            val detail = error.message ?: error.javaClass.simpleName
             throw IllegalArgumentException("Module ${module.id}: $detail", error)
         } catch (error: Throwable) {
             throw IllegalArgumentException("Module ${module.id}: ${error.message ?: error.javaClass.simpleName}", error)
@@ -207,6 +200,12 @@ object ScriptRuntime {
 
     private fun describe(error: RhinoException): String =
         error.details()?.takeIf { it.isNotBlank() } ?: error.toString()
+
+    private fun scriptArray(cx: Context, scope: Scriptable, values: List<Any>): Scriptable {
+        val result = cx.newArray(scope, values.size)
+        values.forEachIndexed { index, value -> ScriptableObject.putProperty(result, index, value) }
+        return result
+    }
 
     private fun stringArg(args: Array<out Any?>?, index: Int, label: String): String =
         args?.getOrNull(index) as? String ?: error("Argument ${index + 1} must be a $label")
