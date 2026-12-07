@@ -147,6 +147,7 @@ class ApkPatchRunner(
             "Facebook modules support only ${FacebookPatchCatalog.FACEBOOK_VERSION} build ${FacebookPatchCatalog.FACEBOOK_VERSION_CODE}"
         }
         val runner = facebookPatchRunner ?: error("Facebook patch support is not initialized")
+        FacebookApkValidator.requireOriginalFacebook(source)
         output.parentFile?.mkdirs()
         if (output.exists()) output.delete()
         val workDirectory = Files.createTempDirectory(output.absoluteFile.parentFile.toPath(), "modstudio-facebook-").toFile()

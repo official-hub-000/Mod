@@ -183,6 +183,53 @@ class ApkPatchRunnerTest {
         }
     }
 
+    @Test
+    fun `external patch provenance does not add a universal module`() {
+        val directory = Files.createTempDirectory("modstudio-external-provenance-").toFile()
+        try {
+            val source = File(directory, "source.apk")
+            ZipOutputStream(source.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("AndroidManifest.xml"))
+                zip.write(BinaryXmlTestManifest.bytes())
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("classes.dex"))
+                zip.write(byteArrayOf(1, 2, 3, 4))
+                zip.closeEntry()
+            }
+            val output = File(directory, "patched.apk")
+            ApkPatchRunner(SigningIdentityStore(File(directory, "signing"))).run(
+                source = source,
+                metadata = ApkMetadata(
+                    packageName = "com.example.app",
+                    versionName = "1.0",
+                    versionCode = 1L,
+                    minSdk = 26,
+                    targetSdk = 35,
+                    label = "Example",
+                    permissions = emptyList(),
+                    activities = emptyList(),
+                    fileSizeBytes = source.length(),
+                    sha256 = FileHasher.sha256(source),
+                ),
+                selectedPatchIds = emptySet(),
+                provenancePatchIds = setOf("facebook.hush.accent_color"),
+                removedPermissions = emptySet(),
+                overlayFile = null,
+                output = output,
+                onProgress = { _, _ -> },
+            )
+
+            ZipFile(output).use { zip ->
+                val provenance = JSONObject(readEntry(zip, "assets/modstudio/applied-patches.json"))
+                val patches = provenance.getJSONArray("patches")
+                assertEquals(1, patches.length())
+                assertEquals("Accent color", patches.getString(0))
+            }
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     private fun readEntry(zip: ZipFile, name: String): String =
         zip.getInputStream(zip.getEntry(name) ?: error("Missing entry $name"))
             .use { it.readBytes().toString(Charsets.UTF_8) }

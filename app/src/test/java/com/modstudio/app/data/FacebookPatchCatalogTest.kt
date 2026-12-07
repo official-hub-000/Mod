@@ -43,8 +43,12 @@ class FacebookPatchCatalogTest {
         }
         assertTrue("Facebook bundle has no class files", classNames.isNotEmpty())
 
+        val resources = File(requireNotNull(System.getProperty("facebookPatchResources")))
         val names = mutableSetOf<String>()
-        URLClassLoader(arrayOf(bundle.toURI().toURL()), Patch::class.java.classLoader).use { loader ->
+        URLClassLoader(
+            arrayOf(bundle.toURI().toURL(), resources.toURI().toURL()),
+            Patch::class.java.classLoader,
+        ).use { loader ->
             classNames.forEach { className ->
                 val type = runCatching { loader.loadClass(className) }.getOrNull() ?: return@forEach
                 val patches = type.fields.mapNotNull { field ->

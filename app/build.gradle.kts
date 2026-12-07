@@ -139,6 +139,7 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
         "facebookPatchBundle",
         facebookAssetsDir.get().file("facebook/patches-$facebookPatchBundleVersion.mpp").asFile.absolutePath,
     )
+    systemProperty("facebookPatchResources", facebookResourcesDir.get().asFile.absolutePath)
 }
 
 dependencies {
