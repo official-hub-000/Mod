@@ -94,11 +94,12 @@ jobs:
         with:
           name: facebook-mod-707827135-${{ env.PATCH_SET }}
           path: |
-            output/facebook-mod-707827135-${{ env.PATCH_SET }}.apkm
+            output/facebook-mod-707827135-${{ env.PATCH_SET }}.apk
             output/patch-report.json
             output/SHA256SUMS
             output/INSTALL.txt
             output/signer-certificate.txt
+            output/apk-metadata.txt
             output/apks/*.apk
           if-no-files-found: error
 

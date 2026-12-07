@@ -203,7 +203,7 @@ if [[ ! -f "$keystore" ]]; then
         -validity 3650 -keyalg RSA -keysize 2048 >/dev/null 2>&1
 fi
 
-output="$output_dir/facebook-mod-707827135-${patch_set}.apkm"
+output="$output_dir/facebook-mod-707827135-${patch_set}.apk"
 report="$output_dir/patch-report.json"
 rm -f "$output" "$report"
 args_file="$work_dir/morphe.args"
@@ -256,53 +256,95 @@ if failed:
 if selected - applied:
     raise SystemExit(f"Patches missing from the report: {sorted(selected - applied)}")
 if report.get("packageName") != "com.facebook.katana":
-    raise SystemExit(f"Unexpected package: {report.get('packageName')}")
+    raise SystemExit(f"Unexpected input package in report: {report.get('packageName')}")
 if report.get("packageVersion") != "589.0.0.103.55":
     raise SystemExit(f"Unexpected version: {report.get('packageVersion')}")
 if not pathlib.Path(output_path).is_file() or pathlib.Path(output_path).stat().st_size == 0:
-    raise SystemExit("Morphe did not produce an APKM")
+    raise SystemExit("Morphe did not produce an APK")
+
+expected_package = (
+    "com.facebook.katana.hush"
+    if "Clone install under another package name" in selected
+    else "com.facebook.katana"
+)
+pathlib.Path(output_dir, "package-name.txt").write_text(expected_package + "\n", encoding="utf-8")
 
 apk_dir = pathlib.Path(output_dir) / "apks"
+apk_dir.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(output_path) as bundle:
     names = [entry.filename for entry in bundle.infolist() if entry.filename.endswith(".apk") and not entry.is_dir()]
-    if "base.apk" not in names:
-        raise SystemExit("Patched APKM has no base.apk")
-    for name in names:
-        target = apk_dir / pathlib.Path(name).name
-        with bundle.open(name) as src, target.open("wb") as dst:
-            while chunk := src.read(1024 * 1024):
-                dst.write(chunk)
-print(f"Verified {len(selected)} requested patches and extracted {len(names)} APKs")
+    if "base.apk" in names:
+        packaging = "bundle"
+        for name in names:
+            target = apk_dir / pathlib.Path(name).name
+            with bundle.open(name) as src, target.open("wb") as dst:
+                while chunk := src.read(1024 * 1024):
+                    dst.write(chunk)
+    else:
+        if "AndroidManifest.xml" not in bundle.namelist():
+            raise SystemExit("Morphe output is neither an APK nor an APKM with base.apk")
+        packaging = "single"
+        names = []
+pathlib.Path(output_dir, "packaging.txt").write_text(packaging + "\n", encoding="utf-8")
+print(f"Verified {len(selected)} requested patches; output is a {packaging} APK")
 PY
 
+expected_package="$(cat "$output_dir/package-name.txt")"
+aapt2="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools/35.0.0/aapt2"
+[[ -x "$aapt2" ]] || fail "Android SDK aapt2 was not found"
+actual_package="$("$aapt2" dump packagename "$output")"
+[[ "$actual_package" == "$expected_package" ]] || fail "Unexpected output package: $actual_package (expected $expected_package)"
+echo "Verified output package: $actual_package" | tee "$output_dir/apk-metadata.txt"
+
 apksigner="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools/35.0.0/apksigner"
-if [[ -x "$apksigner" ]]; then
-    : > "$output_dir/signer-certificate.txt"
-    for apk in "$output_dir"/apks/*.apk; do
-        echo "=== $(basename "$apk") ===" >> "$output_dir/signer-certificate.txt"
-        "$apksigner" verify --verbose --print-certs "$apk" >> "$output_dir/signer-certificate.txt" 2>&1
-    done
+[[ -x "$apksigner" ]] || fail "Android SDK apksigner was not found"
+: > "$output_dir/signer-certificate.txt"
+sign_targets=("$output")
+shopt -s nullglob
+split_apks=("$output_dir"/apks/*.apk)
+if (( ${#split_apks[@]} )); then
+    sign_targets+=("${split_apks[@]}")
+fi
+for apk in "${sign_targets[@]}"; do
+    echo "=== $(basename "$apk") ===" >> "$output_dir/signer-certificate.txt"
+    "$apksigner" verify --verbose --print-certs "$apk" >> "$output_dir/signer-certificate.txt" 2>&1
+done
+
+packaging="$(cat "$output_dir/packaging.txt")"
+if [[ "$packaging" == "single" ]]; then
+    install_command="adb install -r $(basename "$output")"
 else
-    echo "Android SDK apksigner was not found; signature verification was skipped." > "$output_dir/signer-certificate.txt"
+    install_command="adb install-multiple apks/*.apk"
+fi
+if [[ "$expected_package" == "com.facebook.katana.hush" ]]; then
+    coexistence_note="The selected clone patch installs this build as $expected_package beside stock Facebook."
+else
+    coexistence_note="This build uses Facebook's package name; uninstall stock Facebook first because the signing key differs."
 fi
 
 (
     cd "$output_dir"
-    sha256sum "facebook-mod-707827135-${patch_set}.apkm" patch-report.json apks/*.apk > SHA256SUMS
+    hash_files=("facebook-mod-707827135-${patch_set}.apk" patch-report.json)
+    for apk in apks/*.apk; do
+        hash_files+=("$apk")
+    done
+    sha256sum "${hash_files[@]}" > SHA256SUMS
 )
 
 cat > "$output_dir/INSTALL.txt" <<EOF
 Facebook 589.0.0.103.55 build 707827135 Mod Studio build
-Patch set: $patch_set
+Patch set: $patch_set ($(wc -l < "$patches_file") modules)
+Output package: $expected_package
 HushFacebook bundle: $bundle_version
 Morphe Desktop: $morphe_version (Morphe Patcher 2.8.2)
 
-This APKM is signed with a local Mod Studio key, not Meta's key. It cannot update over
-stock Facebook. Back up Facebook data first; installing normally requires uninstalling
-the stock app, which removes its data.
+This APK is signed with a local Mod Studio key, not Meta's key. It cannot update over
+stock Facebook under the same package name. Back up Facebook data before replacing
+an existing installation.
+$coexistence_note
 
 Install with ADB:
-  adb install-multiple apks/*.apk
+  $install_command
 
 The pinned bundle formally declares builds 707827137 and 707827136. This build targets
 the upstream-documented 707827135 input and uses Morphe --force for that mismatch.
