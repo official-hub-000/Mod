@@ -5,7 +5,6 @@ import org.mozilla.javascript.ClassShutter
 import org.mozilla.javascript.Context
 import org.mozilla.javascript.ContextFactory
 import org.mozilla.javascript.Function
-import org.mozilla.javascript.NativeArray
 import org.mozilla.javascript.RhinoException
 import org.mozilla.javascript.Scriptable
 import org.mozilla.javascript.ScriptableObject
@@ -61,7 +60,7 @@ object ScriptRuntime {
                 })
             }
 
-            bind("list") { _, scope, _ -> NativeArray(scope, state.entryNames.toTypedArray()) }
+            bind("list") { cx, scope, _ -> cx.newArray(scope, state.entryNames.toTypedArray()) }
             bind("has") { _, _, args -> state.has(stringArg(args, 0, "entry name")) }
             bind("readBase64") { _, _, args -> state.read(stringArg(args, 0, "entry name")).toBase64String() }
             bind("readText") { _, _, args -> state.readText(stringArg(args, 0, "entry name")) }
@@ -128,12 +127,12 @@ object ScriptRuntime {
                 )
                 null
             }
-            bind("findHex") { _, scope, args ->
+            bind("findHex") { cx, scope, args ->
                 val offsets = state.findHex(
                     stringArg(args, 0, "entry name"),
                     stringArg(args, 1, "search hex"),
                 )
-                NativeArray(scope, offsets.map { it.toDouble() }.toTypedArray())
+                cx.newArray(scope, offsets.map { it.toDouble() }.toTypedArray())
             }
             bind("textToHex") { _, _, args ->
                 stringArg(args, 0, "text").toByteArray(Charsets.UTF_8)
@@ -161,7 +160,7 @@ object ScriptRuntime {
             bind("apiVersion") { _, _, _ -> 1 }
 
             val script = compile(cx, module)
-            script.exec(scope, scope)
+            script.exec(cx, scope)
             val apply = ScriptableObject.getProperty(scope, "apply") as? Function
                 ?: error("Module ${module.id} must define function apply(api)")
             scope.sealObject()
