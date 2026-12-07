@@ -163,8 +163,6 @@ object ScriptRuntime {
             script.exec(cx, scope)
             val apply = ScriptableObject.getProperty(scope, "apply") as? Function
                 ?: error("Module ${module.id} must define function apply(api)")
-            scope.sealObject()
-            api.sealObject()
             apply.call(cx, scope, scope, arrayOf(api))
         } catch (error: RhinoException) {
             throw IllegalArgumentException("Module ${module.id}: ${describe(error)}", error)
