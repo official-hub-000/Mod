@@ -67,6 +67,27 @@ class ScriptRuntimeTest {
     }
 
     @Test
+    fun `scripts see entries after earlier universal patches`() {
+        val apk = apk(mapOf("AndroidManifest.xml" to "stock".toByteArray()))
+        val module = ScriptModule(
+            id = "custom.order",
+            source = """
+                function apply(api) {
+                  if (api.readText("AndroidManifest.xml") !== "patched") {
+                    throw new Error("script did not see the patched manifest");
+                  }
+                }
+            """.trimIndent(),
+        )
+
+        ScriptApkState.open(
+            source = apk,
+            modules = listOf(module),
+            transformEntry = { "patched".toByteArray() },
+        ).close()
+    }
+
+    @Test
     fun `scripts cannot access Java classes or the filesystem`() {
         val apk = apk(mapOf("AndroidManifest.xml" to "manifest".toByteArray()))
 

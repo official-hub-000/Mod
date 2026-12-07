@@ -17,9 +17,11 @@ class ScriptApkState private constructor(
     private val replacements: MutableMap<String, ByteArray>,
     private val additions: MutableMap<String, ByteArray>,
     private val deletions: MutableSet<String>,
+    private val transformEntry: (ZipEntry) -> ByteArray?,
 ) : Closeable {
 
     private var mutationBytes = 0L
+    private val transformed = linkedMapOf<String, ByteArray>()
 
     val entryNames: List<String>
         get() = (zip.entries().asSequence().map { it.name }.filterNot { it in deletions }.toList() +
@@ -35,8 +37,13 @@ class ScriptApkState private constructor(
         require(has(name)) { "APK entry does not exist: $name" }
         additions[name]?.let { return it }
         replacements[name]?.let { return it }
+        transformed[name]?.let { return it }
         val entry = zip.getEntry(name) ?: error("APK entry does not exist: $name")
         require(entry.size <= MAX_ENTRY_READ_BYTES) { "APK entry is too large for a script: $name" }
+        transformEntry(entry)?.let { bytes ->
+            transformed[name] = bytes
+            return bytes
+        }
         return zip.getInputStream(entry).use { it.readBytes() }
     }
 
@@ -64,14 +71,14 @@ class ScriptApkState private constructor(
 
     fun info(name: String): EntryInfo {
         require(has(name)) { "APK entry does not exist: $name" }
-        val bytes = replacements[name] ?: additions[name]
         val entry = zip.getEntry(name)
+        val bytes = replacements[name] ?: additions[name] ?: transformed[name] ?: entry?.let(transformEntry)
         return EntryInfo(
             name = name,
             size = bytes?.size?.toLong() ?: entry?.size ?: 0L,
-            compressedSize = bytes?.size?.toLong() ?: entry?.compressedSize ?: 0L,
+            compressedSize = if (bytes != null) -1L else entry?.compressedSize ?: -1L,
             method = entry?.method ?: ZipEntry.DEFLATED,
-            crc = entry?.crc ?: 0L,
+            crc = if (bytes != null) -1L else entry?.crc ?: -1L,
         )
     }
 
@@ -166,6 +173,7 @@ class ScriptApkState private constructor(
             source: File,
             modules: List<ScriptModule>,
             checkCancelled: () -> Unit = {},
+            transformEntry: (ZipEntry) -> ByteArray? = { null },
         ): ScriptApkState {
             val zip = ZipFile(source)
             val state = ScriptApkState(
@@ -173,6 +181,7 @@ class ScriptApkState private constructor(
                 replacements = linkedMapOf(),
                 additions = linkedMapOf(),
                 deletions = linkedSetOf(),
+                transformEntry = transformEntry,
             )
             try {
                 modules.forEach { module ->

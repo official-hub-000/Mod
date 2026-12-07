@@ -378,7 +378,8 @@ class StudioRepository(context: Context) {
                 val output = File(appContext.filesDir, "outputs/$id/$outputName")
                 val usesFacebookModules = selectedPatchIds.any(FacebookPatchCatalog::isFacebookPatchId)
                 val scratchBytes = if (usesFacebookModules) 512L * 1024L * 1024L else 16L * 1024L * 1024L
-                val estimatedOutputBytes = inputFile.length() + overlayExpandedBytes + scratchBytes
+                val scriptChangeBudget = if (scriptModules.isNotEmpty()) 256L * 1024L * 1024L else 0L
+                val estimatedOutputBytes = inputFile.length() + overlayExpandedBytes + scratchBytes + scriptChangeBudget
                 val workingCopies = when {
                     usesFacebookModules && metadata.isBundle -> 4L
                     usesFacebookModules -> 3L

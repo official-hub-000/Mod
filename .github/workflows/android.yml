@@ -50,7 +50,7 @@ jobs:
       - name: Run unit tests
         run: |
           ./gradlew :app:testDebugUnitTest --stacktrace --console=plain > unit-tests.log 2>&1 || {
-            grep -E '^e:|^FAILURE:|^\* What went wrong:|FAILED|AssertionError|expected:|but was:|Module version|binary version|incompatible|Could not resolve|Could not find|Could not GET|Could not HEAD|maven.pkg|401|403|404|429|PKIX|status code|Facebook|Hushfacebook' unit-tests.log | head -n 100 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E '^e:|^FAILURE:|^\* What went wrong:|FAILED|AssertionError|expected:|but was:|java\.lang\.|org\.junit\.|Caused by:|at com\.modstudio|Module version|binary version|incompatible|Could not resolve|Could not find|Could not GET|Could not HEAD|maven.pkg|401|403|404|429|PKIX|status code|Facebook|Hushfacebook' unit-tests.log | head -n 140 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
 

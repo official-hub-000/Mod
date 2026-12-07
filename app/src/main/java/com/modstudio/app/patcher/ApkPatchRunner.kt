@@ -27,11 +27,12 @@ class ApkPatchRunner internal constructor(
         output: File,
         provenancePatchIds: Set<String> = selectedPatchIds,
         scriptModules: List<ScriptModule> = emptyList(),
+        allowNoop: Boolean = false,
         checkCancelled: () -> Unit = {},
         onProgress: (stage: String, percent: Int) -> Unit,
     ): File {
         require(source.isFile) { "Source APK is missing" }
-        require(selectedPatchIds.isNotEmpty() || provenancePatchIds.isNotEmpty() || scriptModules.isNotEmpty()) {
+        require(allowNoop || selectedPatchIds.isNotEmpty() || provenancePatchIds.isNotEmpty() || scriptModules.isNotEmpty()) {
             "Select at least one patch or code module"
         }
         require((ASSET_OVERLAY_PATCH_ID in selectedPatchIds) == (overlayFile != null)) {
@@ -250,12 +251,19 @@ class ApkPatchRunner internal constructor(
                         onProgress(stage, start + (end - start) * percent / 100)
                     }
                 } else {
+                    val splitScripts = if (isBase) scriptModules else scriptModules.filter { it.applyToAll }
+                    val splitProvenance = if (isBase) {
+                        provenancePatchIds
+                    } else {
+                        splitScripts.mapTo(mutableSetOf()) { it.id }
+                    }
                     run(
                         source = apk,
                         metadata = metadata,
                         selectedPatchIds = if (isBase) selectedPatchIds else emptySet(),
-                        provenancePatchIds = provenancePatchIds,
-                        scriptModules = if (isBase) scriptModules else scriptModules.filter { it.applyToAll },
+                        provenancePatchIds = splitProvenance,
+                        scriptModules = splitScripts,
+                        allowNoop = !isBase && splitScripts.isEmpty(),
                         removedPermissions = if (isBase) removedPermissions else emptySet(),
                         overlayFile = if (isBase) overlayFile else null,
                         output = patchedApk,
@@ -315,7 +323,18 @@ class ApkPatchRunner internal constructor(
         onProgress: (Int) -> Unit,
     ) {
         ZipFile(source).use { input ->
-            ScriptApkState.open(source, scriptModules, checkCancelled).use { scripts ->
+            ScriptApkState.open(
+                source = source,
+                modules = scriptModules,
+                checkCancelled = checkCancelled,
+            ) { entry ->
+                if (engine.affects(context, entry)) {
+                    val original = input.getInputStream(entry).use { it.readBytes() }
+                    engine.transform(context, entry, original)
+                } else {
+                    null
+                }
+            }.use { scripts ->
                 val countingOutput = CountingOutputStream(unsigned.outputStream())
                 ZipOutputStream(countingOutput).use { output ->
                     val enumeration = input.entries()
