@@ -252,16 +252,11 @@ class ApkPatchRunner internal constructor(
                     }
                 } else {
                     val splitScripts = if (isBase) scriptModules else scriptModules.filter { it.applyToAll }
-                    val splitProvenance = if (isBase) {
-                        provenancePatchIds
-                    } else {
-                        splitScripts.mapTo(mutableSetOf()) { it.id }
-                    }
                     run(
                         source = apk,
                         metadata = metadata,
                         selectedPatchIds = if (isBase) selectedPatchIds else emptySet(),
-                        provenancePatchIds = splitProvenance,
+                        provenancePatchIds = provenancePatchIds,
                         scriptModules = splitScripts,
                         allowNoop = !isBase && splitScripts.isEmpty(),
                         removedPermissions = if (isBase) removedPermissions else emptySet(),
