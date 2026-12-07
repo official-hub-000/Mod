@@ -60,7 +60,7 @@ object ScriptRuntime {
                 })
             }
 
-            bind("list") { cx, scope, _ -> cx.newArray(scope, state.entryNames.toTypedArray()) }
+            bind("list") { cx, _, _ -> cx.newArray(scope, state.entryNames.toTypedArray()) }
             bind("has") { _, _, args -> state.has(stringArg(args, 0, "entry name")) }
             bind("readBase64") { _, _, args -> state.read(stringArg(args, 0, "entry name")).toBase64String() }
             bind("readText") { _, _, args -> state.readText(stringArg(args, 0, "entry name")) }
@@ -127,7 +127,7 @@ object ScriptRuntime {
                 )
                 null
             }
-            bind("findHex") { cx, scope, args ->
+            bind("findHex") { cx, _, args ->
                 val offsets = state.findHex(
                     stringArg(args, 0, "entry name"),
                     stringArg(args, 1, "search hex"),
@@ -147,7 +147,7 @@ object ScriptRuntime {
             bind("base64ToHex") { _, _, args ->
                 stringArg(args, 0, "base64").base64ToBytes().joinToString("") { "%02x".format(it) }
             }
-            bind("info") { cx, scope, args ->
+            bind("info") { cx, _, args ->
                 val info = state.info(stringArg(args, 0, "entry name"))
                 val result = cx.newObject(scope)
                 ScriptableObject.putProperty(result, "name", info.name)
