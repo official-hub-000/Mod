@@ -18,7 +18,7 @@ internal object FacebookApkValidator {
         check(result.isVerified) {
             "Facebook APK signature verification failed: ${result.errors.firstOrNull()?.toString() ?: "invalid signature"}"
         }
-        val signers = result.signerCertificates.map { sha256(it.certificate) }
+        val signers = result.signerCertificates.map(::sha256)
         check(signers.any { it in FACEBOOK_SIGNER_SHA256 }) {
             "Facebook modules require an original Meta-signed Facebook APK"
         }

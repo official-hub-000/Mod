@@ -13,7 +13,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-class ApkPatchRunner(
+class ApkPatchRunner internal constructor(
     private val signingIdentityStore: SigningIdentityStore,
     private val facebookPatchRunner: FacebookPatchRunner? = null,
 ) {
@@ -135,6 +135,7 @@ class ApkPatchRunner(
         removedPermissions: Set<String>,
         overlayFile: File?,
         output: File,
+        decoderApks: List<File> = emptyList(),
         checkCancelled: () -> Unit,
         onProgress: (stage: String, percent: Int) -> Unit,
     ): File {
@@ -159,6 +160,7 @@ class ApkPatchRunner(
                     apk = source,
                     workDirectory = workDirectory,
                     libraryDirectory = runner.libraryCacheDirectory,
+                    decoderApks = decoderApks,
                     checkCancelled = checkCancelled,
                 )
             } else {
@@ -226,6 +228,7 @@ class ApkPatchRunner(
                         removedPermissions = removedPermissions,
                         overlayFile = overlayFile,
                         output = patchedApk,
+                        decoderApks = bundle.files,
                         checkCancelled = checkCancelled,
                     ) { stage, percent ->
                         onProgress(stage, start + (end - start) * percent / 100)

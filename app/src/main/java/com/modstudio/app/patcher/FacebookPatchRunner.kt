@@ -1,10 +1,10 @@
 package com.modstudio.app.patcher
 
 import android.content.Context
-import app.morphe.patcher.PatchException
 import app.morphe.patcher.Patcher
 import app.morphe.patcher.PatcherConfig
 import app.morphe.patcher.patch.Patch
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.loadPatchesFromDex
 import com.modstudio.app.data.FacebookPatchCatalog
 import kotlinx.coroutines.flow.collect
