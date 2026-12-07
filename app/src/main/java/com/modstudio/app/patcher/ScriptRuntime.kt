@@ -6,7 +6,7 @@ import org.mozilla.javascript.Context
 import org.mozilla.javascript.ContextFactory
 import org.mozilla.javascript.Function
 import org.mozilla.javascript.NativeArray
-import org.mozilla.javascript.ScriptException
+import org.mozilla.javascript.RhinoException
 import org.mozilla.javascript.Scriptable
 import org.mozilla.javascript.ScriptableObject
 import java.security.MessageDigest
@@ -26,7 +26,7 @@ object ScriptRuntime {
         override fun makeContext(): Context = LimitedContext(this).apply {
             optimizationLevel = -1
             languageVersion = Context.VERSION_ES6
-            classShutter = ClassShutter { false }
+            setClassShutter(ClassShutter { false })
             instructionObserverThreshold = OBSERVER_THRESHOLD
         }
 
@@ -46,10 +46,9 @@ object ScriptRuntime {
         try {
             cx.optimizationLevel = -1
             cx.languageVersion = Context.VERSION_ES6
-            cx.classShutter = ClassShutter { false }
             cx.instructionObserverThreshold = OBSERVER_THRESHOLD
             val scope = cx.initSafeStandardObjects()
-            val api = ScriptableObject.newObject(scope) as ScriptableObject
+            val api = cx.newObject(scope) as ScriptableObject
 
             fun bind(name: String, body: (Context, Scriptable, Array<out Any?>?) -> Any?) {
                 ScriptableObject.putProperty(api, name, object : BaseFunction() {
@@ -149,15 +148,15 @@ object ScriptRuntime {
             bind("base64ToHex") { _, _, args ->
                 stringArg(args, 0, "base64").base64ToBytes().joinToString("") { "%02x".format(it) }
             }
-            bind("info") { _, scope, args ->
+            bind("info") { cx, scope, args ->
                 val info = state.info(stringArg(args, 0, "entry name"))
-                ScriptableObject.newObject(scope).apply {
-                    put("name", info.name)
-                    put("size", info.size.toDouble())
-                    put("compressedSize", info.compressedSize.toDouble())
-                    put("method", info.method.toDouble())
-                    put("crc", info.crc.toDouble())
-                }
+                val result = cx.newObject(scope)
+                ScriptableObject.putProperty(result, "name", info.name)
+                ScriptableObject.putProperty(result, "size", info.size.toDouble())
+                ScriptableObject.putProperty(result, "compressedSize", info.compressedSize.toDouble())
+                ScriptableObject.putProperty(result, "method", info.method.toDouble())
+                ScriptableObject.putProperty(result, "crc", info.crc.toDouble())
+                result
             }
             bind("apiVersion") { _, _, _ -> 1 }
 
@@ -168,7 +167,7 @@ object ScriptRuntime {
             scope.sealObject()
             api.sealObject()
             apply.call(cx, scope, scope, arrayOf(api))
-        } catch (error: ScriptException) {
+        } catch (error: RhinoException) {
             throw IllegalArgumentException("Module ${module.id}: ${error.message ?: "script error"}", error)
         } catch (error: IllegalArgumentException) {
             throw IllegalArgumentException("Module ${module.id}: ${error.message ?: "script error"}", error)
@@ -189,10 +188,9 @@ object ScriptRuntime {
         try {
             cx.optimizationLevel = -1
             cx.languageVersion = Context.VERSION_ES6
-            cx.classShutter = ClassShutter { false }
             cx.instructionObserverThreshold = OBSERVER_THRESHOLD
             compile(cx, module)
-        } catch (error: ScriptException) {
+        } catch (error: RhinoException) {
             throw IllegalArgumentException("${error.message ?: "Script error"}", error)
         } finally {
             Context.exit()

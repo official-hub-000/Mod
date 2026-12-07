@@ -3,6 +3,7 @@ package com.modstudio.app.patcher
 import java.io.Closeable
 import java.io.File
 import java.util.Base64
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 /**
