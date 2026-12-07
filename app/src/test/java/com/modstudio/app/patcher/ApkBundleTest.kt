@@ -1,6 +1,7 @@
 package com.modstudio.app.patcher
 
 import com.android.apksig.ApkVerifier
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,7 +33,7 @@ class ApkBundleTest {
     }
 
     @Test
-    fun `bundle build patches base and signs every APK`() {
+    fun `bundle build patches base, preserves provenance, and signs every APK`() {
         val directory = Files.createTempDirectory("modstudio-bundle-build-").toFile()
         try {
             val source = File(directory, "source.apks")
@@ -44,6 +45,7 @@ class ApkBundleTest {
                 source = source,
                 metadata = metadata,
                 selectedPatchIds = setOf("core.permissions"),
+                provenancePatchIds = setOf("core.permissions", "facebook.hush.accent_color"),
                 removedPermissions = setOf("android.permission.CAMERA"),
                 overlayFile = null,
                 output = output,
@@ -65,6 +67,17 @@ class ApkBundleTest {
                         .build()
                         .verify()
                     assertTrue(verification.isVerified)
+                    ZipFile(apk).use { patchedApk ->
+                        val provenance = JSONObject(
+                            patchedApk.getInputStream(
+                                requireNotNull(patchedApk.getEntry("assets/modstudio/applied-patches.json")),
+                            ).use { it.readBytes().toString(Charsets.UTF_8) },
+                        )
+                        val patches = provenance.getJSONArray("patches")
+                        assertEquals(2, patches.length())
+                        assertEquals("core.permissions", patches.getString(0))
+                        assertEquals("Accent color", patches.getString(1))
+                    }
                 }
             }
 
