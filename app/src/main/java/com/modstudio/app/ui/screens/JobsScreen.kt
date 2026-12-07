@@ -215,7 +215,9 @@ private fun JobCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    OutlinedButton(onClick = onInstall) { Text("Install") }
+                    OutlinedButton(onClick = onInstall) {
+                        Text(if (outputPath.endsWith(".apks", ignoreCase = true)) "Open" else "Install")
+                    }
                     Button(onClick = onShare) {
                         Icon(Icons.Outlined.Share, contentDescription = null)
                         Text("Share", modifier = Modifier.padding(start = 6.dp))

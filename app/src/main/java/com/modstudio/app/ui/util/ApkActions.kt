@@ -17,13 +17,16 @@ object ApkActions {
             "${context.packageName}.fileprovider",
             file,
         )
+        val bundle = file.extension.equals("apks", ignoreCase = true)
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/vnd.android.package-archive"
+            type = if (bundle) "application/x-zip-compressed" else "application/vnd.android.package-archive"
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         return runCatching {
-            context.startActivity(Intent.createChooser(intent, "Share patched APK"))
+            context.startActivity(
+                Intent.createChooser(intent, if (bundle) "Share patched APK bundle" else "Share patched APK"),
+            )
             true
         }.getOrDefault(false)
     }
@@ -36,17 +39,36 @@ object ApkActions {
             "${context.packageName}.fileprovider",
             file,
         )
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val bundle = file.extension.equals("apks", ignoreCase = true)
+        val intent = if (bundle) {
+            Intent(Intent.ACTION_SEND).apply {
+                type = "application/x-zip-compressed"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         }
         return runCatching {
-            context.startActivity(intent)
+            if (bundle) {
+                context.startActivity(
+                    Intent.createChooser(intent, "Open APK bundle with SAI or an installer"),
+                )
+            } else {
+                context.startActivity(intent)
+            }
             true
         }.getOrElse { error ->
             if (error is ActivityNotFoundException) {
-                Toast.makeText(context, "No app installer is available", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    if (bundle) "Install an APK bundle installer such as SAI" else "No app installer is available",
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
             false
         }

@@ -2,6 +2,7 @@ package com.modstudio.app.patcher
 
 import java.io.File
 import java.security.MessageDigest
+import java.util.zip.CRC32
 
 object FileHasher {
 
@@ -21,5 +22,23 @@ object FileHasher {
             }
         }
         return digest.digest().joinToString(":") { "%02X".format(it.toInt() and 0xff) }
+    }
+
+    fun crc32(
+        file: File,
+        checkCancelled: () -> Unit = {},
+    ): Long {
+        val crc = CRC32()
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                checkCancelled()
+                val read = input.read(buffer)
+                if (read < 0) break
+                if (read == 0) continue
+                crc.update(buffer, 0, read)
+            }
+        }
+        return crc.value
     }
 }

@@ -108,7 +108,7 @@ class StudioRepository(context: Context) {
                     parentFile?.mkdirs()
                 }
                 input = inputFile
-                update(initialJob.copy(status = PatchJobStatus.Inspecting, progress = 3, message = "Importing APK"))
+                update(initialJob.copy(status = PatchJobStatus.Inspecting, progress = 3, message = "Importing APK or bundle"))
                 validateProviderSize(uri, ApkInputValidator.MAX_APK_BYTES, "APK")
                 copyUriToFile(uri, inputFile, ApkInputValidator.MAX_APK_BYTES, "APK")
 
@@ -164,12 +164,14 @@ class StudioRepository(context: Context) {
                     append(metadata.packageName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
                     append('-')
                     append(metadata.versionName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
-                    append("-modstudio.apk")
+                    append(if (metadata.isBundle) "-modstudio.apks" else "-modstudio.apk")
                 }
                 val output = File(appContext.filesDir, "outputs/$id/$outputName")
-                val estimatedOutputBytes = inputFile.length() + overlayExpandedBytes + 16L * 1024L * 1024L
+                val estimatedOutputBytes = inputFile.length() +
+                    overlayExpandedBytes + 16L * 1024L * 1024L
+                val workingCopies = if (metadata.isBundle) 4L else 2L
                 val requiredBytes = inputFile.length() + (overlayInput?.length() ?: 0L) +
-                    estimatedOutputBytes * 2L + 32L * 1024L * 1024L
+                    estimatedOutputBytes * workingCopies + 32L * 1024L * 1024L
                 check(appContext.filesDir.usableSpace > requiredBytes + requiredBytes / 4) {
                     "Not enough free storage for the input, overlay, unsigned APK, and signed output"
                 }

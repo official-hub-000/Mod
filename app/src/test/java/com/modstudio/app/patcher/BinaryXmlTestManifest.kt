@@ -11,6 +11,7 @@ internal object BinaryXmlTestManifest {
         packageName: String = "com.example.app",
         permissions: List<String> = emptyList(),
         permissionElementName: String = "uses-permission",
+        splitName: String? = null,
     ): ByteArray {
         val strings = buildList {
             add("android")
@@ -25,8 +26,20 @@ internal object BinaryXmlTestManifest {
             add("versionCode")
             add("1")
             addAll(permissions)
+            if (splitName != null) {
+                add("split")
+                add(splitName)
+            }
         }
         val permissionIndexes = permissions.associateWith { strings.indexOf(it) }
+        val manifestAttributes = buildList {
+            add(attribute(NO_INDEX, 3, 4))
+            add(attribute(NO_INDEX, 7, 8))
+            add(attribute(NO_INDEX, 9, 10))
+            if (splitName != null) {
+                add(attribute(NO_INDEX, strings.indexOf("split"), strings.indexOf(splitName)))
+            }
+        }
 
         val body = ByteArrayOutputStream()
         body.write(stringPool(strings))
@@ -35,11 +48,7 @@ internal object BinaryXmlTestManifest {
             startElement(
                 namespaceIndex = NO_INDEX,
                 nameIndex = 2,
-                attributes = listOf(
-                    attribute(NO_INDEX, 3, 4),
-                    attribute(NO_INDEX, 7, 8),
-                    attribute(NO_INDEX, 9, 10),
-                ),
+                attributes = manifestAttributes,
             ),
         )
         permissions.forEach { permission ->

@@ -216,7 +216,7 @@ fun AppDetailScreen(
             }
         }
 
-        item { SectionTitle("1. Import APK", "The file stays on this device.") }
+        item { SectionTitle("1. Import APK or bundle", "The file stays on this device.") }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -229,9 +229,9 @@ fun AppDetailScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Column(modifier = Modifier.padding(start = 12.dp)) {
-                                Text("Choose an Android APK", fontWeight = FontWeight.SemiBold)
+                                Text("Choose an Android APK or APK bundle", fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "Package, version, SDK, permissions, and hash are inspected before building.",
+                                    "Single APKs and ZIP bundles with split APKs are inspected before building.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -256,6 +256,13 @@ fun AppDetailScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                if (inspected.isBundle) {
+                                    Text(
+                                        "APK bundle · ${inspected.splitCount} split(s)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                             StatusChip("Inspected", Mint)
                         }
@@ -276,6 +283,8 @@ fun AppDetailScreen(
                             apkPicker.launch(
                                 arrayOf(
                                     "application/vnd.android.package-archive",
+                                    "application/zip",
+                                    "application/x-zip-compressed",
                                     "application/octet-stream",
                                 ),
                             )
@@ -290,7 +299,7 @@ fun AppDetailScreen(
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
-                        Text(if (metadata == null) "Choose APK" else "Choose a different APK")
+                        Text(if (metadata == null) "Choose APK or bundle" else "Choose a different file")
                     }
                 }
             }
@@ -378,7 +387,11 @@ fun AppDetailScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("3. Build signed APK", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (metadata?.isBundle == true) "3. Build signed APK bundle" else "3. Build signed APK",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
                         Text(
                             "${selectedPatchIds.size} patch module(s) selected · ${selectedPermissions.size} permission(s) queued for removal" +
                                 if ("core.asset_overlay" in selectedPatchIds) {
@@ -414,7 +427,10 @@ fun AppDetailScreen(
                             modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
                         ) {
                             Icon(Icons.Outlined.Check, contentDescription = null)
-                            Text("Build APK", modifier = Modifier.padding(start = 8.dp))
+                            Text(
+                                if (metadata?.isBundle == true) "Build APK bundle" else "Build APK",
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
                         }
                     }
                 }

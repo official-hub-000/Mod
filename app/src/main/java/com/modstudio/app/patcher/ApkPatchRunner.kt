@@ -7,6 +7,7 @@ import java.io.File
 import java.io.FilterOutputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -29,6 +30,18 @@ class ApkPatchRunner(
         require(selectedPatchIds.isNotEmpty()) { "Select at least one patch" }
         require((ASSET_OVERLAY_PATCH_ID in selectedPatchIds) == (overlayFile != null)) {
             "An overlay ZIP is required exactly when the asset overlay patch is selected"
+        }
+        if (ApkBundle.isBundle(source)) {
+            return runBundle(
+                source = source,
+                metadata = metadata,
+                selectedPatchIds = selectedPatchIds,
+                removedPermissions = removedPermissions,
+                overlayFile = overlayFile,
+                output = output,
+                checkCancelled = checkCancelled,
+                onProgress = onProgress,
+            )
         }
         val moduleRegistry = PatchModuleRegistry.default
         moduleRegistry.requireSupported(selectedPatchIds)
@@ -93,6 +106,79 @@ class ApkPatchRunner(
             return output
         } finally {
             unsigned.delete()
+            if (!completed) output.delete()
+        }
+    }
+
+    private fun runBundle(
+        source: File,
+        metadata: ApkMetadata,
+        selectedPatchIds: Set<String>,
+        removedPermissions: Set<String>,
+        overlayFile: File?,
+        output: File,
+        checkCancelled: () -> Unit,
+        onProgress: (stage: String, percent: Int) -> Unit,
+    ): File {
+        output.parentFile?.mkdirs()
+        if (output.exists()) output.delete()
+        val directory = Files.createTempDirectory(output.absoluteFile.parentFile.toPath(), "modstudio-bundle-").toFile()
+        var completed = false
+        try {
+            checkCancelled()
+            onProgress("Reading APK bundle", 8)
+            val bundle = ApkBundle.open(source, directory, checkCancelled)
+            val patched = mutableListOf<Pair<String, File>>()
+            bundle.files.forEachIndexed { index, apk ->
+                checkCancelled()
+                val isBase = apk == bundle.baseFile
+                val patchedApk = File(directory, "patched-$index.apk")
+                val start = 10 + index * 70 / bundle.files.size
+                val end = 10 + (index + 1) * 70 / bundle.files.size
+                run(
+                    source = apk,
+                    metadata = metadata,
+                    selectedPatchIds = if (isBase) selectedPatchIds else setOf("core.permissions"),
+                    removedPermissions = if (isBase) removedPermissions else emptySet(),
+                    overlayFile = if (isBase) overlayFile else null,
+                    output = patchedApk,
+                    checkCancelled = checkCancelled,
+                ) { stage, percent ->
+                    onProgress(stage, start + (end - start) * percent / 100)
+                }
+                patched += (if (isBase) "base.apk" else apk.name) to patchedApk
+            }
+
+            checkCancelled()
+            onProgress("Packaging APK bundle", 84)
+            ZipOutputStream(output.outputStream()).use { zip ->
+                patched.forEach { (name, apk) ->
+                    checkCancelled()
+                    val entry = ZipEntry(name).apply {
+                        size = apk.length()
+                        compressedSize = apk.length()
+                        method = ZipEntry.STORED
+                        crc = FileHasher.crc32(apk, checkCancelled)
+                    }
+                    zip.putNextEntry(entry)
+                    apk.inputStream().use { input ->
+                        copyWithCancellation(input, zip, checkCancelled)
+                    }
+                    zip.closeEntry()
+                }
+            }
+
+            checkCancelled()
+            onProgress("Verifying output", 96)
+            check(output.isFile && output.length() > 0) { "Patcher did not produce an APK bundle" }
+            ZipFile(output).use { zip ->
+                require(zip.size() == patched.size) { "Patched APK bundle is incomplete" }
+            }
+            onProgress("Completed", 100)
+            completed = true
+            return output
+        } finally {
+            directory.deleteRecursively()
             if (!completed) output.delete()
         }
     }

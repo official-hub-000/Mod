@@ -11,4 +11,7 @@ data class ApkMetadata(
     val activities: List<String>,
     val fileSizeBytes: Long,
     val sha256: String,
+    val isBundle: Boolean = false,
+    val splitCount: Int = 0,
+    val splitNames: List<String> = emptyList(),
 )

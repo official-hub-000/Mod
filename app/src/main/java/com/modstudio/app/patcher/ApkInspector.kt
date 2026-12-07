@@ -13,6 +13,31 @@ object ApkInspector {
         checkCancelled: () -> Unit = {},
     ): ApkMetadata {
         require(apk.isFile && apk.length() > 0) { "APK file is missing or empty" }
+        if (ApkBundle.isBundle(apk)) {
+            val directory = java.nio.file.Files.createTempDirectory("modstudio-bundle-inspect-").toFile()
+            try {
+                val bundle = ApkBundle.open(apk, directory, checkCancelled)
+                val metadata = inspectSingleApk(bundle.baseFile, checkCancelled)
+                return metadata.copy(
+                    fileSizeBytes = apk.length(),
+                    sha256 = FileHasher.sha256(apk, checkCancelled),
+                    isBundle = true,
+                    splitCount = bundle.splitFiles.size,
+                    splitNames = bundle.splitFiles.map { it.name },
+                )
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+        return inspectSingleApk(apk, checkCancelled)
+    }
+
+    internal fun inspectSingleApk(
+        apk: File,
+        checkCancelled: () -> Unit = {},
+        includeHash: Boolean = true,
+    ): ApkMetadata {
+        require(apk.isFile && apk.length() > 0) { "APK file is missing or empty" }
         ApkInputValidator.validate(apk, checkCancelled)
 
         val manifestBytes = ZipFile(apk).use { zip ->
@@ -60,7 +85,7 @@ object ApkInspector {
             permissions = permissions,
             activities = activities,
             fileSizeBytes = apk.length(),
-            sha256 = FileHasher.sha256(apk, checkCancelled),
+            sha256 = if (includeHash) FileHasher.sha256(apk, checkCancelled) else "",
         )
     }
 }
