@@ -71,8 +71,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output
-          ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "$PATCH_SET" \
-            2>&1 | tee facebook-mod-build.log
+          if ! ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "$PATCH_SET" \
+            2>&1 | tee facebook-mod-build.log; then
+            tail -n 120 facebook-mod-build.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Upload Facebook mod
         uses: actions/upload-artifact@v4
