@@ -406,6 +406,10 @@ class ApkPatchRunner(
         put("versionCode", metadata.versionCode)
         put("sourceSha256", metadata.sha256)
         put("createdAt", System.currentTimeMillis())
+        if (provenancePatchIds.any(FacebookPatchCatalog::isFacebookPatchId)) {
+            put("facebookPatchBundleVersion", FacebookPatchCatalog.BUNDLE_VERSION)
+            put("facebookTargetBuild", FacebookPatchCatalog.FACEBOOK_VERSION_CODE)
+        }
         put(
             "patches",
             JSONArray().apply { provenancePatchIds.sorted().forEach { put(FacebookPatchCatalog.upstreamPatchId(it)) } },

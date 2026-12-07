@@ -30,7 +30,7 @@ object BuiltInCatalog {
             monogram = "f",
             status = TargetStatus.Experimental,
             tagline = "Make Facebook work for you",
-            description = "132 independently selectable Facebook 589 modules are available through the bundled Hushfacebook adapter, including ads, Reels, Stories, downloads, privacy, navigation, chats, comments, playback, and appearance. Exact build 707827135 is supported; other versions are rejected.",
+            description = "132 independently selectable Facebook 589 modules are available through the bundled Hushfacebook adapter, including ads, Reels, Stories, downloads, privacy, navigation, chats, comments, playback, and appearance. Exact build 707827135 of an original Meta-signed APK is supported; other versions and re-signed inputs are rejected.",
         ),
         AppTarget(
             id = "threads",

@@ -7,6 +7,7 @@ import app.morphe.patcher.PatcherConfig
 import app.morphe.patcher.patch.Patch
 import app.morphe.patcher.patch.loadPatchesFromDex
 import com.modstudio.app.data.FacebookPatchCatalog
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files

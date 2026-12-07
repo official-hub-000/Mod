@@ -24,15 +24,18 @@ if [[ "$actual_commit" != "$commit" ]]; then
 fi
 
 # Build with Patcher's own supported Gradle version, not the older Android app wrapper.
-# Publishing is local only; no GitHub Packages credentials are needed. The signature task is
-# excluded because this is a reproducible source build for the app, not a Patcher release.
+# Publishing is local only; no GitHub Packages credentials are needed. Remove only Patcher's
+# release-signing block, which otherwise makes local publication require a GPG secret key.
+unsigned_patch="$repo_root/scripts/morphe-patcher-unsigned.patch"
+if ! git -C "$source_dir" apply --reverse --check "$unsigned_patch" 2>/dev/null; then
+    git -C "$source_dir" apply "$unsigned_patch"
+fi
 "$source_dir/gradlew" \
     -p "$source_dir" \
     --no-daemon \
     --console=plain \
     --init-script "$repo_root/scripts/maven-central-mirror.init.gradle.kts" \
     publishToMavenLocal \
-    -x test \
-    -x signMorphe-patcher-publicationPublication
+    -x test
 
 echo "Published app.morphe:morphe-patcher:$version to Maven Local."

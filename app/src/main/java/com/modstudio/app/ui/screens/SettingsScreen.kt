@@ -97,7 +97,7 @@ fun SettingsScreen(onClearFinished: () -> Unit) {
                     )
                     StatusChip("Experimental", Sky, modifier = Modifier.padding(top = 14.dp))
                     Text(
-                        "Facebook 589.0.0.103.55 build 707827135 has 132 independently selectable modules backed by Hushfacebook 0.27.0. The Android 9+ Superpack store is unpacked and verified on-device before patching. Other app/version-specific adapters remain planned.",
+                        "Facebook 589.0.0.103.55 build 707827135 has 132 independently selectable modules backed by Hushfacebook 0.27.0. The Android 9+ Superpack store is unpacked and verified on-device before patching. This integration is not yet device-validated. Other app/version-specific adapters remain planned.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 10.dp),
