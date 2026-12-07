@@ -52,7 +52,7 @@ class FacebookPatchCatalogTest {
             classNames.forEach { className ->
                 val type = runCatching { loader.loadClass(className) }.getOrNull() ?: return@forEach
                 val patches = type.fields.mapNotNull { field ->
-                    if (field.type == Patch::class.java && Modifier.isStatic(field.modifiers) && field.canAccess(null)) {
+                    if (field.type == Patch::class.java && Modifier.isStatic(field.modifiers)) {
                         runCatching { field.get(null) as? Patch }.getOrNull()
                     } else {
                         null
