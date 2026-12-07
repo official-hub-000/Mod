@@ -73,9 +73,11 @@ jobs:
           mkdir -p output
           if ! ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "$PATCH_SET" \
             2>&1 | tee facebook-mod-build.log; then
-            tail -n 120 facebook-mod-build.log | while IFS= read -r line; do
-              echo "::error::$line"
-            done
+            message="$(tail -n 400 facebook-mod-build.log)"
+            message="${message//'%'/'%25'}"
+            message="${message//$'\r'/'%0D'}"
+            message="${message//$'\n'/'%0A'}"
+            echo "::error title=Facebook mod build failed::$message"
             exit 1
           fi
 
