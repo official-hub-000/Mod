@@ -89,11 +89,15 @@ Future DEX/resource adapters should be registered behind the same interface and 
 
 ### Custom modules
 
-`CustomModuleStore` persists user-authored declarative modules and validated overlay payloads in app-private storage. `CustomModuleCodec` imports and exports data-only `.msmodule` packages and rejects executable or unsafe entries.
+`CustomModuleStore` persists user-authored modules, validated overlay payloads, and `module.js` scripts in app-private storage. `CustomModuleCodec` imports and exports versioned `.msmodule` packages. It rejects unexpected or unsafe entries, stale overlay metadata, malformed permissions, oversized scripts, and invalid JavaScript syntax.
 
-For a build, the repository resolves selected custom modules into the existing universal operations: permission names are unioned with the user's manual selection, and one or more overlay payloads are validated and merged with duplicate-path rejection. Custom ids remain in provenance while the runner receives only supported core module ids.
+For a build, the repository unions selected permission removals with the user's manual selection, validates and merges overlay payloads with duplicate-path rejection, and collects selected scripts into `ScriptModule` inputs. Custom ids remain in provenance while declarative operations are translated to supported core module ids.
 
-Code-based modules implement `ApkEntryPatch` and are compiled into a trusted app build. Downloaded code is never executed.
+`ScriptApkState` exposes a mutable APK-entry view to `ScriptRuntime`. Rhino executes each module in a separate safe standard-object scope with Java class access disabled, interpreted execution, an instruction observer, entry-size limits, and a retained-change budget. Scripts can replace, add, rename, copy, or delete arbitrary entries. `ApkPatchRunner` runs scripts after universal patches and before asset overlays, then performs the normal alignment, signing, and verification pipeline. Bundle scripts run on the base APK unless `applyToAll` is enabled.
+
+The editor can compile a script without executing it or run it against a temporary APK copy and report entry-level changes. Scripts are build-time tools; they are not injected into the installed app. The sandbox reduces accidental damage but is not a complete hostile-code security boundary.
+
+Source-level Kotlin modules can still implement `ApkEntryPatch` and be compiled into a trusted app build.
 
 ### Repository and jobs
 

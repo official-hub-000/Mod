@@ -23,8 +23,9 @@ This repository contains a working **prototype foundation** with experimental Fa
 - Provider-size preflight, input path/ZIP-bomb validation, and cancellation checkpoints during large copies
 - Persistent build history with progress, cancellation, deletion, sharing, and install hand-off
 - Jetpack Compose interface for the app library, patch configuration, builds, and settings
-- Custom module studio for creating, editing, importing, and exporting reusable permission-removal and `assets/` overlay modules for any APK
-- Source-level Kotlin SDK and example for trusted code-based APK-entry modules
+- In-app module studio for any APK: permission removal, `assets/` overlays, and sandboxed JavaScript that rewrites DEX, resources, manifests, native libraries, and other APK entries
+- In-app script editor with templates, syntax checks, APK dry runs, `.js` import/export, and portable `.msmodule` packages
+- Optional source-level Kotlin SDK and example for trusted code-based APK-entry modules
 
 ## Facebook support status
 
@@ -94,6 +95,8 @@ app/src/main/java/com/modstudio/app/
 │   ├── ApkInputValidator.kt    # Size, path, entry-count, and ZIP-bomb checks
 │   ├── BinaryXml.kt            # Binary XML parser and chunk-preserving editor
 │   ├── OverlayPackage.kt       # Validated assets/ overlay ZIPs
+│   ├── ScriptApkState.kt      # Mutable APK-entry view for code modules
+│   ├── ScriptRuntime.kt       # Restricted Rhino JavaScript runtime
 │   ├── PatchEngine.kt          # Pluggable APK-entry patch modules
 │   ├── PatchModuleRegistry.kt  # Module and app-adapter registries
 │   ├── ApkPatchRunner.kt       # ZIP rewrite, overlays, provenance, and pipeline
@@ -117,4 +120,4 @@ See the [changelog](CHANGELOG.md), [architecture](docs/ARCHITECTURE.md), [custom
 
 ## Third-party components
 
-The project uses AndroidX, Kotlin, Coroutines, kotlinx.serialization, Gradle, `apksig`, BouncyCastle, Morphe Patcher, and the Hushfacebook patch bundle. See [NOTICE.md](NOTICE.md) and the dependency declarations in `gradle/libs.versions.toml`.
+The project uses AndroidX, Kotlin, Coroutines, kotlinx.serialization, Gradle, `apksig`, BouncyCastle, Rhino, Morphe Patcher, and the Hushfacebook patch bundle. See [NOTICE.md](NOTICE.md) and the dependency declarations in `gradle/libs.versions.toml`.

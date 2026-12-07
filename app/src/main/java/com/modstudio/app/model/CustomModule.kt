@@ -3,11 +3,11 @@ package com.modstudio.app.model
 import kotlinx.serialization.Serializable
 
 /**
- * A reusable, declarative module authored by the user.
+ * A reusable module authored inside Mod Studio.
  *
- * The current safe module format supports operations the patcher can validate without
- * executing downloaded code: manifest permission removal and assets/ overlays. Code-based
- * modules use the SDK in module-sdk/ and are compiled into a trusted app build.
+ * A module can combine permission removal, asset overlays, and a sandboxed JavaScript
+ * program. Code modules receive an API for inspecting and rewriting arbitrary APK entries;
+ * they run locally at build time with Java, filesystem, and network access disabled.
  */
 @Serializable
 data class CustomModule(
@@ -17,6 +17,8 @@ data class CustomModule(
     val description: String = "",
     val permissions: List<String> = emptyList(),
     val hasAssetOverlay: Boolean = false,
+    val hasScript: Boolean = false,
+    val scriptApplyToAll: Boolean = false,
     val overlayEntryCount: Int = 0,
     val overlayTotalBytes: Long = 0L,
     val overlayFileName: String? = null,
@@ -50,8 +52,8 @@ data class CustomModule(
         require(normalizedPermissions.all { PERMISSION_REGEX.matches(it) }) {
             "One or more permission names are invalid"
         }
-        require(permissions.isNotEmpty() || hasAssetOverlay) {
-            "A module needs at least one permission or an asset overlay"
+        require(permissions.isNotEmpty() || hasAssetOverlay || hasScript) {
+            "A module needs at least one permission, asset overlay, or code script"
         }
         if (hasAssetOverlay) {
             require(overlayEntryCount > 0) { "Asset overlay modules need at least one file" }
@@ -66,6 +68,7 @@ data class CustomModule(
     fun operationSummary(): String = buildList {
         if (permissions.isNotEmpty()) add("${permissions.size} permission${if (permissions.size == 1) "" else "s"}")
         if (hasAssetOverlay) add("$overlayEntryCount asset${if (overlayEntryCount == 1) "" else "s"}")
+        if (hasScript) add("code script")
     }.joinToString(" · ")
 
     fun toPatchDefinition(): PatchDefinition = PatchDefinition(
@@ -74,6 +77,7 @@ data class CustomModule(
         title = name,
         description = description.ifBlank { operationSummary() },
         category = when {
+            hasScript -> PatchCategory.System
             permissions.isNotEmpty() && hasAssetOverlay -> PatchCategory.System
             permissions.isNotEmpty() -> PatchCategory.Privacy
             else -> PatchCategory.Gaming
@@ -90,6 +94,7 @@ data class CustomModule(
         const val MAX_NAME_LENGTH = 80
         const val MAX_DESCRIPTION_LENGTH = 1_000
         const val MAX_PERMISSIONS = 512
+        const val MAX_SCRIPT_BYTES = 256 * 1024
         val ID_REGEX = Regex("^custom\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$")
         val PERMISSION_REGEX = Regex("^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)+$")
 

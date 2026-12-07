@@ -26,11 +26,14 @@ class ApkPatchRunner internal constructor(
         overlayFile: File?,
         output: File,
         provenancePatchIds: Set<String> = selectedPatchIds,
+        scriptModules: List<ScriptModule> = emptyList(),
         checkCancelled: () -> Unit = {},
         onProgress: (stage: String, percent: Int) -> Unit,
     ): File {
         require(source.isFile) { "Source APK is missing" }
-        require(selectedPatchIds.isNotEmpty() || provenancePatchIds.isNotEmpty()) { "Select at least one patch" }
+        require(selectedPatchIds.isNotEmpty() || provenancePatchIds.isNotEmpty() || scriptModules.isNotEmpty()) {
+            "Select at least one patch or code module"
+        }
         require((ASSET_OVERLAY_PATCH_ID in selectedPatchIds) == (overlayFile != null)) {
             "An overlay ZIP is required exactly when the asset overlay patch is selected"
         }
@@ -42,6 +45,7 @@ class ApkPatchRunner internal constructor(
                 selectedPatchIds = selectedPatchIds,
                 facebookPatchIds = facebookPatchIds,
                 provenancePatchIds = provenancePatchIds,
+                scriptModules = scriptModules,
                 removedPermissions = removedPermissions,
                 overlayFile = overlayFile,
                 output = output,
@@ -55,6 +59,7 @@ class ApkPatchRunner internal constructor(
                 metadata = metadata,
                 selectedPatchIds = selectedPatchIds,
                 provenancePatchIds = provenancePatchIds,
+                scriptModules = scriptModules,
                 removedPermissions = removedPermissions,
                 overlayFile = overlayFile,
                 output = output,
@@ -86,6 +91,7 @@ class ApkPatchRunner internal constructor(
                         unsigned = unsigned,
                         metadata = metadata,
                         provenancePatchIds = provenancePatchIds,
+                        scriptModules = scriptModules,
                         removedPermissions = removedPermissions,
                         overlay = overlay,
                         engine = engine,
@@ -99,6 +105,7 @@ class ApkPatchRunner internal constructor(
                     unsigned = unsigned,
                     metadata = metadata,
                     provenancePatchIds = provenancePatchIds,
+                    scriptModules = scriptModules,
                     removedPermissions = removedPermissions,
                     overlay = null,
                     engine = engine,
@@ -135,6 +142,7 @@ class ApkPatchRunner internal constructor(
         selectedPatchIds: Set<String>,
         facebookPatchIds: Set<String>,
         provenancePatchIds: Set<String> = selectedPatchIds,
+        scriptModules: List<ScriptModule>,
         removedPermissions: Set<String>,
         overlayFile: File?,
         output: File,
@@ -181,6 +189,7 @@ class ApkPatchRunner internal constructor(
                 metadata = metadata,
                 selectedPatchIds = universalIds,
                 provenancePatchIds = provenancePatchIds,
+                scriptModules = scriptModules,
                 removedPermissions = removedPermissions,
                 overlayFile = overlayFile,
                 output = output,
@@ -201,6 +210,7 @@ class ApkPatchRunner internal constructor(
         metadata: ApkMetadata,
         selectedPatchIds: Set<String>,
         provenancePatchIds: Set<String>,
+        scriptModules: List<ScriptModule>,
         removedPermissions: Set<String>,
         overlayFile: File?,
         output: File,
@@ -230,6 +240,7 @@ class ApkPatchRunner internal constructor(
                         selectedPatchIds = selectedPatchIds,
                         facebookPatchIds = facebookPatchIds,
                         provenancePatchIds = provenancePatchIds,
+                        scriptModules = scriptModules,
                         removedPermissions = removedPermissions,
                         overlayFile = overlayFile,
                         output = patchedApk,
@@ -244,6 +255,7 @@ class ApkPatchRunner internal constructor(
                         metadata = metadata,
                         selectedPatchIds = if (isBase) selectedPatchIds else emptySet(),
                         provenancePatchIds = provenancePatchIds,
+                        scriptModules = if (isBase) scriptModules else scriptModules.filter { it.applyToAll },
                         removedPermissions = if (isBase) removedPermissions else emptySet(),
                         overlayFile = if (isBase) overlayFile else null,
                         output = patchedApk,
@@ -294,6 +306,7 @@ class ApkPatchRunner internal constructor(
         unsigned: File,
         metadata: ApkMetadata,
         provenancePatchIds: Set<String>,
+        scriptModules: List<ScriptModule>,
         removedPermissions: Set<String>,
         overlay: OverlayPackage?,
         engine: PatchEngine,
@@ -302,87 +315,115 @@ class ApkPatchRunner internal constructor(
         onProgress: (Int) -> Unit,
     ) {
         ZipFile(source).use { input ->
-            val countingOutput = CountingOutputStream(unsigned.outputStream())
-            ZipOutputStream(countingOutput).use { output ->
-                val enumeration = input.entries()
-                val entries = generateSequence {
-                    if (enumeration.hasMoreElements()) enumeration.nextElement() else null
-                }.toList()
-                var manifestFound = false
-                var processed = 0
-                val overlayByName = overlay?.entries?.associateBy { it.name }.orEmpty()
-                val consumedOverlay = mutableSetOf<String>()
-                val estimatedEntries = (entries.size + (overlay?.entryCount ?: 0)).coerceAtLeast(1)
+            ScriptApkState.open(source, scriptModules, checkCancelled).use { scripts ->
+                val countingOutput = CountingOutputStream(unsigned.outputStream())
+                ZipOutputStream(countingOutput).use { output ->
+                    val enumeration = input.entries()
+                    val entries = generateSequence {
+                        if (enumeration.hasMoreElements()) enumeration.nextElement() else null
+                    }.toList()
+                    var manifestFound = false
+                    var processed = 0
+                    val overlayByName = overlay?.entries?.associateBy { it.name }.orEmpty()
+                    val consumedOverlay = mutableSetOf<String>()
+                    val scriptAdditions = scripts.additionsByName()
+                    val estimatedEntries = (entries.size + (overlay?.entryCount ?: 0) + scriptAdditions.size)
+                        .coerceAtLeast(1)
 
-                for (entry in entries) {
-                    checkCancelled()
-                    if (isSignatureEntry(entry.name)) continue
-                    if (entry.name == PROVENANCE_ENTRY) continue
+                    for (entry in entries) {
+                        checkCancelled()
+                        if (isSignatureEntry(entry.name)) continue
+                        if (entry.name == PROVENANCE_ENTRY) continue
+                        val overlayEntry = overlayByName[entry.name]
+                        if (overlayEntry != null) consumedOverlay += overlayEntry.name
+                        if (scripts.isDeleted(entry.name) && overlayEntry == null) continue
 
-                    if (entry.name == "AndroidManifest.xml") manifestFound = true
-                    val overlayEntry = overlayByName[entry.name]
-                    if (overlayEntry != null) consumedOverlay += overlayEntry.name
+                        if (entry.name == "AndroidManifest.xml") manifestFound = true
+                        val scriptBytes = scripts.replacementFor(entry.name)
+                        val patched = when {
+                            overlayEntry != null -> null
+                            scriptBytes != null -> scriptBytes
+                            engine.affects(context, entry) -> {
+                                val original = input.getInputStream(entry).use { it.readBytes() }
+                                engine.transform(context, entry, original)
+                            }
+                            else -> null
+                        }
 
-                    val patched = if (overlayEntry == null && engine.affects(context, entry)) {
-                        val original = input.getInputStream(entry).use { it.readBytes() }
-                        engine.transform(context, entry, original)
-                    } else {
-                        null
+                        val outputEntry = ApkZipEntryFactory.create(
+                            source = overlayEntry ?: entry,
+                            bytes = patched,
+                            currentOutputOffset = countingOutput.count,
+                        )
+                        output.putNextEntry(outputEntry)
+                        when {
+                            patched != null -> output.write(patched)
+                            overlayEntry != null -> requireNotNull(overlay).openEntry(overlayEntry.name).use {
+                                copyWithCancellation(it, output, checkCancelled)
+                            }
+                            else -> input.getInputStream(entry).use {
+                                copyWithCancellation(it, output, checkCancelled)
+                            }
+                        }
+                        output.closeEntry()
+                        processed++
+                        if (processed % 32 == 0) {
+                            onProgress((20 + processed * 55L / estimatedEntries).toInt().coerceAtMost(75))
+                        }
                     }
 
-                    val outputEntry = ApkZipEntryFactory.create(
-                        source = overlayEntry ?: entry,
-                        bytes = patched,
-                        currentOutputOffset = countingOutput.count,
-                    )
-                    output.putNextEntry(outputEntry)
-                    when {
-                        patched != null -> output.write(patched)
-                        overlayEntry != null -> requireNotNull(overlay).openEntry(overlayEntry.name).use {
+                    overlay?.entries?.forEach { overlayEntry ->
+                        checkCancelled()
+                        if (overlayEntry.name in consumedOverlay) return@forEach
+                        val outputEntry = ApkZipEntryFactory.create(
+                            source = overlayEntry,
+                            bytes = null,
+                            currentOutputOffset = countingOutput.count,
+                        )
+                        output.putNextEntry(outputEntry)
+                        overlay.openEntry(overlayEntry.name).use {
                             copyWithCancellation(it, output, checkCancelled)
                         }
-                        else -> input.getInputStream(entry).use {
-                            copyWithCancellation(it, output, checkCancelled)
+                        output.closeEntry()
+                        processed++
+                        if (processed % 32 == 0) {
+                            onProgress((20 + processed * 55L / estimatedEntries).toInt().coerceAtMost(75))
                         }
                     }
-                    output.closeEntry()
-                    processed++
-                    if (processed % 32 == 0) {
-                        onProgress((20 + processed * 55L / estimatedEntries).toInt().coerceAtMost(75))
-                    }
-                }
 
-                overlay?.entries?.forEach { overlayEntry ->
-                    checkCancelled()
-                    if (overlayEntry.name in consumedOverlay) return@forEach
-                    val outputEntry = ApkZipEntryFactory.create(
-                        source = overlayEntry,
-                        bytes = null,
-                        currentOutputOffset = countingOutput.count,
+                    scriptAdditions.forEach { (name, bytes) ->
+                        checkCancelled()
+                        if (scripts.isDeleted(name) || name in overlayByName || isSignatureEntry(name)) {
+                            return@forEach
+                        }
+                        val sourceEntry = ZipEntry(name).apply {
+                            method = if (name.endsWith(".so", true) || name == "resources.arsc") {
+                                ZipEntry.STORED
+                            } else {
+                                ZipEntry.DEFLATED
+                            }
+                            time = 0L
+                        }
+                        val outputEntry = ApkZipEntryFactory.create(sourceEntry, bytes, countingOutput.count)
+                        output.putNextEntry(outputEntry)
+                        output.write(bytes)
+                        output.closeEntry()
+                        processed++
+                    }
+
+                    check(manifestFound) { "APK does not contain AndroidManifest.xml" }
+                    output.putNextEntry(ZipEntry(PROVENANCE_ENTRY))
+                    output.write(
+                        provenance(
+                            metadata = metadata,
+                            provenancePatchIds = provenancePatchIds,
+                            removedPermissions = removedPermissions,
+                            overlay = overlay,
+                        ).toByteArray(Charsets.UTF_8),
                     )
-                    output.putNextEntry(outputEntry)
-                    overlay.openEntry(overlayEntry.name).use {
-                        copyWithCancellation(it, output, checkCancelled)
-                    }
                     output.closeEntry()
-                    processed++
-                    if (processed % 32 == 0) {
-                        onProgress((20 + processed * 55L / estimatedEntries).toInt().coerceAtMost(75))
-                    }
+                    onProgress(75)
                 }
-
-                check(manifestFound) { "APK does not contain AndroidManifest.xml" }
-                output.putNextEntry(ZipEntry(PROVENANCE_ENTRY))
-                output.write(
-                    provenance(
-                        metadata = metadata,
-                        provenancePatchIds = provenancePatchIds,
-                        removedPermissions = removedPermissions,
-                        overlay = overlay,
-                    ).toByteArray(Charsets.UTF_8),
-                )
-                output.closeEntry()
-                onProgress(75)
             }
         }
     }

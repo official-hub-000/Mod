@@ -13,6 +13,7 @@ bouncyCastle = "1.78.1"
 junit = "4.13.2"
 json = "20240303"
 morphePatcher = "2.8.2"
+rhino = "1.7.15"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -37,6 +38,7 @@ bouncycastle-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", ver
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 json = { group = "org.json", name = "json", version.ref = "json" }
 morphe-patcher = { group = "app.morphe", name = "morphe-patcher", version.ref = "morphePatcher" }
+rhino = { group = "org.mozilla", name = "rhino", version.ref = "rhino" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

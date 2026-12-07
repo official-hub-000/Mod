@@ -11,6 +11,7 @@ import com.modstudio.app.model.PatchDefinition
 import com.modstudio.app.model.PatchJob
 import com.modstudio.app.model.PatchJobStatus
 import com.modstudio.app.model.PatchStatus
+import com.modstudio.app.model.ScriptTestResult
 import com.modstudio.app.patcher.ApkInputValidator
 import com.modstudio.app.patcher.ApkInspector
 import com.modstudio.app.patcher.ApkPatchRunner
@@ -19,6 +20,9 @@ import com.modstudio.app.patcher.FileHasher
 import com.modstudio.app.patcher.OverlayMerger
 import com.modstudio.app.patcher.OverlayPackage
 import com.modstudio.app.patcher.SigningIdentityStore
+import com.modstudio.app.patcher.ScriptApkState
+import com.modstudio.app.patcher.ScriptModule
+import com.modstudio.app.patcher.ScriptRuntime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +75,9 @@ class StudioRepository(context: Context) {
         permissions: List<String>,
         hasAssetOverlay: Boolean,
         overlayUri: Uri?,
+        hasScript: Boolean,
+        script: String?,
+        scriptApplyToAll: Boolean,
     ): CustomModule = withContext(Dispatchers.IO) {
         val existing = existingId?.let { id -> customModuleStore.modules.value.firstOrNull { it.id == id } }
         val id = existing?.id ?: CustomModule.newId()
@@ -82,7 +89,15 @@ class StudioRepository(context: Context) {
                 copyUriToFile(overlayUri, overlaySource, OverlayPackage.MAX_TOTAL_BYTES, "Module overlay")
                 OverlayPackage.open(overlaySource).close()
             }
-            val includeOverlay = overlayUri != null || (hasAssetOverlay && existing?.hasAssetOverlay == true)
+            require(overlayUri == null || hasAssetOverlay) {
+                "Enable the asset overlay before choosing a replacement"
+            }
+            val includeOverlay = hasAssetOverlay && (overlayUri != null || existing?.hasAssetOverlay == true)
+            require(!includeOverlay || overlayUri != null || existing?.hasAssetOverlay == true) {
+                "Choose an overlay ZIP to include"
+            }
+            val includeScript = hasScript && (script != null || existing?.hasScript == true)
+            require(!hasScript || includeScript) { "Enter a code script to include" }
             val overlayMetadata = overlaySource?.let { file ->
                 OverlayPackage.open(file).use { overlay ->
                     Triple(overlay.entryCount, overlay.totalSizeBytes, queryDisplayName(requireNotNull(overlayUri)) ?: file.name)
@@ -96,6 +111,8 @@ class StudioRepository(context: Context) {
                 description = description.trim(),
                 permissions = permissions.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
                 hasAssetOverlay = includeOverlay,
+                hasScript = includeScript,
+                scriptApplyToAll = includeScript && scriptApplyToAll,
                 overlayEntryCount = overlayMetadata?.first ?: 0,
                 overlayTotalBytes = overlayMetadata?.second ?: 0L,
                 overlayFileName = overlayMetadata?.third,
@@ -105,6 +122,8 @@ class StudioRepository(context: Context) {
                 proposed = module,
                 overlaySource = overlaySource,
                 removeOverlay = !includeOverlay,
+                scriptSource = script,
+                removeScript = !includeScript,
             )
         } finally {
             overlaySource?.delete()
@@ -120,6 +139,70 @@ class StudioRepository(context: Context) {
     }
 
     suspend fun deleteCustomModule(id: String): Boolean = customModuleStore.delete(id)
+
+    suspend fun loadCustomModuleScript(id: String): String? = withContext(Dispatchers.IO) {
+        val module = customModuleStore.modules.value.firstOrNull { it.id == id }
+            ?: error("Module no longer exists")
+        customModuleStore.scriptFor(module)
+    }
+
+    suspend fun validateCustomModuleScript(source: String) = withContext(Dispatchers.IO) {
+        ScriptRuntime.validate(ScriptModule("custom.script_check", source))
+    }
+
+    suspend fun importScript(source: Uri): String = withContext(Dispatchers.IO) {
+        val bytes = appContext.contentResolver.openInputStream(source)?.use { input ->
+            val buffer = ByteArray(CustomModule.MAX_SCRIPT_BYTES + 1)
+            var total = 0
+            while (total < buffer.size) {
+                val read = input.read(buffer, total, buffer.size - total)
+                if (read < 0) break
+                if (read == 0) continue
+                total += read
+            }
+            require(total <= CustomModule.MAX_SCRIPT_BYTES) { "Script must be at most 256 KiB" }
+            buffer.copyOf(total)
+        } ?: error("Could not open the script")
+        bytes.toString(Charsets.UTF_8).also {
+            ScriptRuntime.validate(ScriptModule("custom.script_check", it))
+        }
+    }
+
+    suspend fun exportScript(source: String, destination: Uri) = withContext(Dispatchers.IO) {
+        require(source.toByteArray(Charsets.UTF_8).size <= CustomModule.MAX_SCRIPT_BYTES) {
+            "Script must be at most 256 KiB"
+        }
+        appContext.contentResolver.openOutputStream(destination, "wt")?.use { output ->
+            output.write(source.toByteArray(Charsets.UTF_8))
+        } ?: error("Could not open the script export destination")
+    }
+
+    suspend fun testScript(source: String, apkUri: Uri): ScriptTestResult = withContext(Dispatchers.IO) {
+        val directory = File(appContext.cacheDir, "script-tests").apply { mkdirs() }
+        val temporary = File.createTempFile("script-test-", ".apk", directory)
+        try {
+            validateProviderSize(apkUri, ApkInputValidator.MAX_APK_BYTES, "APK")
+            copyUriToFile(apkUri, temporary, ApkInputValidator.MAX_APK_BYTES, "APK")
+            val metadata = ApkInspector.inspect(temporary) { ensureActive() }
+            require(!metadata.isBundle) { "Choose a single APK for a script test, not an .apks bundle" }
+            ScriptApkState.open(
+                source = temporary,
+                modules = listOf(ScriptModule("custom.script_test", source)),
+                checkCancelled = { ensureActive() },
+            ).use { state ->
+                ScriptTestResult(
+                    packageName = metadata.packageName,
+                    versionName = metadata.versionName,
+                    entryCount = state.entryNames.size,
+                    modified = state.modifiedEntryNames(),
+                    added = state.addedEntryNames(),
+                    removed = state.deletedEntryNames(),
+                )
+            }
+        } finally {
+            temporary.delete()
+        }
+    }
 
     suspend fun inspectUri(uri: Uri): ApkMetadata = withContext(Dispatchers.IO) {
         val directory = File(appContext.cacheDir, "inspection").apply { mkdirs() }
@@ -255,6 +338,15 @@ class StudioRepository(context: Context) {
                     .toSet()
                     .intersect(declaredPermissions)
                 val customOverlayFiles = selectedCustomModules.mapNotNull { customModuleStore.overlayFile(it) }
+                val scriptModules = selectedCustomModules.filter { it.hasScript }.map { module ->
+                    ScriptModule(
+                        id = module.id,
+                        source = requireNotNull(customModuleStore.scriptFor(module)) {
+                            "Module script payload is missing"
+                        },
+                        applyToAll = module.scriptApplyToAll,
+                    )
+                }
                 val overlaySources = listOfNotNull(overlayInput) + customOverlayFiles
                 val effectiveOverlayFile = when (overlaySources.size) {
                     0 -> null
@@ -273,7 +365,7 @@ class StudioRepository(context: Context) {
                 val effectivePatchIds = (selectedPatchIds - customModuleIds).toMutableSet()
                 if (applicableCustomPermissions.isNotEmpty()) effectivePatchIds += "core.permissions"
                 if (effectiveOverlayFile != null) effectivePatchIds += "core.asset_overlay"
-                check(effectivePatchIds.isNotEmpty()) {
+                check(effectivePatchIds.isNotEmpty() || scriptModules.isNotEmpty()) {
                     "The selected custom modules do not change this APK"
                 }
 
@@ -322,6 +414,7 @@ class StudioRepository(context: Context) {
                         overlayFile = effectiveOverlayFile,
                         output = output,
                         provenancePatchIds = selectedPatchIds,
+                        scriptModules = scriptModules,
                         checkCancelled = { ensureActive() },
                     ) { stage, percent ->
                         runBlocking {

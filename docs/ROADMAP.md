@@ -11,7 +11,8 @@
 - [x] Compression-method preservation and stored-entry alignment
 - [x] Persistent build jobs with interrupted-job recovery
 - [x] Catalog, module registry, and app-adapter interface
-- [x] Custom declarative module studio with import/export
+- [x] In-app custom module studio with permission, asset, and sandboxed-code operations
+- [x] JavaScript APK-entry editor, syntax checks, dry runs, and import/export
 - [x] Source-level code-module SDK and example
 - [x] Install hand-off and APK sharing
 - [x] GPL-3.0 license, notices, and Android CI

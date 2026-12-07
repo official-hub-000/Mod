@@ -26,6 +26,22 @@ class CustomModuleTest {
     }
 
     @Test
+    fun `code only module maps to an available custom patch for every target`() {
+        val module = CustomModule(
+            id = "custom.code_only",
+            name = "Code only",
+            hasScript = true,
+        )
+
+        val patch = module.toPatchDefinition()
+
+        assertTrue(patch.isCustom)
+        assertTrue(patch.supports("games"))
+        assertTrue(patch.supports("facebook"))
+        assertEquals("code script", module.operationSummary())
+    }
+
+    @Test
     fun `generated ids satisfy the module id format`() {
         assertTrue(CustomModule.ID_REGEX.matches(CustomModule.newId()))
     }

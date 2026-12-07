@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import com.modstudio.app.model.CustomModule
 import com.modstudio.app.patcher.OverlayPackage
+import com.modstudio.app.patcher.ScriptModule
+import com.modstudio.app.patcher.ScriptRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +16,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/** Persistent storage for user-authored declarative modules and their validated payloads. */
+/** Persistent storage for user-authored declarative and sandboxed-code modules. */
 class CustomModuleStore(context: Context) {
     private val appContext = context.applicationContext
     private val root = File(appContext.filesDir, "modules")
@@ -32,14 +34,18 @@ class CustomModuleStore(context: Context) {
         proposed: CustomModule,
         overlaySource: File? = null,
         removeOverlay: Boolean = false,
+        scriptSource: String? = null,
+        removeScript: Boolean = false,
     ): CustomModule = withContext(Dispatchers.IO) {
-        mutex.withLock { upsertLocked(proposed, overlaySource, removeOverlay) }
+        mutex.withLock { upsertLocked(proposed, overlaySource, removeOverlay, scriptSource, removeScript) }
     }
 
     private fun upsertLocked(
         proposed: CustomModule,
         overlaySource: File?,
         removeOverlay: Boolean,
+        scriptSource: String?,
+        removeScript: Boolean,
     ): CustomModule {
         proposed.validate()
         val existing = _modules.value.firstOrNull { it.id == proposed.id }
@@ -85,8 +91,29 @@ class CustomModuleStore(context: Context) {
             }
         }
 
-        require(resolved.permissions.isNotEmpty() || resolved.hasAssetOverlay) {
-            "A module needs at least one permission or an asset overlay"
+        if (scriptSource != null) {
+            require(!removeScript) { "Cannot add and remove a script in the same save" }
+            require(scriptSource.isNotBlank()) { "Module script must not be blank" }
+            require(scriptSource.toByteArray(Charsets.UTF_8).size <= CustomModule.MAX_SCRIPT_BYTES) {
+                "Module script is too large"
+            }
+            ScriptRuntime.validate(ScriptModule(resolved.id, scriptSource, resolved.scriptApplyToAll))
+            val temporary = File(directory, "script.js.part")
+            val target = File(directory, "script.js")
+            temporary.writeText(scriptSource, Charsets.UTF_8)
+            if (target.exists()) target.delete()
+            require(temporary.renameTo(target)) { "Could not store module script" }
+            resolved = resolved.copy(hasScript = true)
+        } else if (removeScript || !resolved.hasScript) {
+            File(directory, "script.js").delete()
+            resolved = resolved.copy(hasScript = false, scriptApplyToAll = false)
+        } else {
+            require(File(directory, "script.js").isFile) { "The existing module script is missing" }
+            resolved = resolved.copy(hasScript = true)
+        }
+
+        require(resolved.permissions.isNotEmpty() || resolved.hasAssetOverlay || resolved.hasScript) {
+            "A module needs at least one permission, asset overlay, or code script"
         }
         resolved.validate()
         resolved = resolved.copy(createdAt = existing?.createdAt ?: resolved.createdAt.takeIf { it > 0L } ?: System.currentTimeMillis())
@@ -118,15 +145,22 @@ class CustomModuleStore(context: Context) {
             ?: error("Module overlay payload is missing")
     }
 
+    fun scriptFor(module: CustomModule): String? {
+        if (!module.hasScript) return null
+        return File(directoryFor(module.id), "script.js").takeIf { it.isFile }?.readText(Charsets.UTF_8)
+            ?: error("Module script payload is missing")
+    }
+
     suspend fun export(module: CustomModule, destination: Uri) = withContext(Dispatchers.IO) {
         mutex.withLock {
             val current = _modules.value.firstOrNull { it.id == module.id }
                 ?: error("Module no longer exists")
             val overlay = overlayFile(current)
+            val script = scriptFor(current)
             val cacheDirectory = File(appContext.cacheDir, "module-export").apply { mkdirs() }
             val packageFile = File.createTempFile("module-", ".${CustomModuleCodec.PACKAGE_EXTENSION}", cacheDirectory)
             try {
-                CustomModuleCodec.encode(current, overlay, packageFile)
+                CustomModuleCodec.encode(current, overlay, script, packageFile)
                 appContext.contentResolver.openOutputStream(destination, "wt")?.use { output ->
                     packageFile.inputStream().use { input -> input.copyTo(output) }
                 } ?: error("Could not open the module export destination")
@@ -158,6 +192,8 @@ class CustomModuleStore(context: Context) {
                     proposed = decoded.module.copy(id = id),
                     overlaySource = decoded.overlayFile,
                     removeOverlay = false,
+                    scriptSource = decoded.script,
+                    removeScript = false,
                 )
             } finally {
                 packageFile.delete()
@@ -179,6 +215,9 @@ class CustomModuleStore(context: Context) {
                             module.validate()
                             if (module.hasAssetOverlay && !File(directory, "overlay.zip").isFile) {
                                 error("Module overlay payload is missing")
+                            }
+                            if (module.hasScript && !File(directory, "script.js").isFile) {
+                                error("Module script payload is missing")
                             }
                         }
                 }.getOrNull()

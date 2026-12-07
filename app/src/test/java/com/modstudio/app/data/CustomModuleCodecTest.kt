@@ -30,7 +30,7 @@ class CustomModuleCodecTest {
         )
         val packageFile = temporaryFolder.newFile("module.msmodule")
 
-        CustomModuleCodec.encode(module, null, packageFile)
+        CustomModuleCodec.encode(module, null, null, packageFile)
         val decoded = CustomModuleCodec.decode(packageFile, temporaryFolder.newFolder("payload"))
 
         assertEquals(module, decoded.module)
@@ -55,15 +55,45 @@ class CustomModuleCodecTest {
         )
         val packageFile = temporaryFolder.newFile("overlay.msmodule")
 
-        CustomModuleCodec.encode(module, overlay, packageFile)
+        CustomModuleCodec.encode(module, overlay, null, packageFile)
         val decoded = CustomModuleCodec.decode(packageFile, temporaryFolder.newFolder("payload"))
 
         assertEquals(module, decoded.module)
         assertTrue(requireNotNull(decoded.overlayFile).isFile)
     }
 
+    @Test
+    fun `code module round trips with validated script`() {
+        val script = """
+            function apply(api) {
+              api.writeText("assets/generated.txt", "from code");
+            }
+        """.trimIndent()
+        val module = CustomModule(
+            id = "custom.code",
+            name = "Code",
+            hasScript = true,
+            scriptApplyToAll = true,
+        )
+        val packageFile = temporaryFolder.newFile("code.msmodule")
+
+        CustomModuleCodec.encode(module, null, script, packageFile)
+        val decoded = CustomModuleCodec.decode(packageFile, temporaryFolder.newFolder("code-payload"))
+
+        assertEquals(module, decoded.module)
+        assertEquals(script, decoded.script)
+    }
+
     @Test(expected = IllegalArgumentException::class)
-    fun `package rejects executable entries`() {
+    fun `package rejects invalid script syntax`() {
+        val module = CustomModule(id = "custom.bad_code", name = "Bad code", hasScript = true)
+        val packageFile = temporaryFolder.newFile("bad-code.msmodule")
+
+        CustomModuleCodec.encode(module, null, "function apply( {", packageFile)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `package rejects unexpected executable entries`() {
         val module = CustomModule(
             id = "custom.unsafe",
             name = "Unsafe",
@@ -98,7 +128,7 @@ class CustomModuleCodecTest {
         )
         val packageFile = temporaryFolder.newFile("stale.msmodule")
 
-        CustomModuleCodec.encode(module, overlay, packageFile)
+        CustomModuleCodec.encode(module, overlay, null, packageFile)
     }
 
     private fun writeOverlay(file: File, entries: Map<String, ByteArray>): File {

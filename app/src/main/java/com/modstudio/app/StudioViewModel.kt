@@ -8,6 +8,7 @@ import com.modstudio.app.model.CustomModule
 import com.modstudio.app.model.OverlayMetadata
 import com.modstudio.app.model.PatchDefinition
 import com.modstudio.app.model.PatchJob
+import com.modstudio.app.model.ScriptTestResult
 import kotlinx.coroutines.flow.StateFlow
 
 class StudioViewModel(application: Application) : AndroidViewModel(application) {
@@ -25,8 +26,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         permissions: List<String>,
         hasAssetOverlay: Boolean,
         overlayUri: Uri?,
+        hasScript: Boolean,
+        script: String?,
+        scriptApplyToAll: Boolean,
     ): CustomModule = repository.saveCustomModule(
         existingId, name, description, permissions, hasAssetOverlay, overlayUri,
+        hasScript, script, scriptApplyToAll,
     )
 
     suspend fun importCustomModule(uri: Uri): CustomModule = repository.importCustomModule(uri)
@@ -34,6 +39,16 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     suspend fun exportCustomModule(id: String, uri: Uri) = repository.exportCustomModule(id, uri)
 
     suspend fun deleteCustomModule(id: String): Boolean = repository.deleteCustomModule(id)
+
+    suspend fun loadCustomModuleScript(id: String): String? = repository.loadCustomModuleScript(id)
+
+    suspend fun validateScript(source: String) = repository.validateCustomModuleScript(source)
+
+    suspend fun importScript(uri: Uri): String = repository.importScript(uri)
+
+    suspend fun exportScript(source: String, uri: Uri) = repository.exportScript(source, uri)
+
+    suspend fun testScript(source: String, uri: Uri): ScriptTestResult = repository.testScript(source, uri)
 
     suspend fun inspectApk(uri: Uri): ApkMetadata = repository.inspectUri(uri)
 

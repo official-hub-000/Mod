@@ -125,7 +125,7 @@ fun ModulesScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Build your own patch", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        "Combine permission removal with a validated assets/ overlay. No code or server required.",
+                        "Combine permission removal, assets, and JavaScript that can rewrite DEX, resources, manifests, and every other APK entry.",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 5.dp),
                     )
@@ -197,7 +197,7 @@ fun ModulesScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text("No custom modules yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Start with a permission-removal module or package an assets/ overlay ZIP as a reusable module.",
+                            "Start with a permission-removal module, an assets/ overlay, or a JavaScript APK rewrite script.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp),
@@ -225,7 +225,7 @@ fun ModulesScreen(
         AlertDialog(
             onDismissRequest = { deleteCandidate = null },
             title = { Text("Delete ${module.name}?") },
-            text = { Text("The module and its local overlay payload will be removed. Existing build outputs are not changed.") },
+            text = { Text("The module and its local overlay/script payloads will be removed. Existing build outputs are not changed.") },
             confirmButton = {
                 TextButton(
                     onClick = {

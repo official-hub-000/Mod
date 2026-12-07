@@ -230,6 +230,82 @@ class ApkPatchRunnerTest {
         }
     }
 
+    @Test
+    fun `code only build rewrites arbitrary entries then signs output`() {
+        val directory = Files.createTempDirectory("modstudio-code-runner-").toFile()
+        try {
+            val source = File(directory, "source.apk")
+            ZipOutputStream(source.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("AndroidManifest.xml"))
+                zip.write(BinaryXmlTestManifest.bytes())
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("classes.dex"))
+                zip.write("dex-old.string".toByteArray())
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("assets/remove.txt"))
+                zip.write("remove".toByteArray())
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry("assets/rename.txt"))
+                zip.write("rename".toByteArray())
+                zip.closeEntry()
+            }
+            val output = File(directory, "patched.apk")
+            val metadata = ApkMetadata(
+                packageName = "com.example.app",
+                versionName = "1.0",
+                versionCode = 1L,
+                minSdk = 26,
+                targetSdk = 35,
+                label = "Example",
+                permissions = emptyList(),
+                activities = emptyList(),
+                fileSizeBytes = source.length(),
+                sha256 = FileHasher.sha256(source),
+            )
+
+            ApkPatchRunner(SigningIdentityStore(File(directory, "signing"))).run(
+                source = source,
+                metadata = metadata,
+                selectedPatchIds = emptySet(),
+                removedPermissions = emptySet(),
+                overlayFile = null,
+                output = output,
+                provenancePatchIds = setOf("custom.code_rewriter"),
+                scriptModules = listOf(
+                    ScriptModule(
+                        id = "custom.code_rewriter",
+                        source = """
+                            function apply(api) {
+                              api.replaceText("classes.dex", "old.string", "new.string", true);
+                              api.addText("assets/added.txt", "added");
+                              api.rename("assets/rename.txt", "assets/renamed.txt");
+                              api.delete("assets/remove.txt");
+                            }
+                        """.trimIndent(),
+                    ),
+                ),
+                onProgress = { _, _ -> },
+            )
+
+            ZipFile(output).use { zip ->
+                assertEquals("dex-new.string", readEntry(zip, "classes.dex"))
+                assertEquals("added", readEntry(zip, "assets/added.txt"))
+                assertEquals("rename", readEntry(zip, "assets/renamed.txt"))
+                assertEquals(null, zip.getEntry("assets/remove.txt"))
+                val provenance = JSONObject(readEntry(zip, "assets/modstudio/applied-patches.json"))
+                assertEquals("custom.code_rewriter", provenance.getJSONArray("patches").getString(0))
+            }
+            val verification = ApkVerifier.Builder(output)
+                .setMinCheckedPlatformVersion(26)
+                .build()
+                .verify()
+            assertTrue(verification.isVerified)
+            ApkZipEntryFactory.verifyStoredAlignment(output)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     private fun readEntry(zip: ZipFile, name: String): String =
         zip.getInputStream(zip.getEntry(name) ?: error("Missing entry $name"))
             .use { it.readBytes().toString(Charsets.UTF_8) }
