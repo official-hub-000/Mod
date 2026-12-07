@@ -57,11 +57,12 @@ class ApkBundle private constructor(
                     checkCancelled()
                     val entry = enumeration.nextElement()
                     if (entry.isDirectory) continue
+                    validateEntryName(entry.name)
+                    if (isApkmMetadataEntry(entry.name)) continue
                     require(entry.name.endsWith(".apk", ignoreCase = true)) {
-                        "APK bundle contains a non-APK entry: ${entry.name}"
+                        "APK bundle contains an unsupported entry: ${entry.name}"
                     }
                     require(extracted.size < MAX_SPLITS + 1) { "APK bundle contains too many APKs" }
-                    validateEntryName(entry.name)
                     require(entry.size in 1..ApkInputValidator.MAX_APK_BYTES) {
                         "APK bundle entry ${entry.name} has an invalid size"
                     }
@@ -116,6 +117,22 @@ class ApkBundle private constructor(
             val manifest = BinaryXml.parse(manifestBytes).firstOrNull { it.name == "manifest" }
                 ?: error("AndroidManifest.xml has no manifest element")
             return manifest.attributeValue("split") != null
+        }
+
+        private fun isApkmMetadataEntry(name: String): Boolean {
+            if (name.equals("info.json", ignoreCase = true) ||
+                name.equals("icon.png", ignoreCase = true) ||
+                name.equals("APKM_installer.url", ignoreCase = true)
+            ) {
+                return true
+            }
+            if (!name.startsWith("META-INF/", ignoreCase = true)) return false
+            val upper = name.uppercase()
+            return upper == "META-INF/MANIFEST.MF" ||
+                upper.endsWith(".SF") ||
+                upper.endsWith(".RSA") ||
+                upper.endsWith(".DSA") ||
+                upper.endsWith(".EC")
         }
 
         private fun validateEntryName(name: String) {

@@ -109,6 +109,9 @@ class ApkBundleTest {
             zip.closeEntry()
         }
         ZipOutputStream(bundle.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("info.json"))
+            zip.write("{\"name\":\"Example\"}".toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
             listOf("base.apk" to base, "split_config.apk" to split).forEach { (name, apk) ->
                 zip.putNextEntry(ZipEntry(name))
                 apk.inputStream().use { it.copyTo(zip) }

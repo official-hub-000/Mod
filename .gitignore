@@ -16,3 +16,4 @@ captures/
 *.idsig
 app/build/
 build/
+/google_drive/
