@@ -1,0 +1,82 @@
+name: Build Facebook mod
+
+on:
+  workflow_dispatch:
+    inputs:
+      apkm_url:
+        description: Direct download URL for the exact 589.0.0.103.55 (707827135) APKM
+        required: true
+        type: string
+      patch_set:
+        description: HushFacebook module set
+        required: true
+        default: defaults
+        type: choice
+        options:
+          - defaults
+          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: facebook-mod
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Verify preinstalled Android SDK
+        run: |
+          test -n "$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+
+      - name: Download exact Facebook input
+        env:
+          APKM_URL: ${{ inputs.apkm_url }}
+        run: |
+          mkdir -p input
+          curl --fail --location --retry 3 --retry-delay 3 --connect-timeout 30 \
+            --output input/facebook-707827135.apkm "$APKM_URL"
+
+      - name: Decode, patch, sign, and verify Facebook
+        run: |
+          mkdir -p output
+          ./scripts/build-facebook-mod.sh input/facebook-707827135.apkm output "${{ inputs.patch_set }}" \
+            2>&1 | tee facebook-mod-build.log
+
+      - name: Upload Facebook mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: facebook-mod-707827135-${{ inputs.patch_set }}
+          path: |
+            output/facebook-mod-707827135-${{ inputs.patch_set }}.apkm
+            output/patch-report.json
+            output/SHA256SUMS
+            output/INSTALL.txt
+            output/signer-certificate.txt
+            output/apks/*.apk
+          if-no-files-found: error
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: facebook-mod-build-logs
+          path: |
+            facebook-mod-build.log
+            output/*.log
+          if-no-files-found: ignore
