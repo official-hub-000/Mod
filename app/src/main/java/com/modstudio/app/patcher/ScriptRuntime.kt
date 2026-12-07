@@ -167,7 +167,14 @@ object ScriptRuntime {
         } catch (error: RhinoException) {
             throw IllegalArgumentException("Module ${module.id}: ${describe(error)}", error)
         } catch (error: IllegalArgumentException) {
-            val detail = error.message ?: error.javaClass.simpleName
+            val detail = error.message ?: buildString {
+                append(error.javaClass.simpleName)
+                append(" at ")
+                append(
+                    error.stackTraceToString().lineSequence()
+                        .firstOrNull { it.contains("at com.modstudio") }?.trim().orEmpty(),
+                )
+            }
             throw IllegalArgumentException("Module ${module.id}: $detail", error)
         } catch (error: Throwable) {
             throw IllegalArgumentException("Module ${module.id}: ${error.message ?: error.javaClass.simpleName}", error)
