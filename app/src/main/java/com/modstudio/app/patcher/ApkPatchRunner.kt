@@ -1,5 +1,6 @@
 package com.modstudio.app.patcher
 
+import com.modstudio.app.data.FacebookPatchCatalog
 import com.modstudio.app.model.ApkMetadata
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,6 +15,7 @@ import java.util.zip.ZipOutputStream
 
 class ApkPatchRunner(
     private val signingIdentityStore: SigningIdentityStore,
+    private val facebookPatchRunner: FacebookPatchRunner? = null,
 ) {
 
     fun run(
@@ -30,6 +32,20 @@ class ApkPatchRunner(
         require(selectedPatchIds.isNotEmpty()) { "Select at least one patch" }
         require((ASSET_OVERLAY_PATCH_ID in selectedPatchIds) == (overlayFile != null)) {
             "An overlay ZIP is required exactly when the asset overlay patch is selected"
+        }
+        val facebookPatchIds = selectedPatchIds.filter(FacebookPatchCatalog::isFacebookPatchId).toSet()
+        if (facebookPatchIds.isNotEmpty() && !ApkBundle.isBundle(source)) {
+            return runFacebookApk(
+                source = source,
+                metadata = metadata,
+                selectedPatchIds = selectedPatchIds,
+                facebookPatchIds = facebookPatchIds,
+                removedPermissions = removedPermissions,
+                overlayFile = overlayFile,
+                output = output,
+                checkCancelled = checkCancelled,
+                onProgress = onProgress,
+            )
         }
         if (ApkBundle.isBundle(source)) {
             return runBundle(
@@ -110,6 +126,64 @@ class ApkPatchRunner(
         }
     }
 
+    private fun runFacebookApk(
+        source: File,
+        metadata: ApkMetadata,
+        selectedPatchIds: Set<String>,
+        facebookPatchIds: Set<String>,
+        removedPermissions: Set<String>,
+        overlayFile: File?,
+        output: File,
+        checkCancelled: () -> Unit,
+        onProgress: (stage: String, percent: Int) -> Unit,
+    ): File {
+        check(metadata.packageName == "com.facebook.katana") {
+            "Facebook modules can only be applied to com.facebook.katana"
+        }
+        check(metadata.versionName == FacebookPatchCatalog.FACEBOOK_VERSION &&
+            metadata.versionCode == FacebookPatchCatalog.FACEBOOK_VERSION_CODE
+        ) {
+            "Facebook modules support only ${FacebookPatchCatalog.FACEBOOK_VERSION} build ${FacebookPatchCatalog.FACEBOOK_VERSION_CODE}"
+        }
+        val runner = facebookPatchRunner ?: error("Facebook patch support is not initialized")
+        output.parentFile?.mkdirs()
+        if (output.exists()) output.delete()
+        val workDirectory = Files.createTempDirectory(output.absoluteFile.parentFile.toPath(), "modstudio-facebook-").toFile()
+        var completed = false
+        try {
+            onProgress("Unpacking Facebook code", 5)
+            val prepared = if (FacebookSuperpackUnpacker.isPacked(source)) {
+                FacebookSuperpackUnpacker.unpack(source, workDirectory, checkCancelled)
+            } else {
+                source
+            }
+            checkCancelled()
+            val morpheOutput = File(workDirectory, "facebook-morphe.apk")
+            runner.apply(prepared, morpheOutput, facebookPatchIds, checkCancelled) { name, percent ->
+                onProgress(name, 15 + percent * 60 / 100)
+            }
+
+            val universalIds = selectedPatchIds - facebookPatchIds
+            val universalSelection = universalIds.ifEmpty { setOf("core.permissions") }
+            run(
+                source = morpheOutput,
+                metadata = metadata,
+                selectedPatchIds = universalSelection,
+                removedPermissions = removedPermissions,
+                overlayFile = overlayFile,
+                output = output,
+                checkCancelled = checkCancelled,
+            ) { stage, percent ->
+                onProgress(stage, 78 + percent * 22 / 100)
+            }
+            completed = true
+            return output
+        } finally {
+            workDirectory.deleteRecursively()
+            if (!completed) output.delete()
+        }
+    }
+
     private fun runBundle(
         source: File,
         metadata: ApkMetadata,
@@ -128,6 +202,7 @@ class ApkPatchRunner(
             checkCancelled()
             onProgress("Reading APK bundle", 8)
             val bundle = ApkBundle.open(source, directory, checkCancelled)
+            val facebookPatchIds = selectedPatchIds.filter(FacebookPatchCatalog::isFacebookPatchId).toSet()
             val patched = mutableListOf<Pair<String, File>>()
             bundle.files.forEachIndexed { index, apk ->
                 checkCancelled()
@@ -135,16 +210,31 @@ class ApkPatchRunner(
                 val patchedApk = File(directory, "patched-$index.apk")
                 val start = 10 + index * 70 / bundle.files.size
                 val end = 10 + (index + 1) * 70 / bundle.files.size
-                run(
-                    source = apk,
-                    metadata = metadata,
-                    selectedPatchIds = if (isBase) selectedPatchIds else setOf("core.permissions"),
-                    removedPermissions = if (isBase) removedPermissions else emptySet(),
-                    overlayFile = if (isBase) overlayFile else null,
-                    output = patchedApk,
-                    checkCancelled = checkCancelled,
-                ) { stage, percent ->
-                    onProgress(stage, start + (end - start) * percent / 100)
+                if (isBase && facebookPatchIds.isNotEmpty()) {
+                    runFacebookApk(
+                        source = apk,
+                        metadata = metadata,
+                        selectedPatchIds = selectedPatchIds,
+                        facebookPatchIds = facebookPatchIds,
+                        removedPermissions = removedPermissions,
+                        overlayFile = overlayFile,
+                        output = patchedApk,
+                        checkCancelled = checkCancelled,
+                    ) { stage, percent ->
+                        onProgress(stage, start + (end - start) * percent / 100)
+                    }
+                } else {
+                    run(
+                        source = apk,
+                        metadata = metadata,
+                        selectedPatchIds = if (isBase) selectedPatchIds else setOf("core.permissions"),
+                        removedPermissions = if (isBase) removedPermissions else emptySet(),
+                        overlayFile = if (isBase) overlayFile else null,
+                        output = patchedApk,
+                        checkCancelled = checkCancelled,
+                    ) { stage, percent ->
+                        onProgress(stage, start + (end - start) * percent / 100)
+                    }
                 }
                 patched += (if (isBase) "base.apk" else apk.name) to patchedApk
             }
@@ -311,7 +401,7 @@ class ApkPatchRunner(
         put("createdAt", System.currentTimeMillis())
         put(
             "patches",
-            JSONArray().apply { selectedPatchIds.sorted().forEach { put(it) } },
+            JSONArray().apply { selectedPatchIds.sorted().forEach { put(FacebookPatchCatalog.upstreamPatchId(it)) } },
         )
         put(
             "removedPermissions",

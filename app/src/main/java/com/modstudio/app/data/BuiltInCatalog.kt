@@ -30,7 +30,7 @@ object BuiltInCatalog {
             monogram = "f",
             status = TargetStatus.Experimental,
             tagline = "Make Facebook work for you",
-            description = "Universal permission and asset patches are available now, including split-APK bundles. Facebook-specific feed, ad, media, privacy, and appearance modules are being implemented for exact supported versions.",
+            description = "132 independently selectable Facebook 589 modules are available through the bundled Hushfacebook adapter, including ads, Reels, Stories, downloads, privacy, navigation, chats, comments, playback, and appearance. Exact build 707827135 is supported; other versions are rejected.",
         ),
         AppTarget(
             id = "threads",
@@ -124,79 +124,6 @@ object BuiltInCatalog {
         ),
 
         PatchDefinition(
-            id = "facebook.feed_cleanup",
-            targetIds = setOf("facebook"),
-            title = "Feed & reel cleanup",
-            description = "Reduce suggested, sponsored, and autoplay interruptions on supported screens.",
-            category = PatchCategory.Interface,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.media_tools",
-            targetIds = setOf("facebook"),
-            title = "Media saving tools",
-            description = "Save supported photos, videos, and reels from inside the patched app.",
-            category = PatchCategory.Media,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.privacy_controls",
-            targetIds = setOf("facebook"),
-            title = "Privacy controls",
-            description = "Version-specific privacy switches and tracking surface controls.",
-            category = PatchCategory.Privacy,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.hide_ads",
-            targetIds = setOf("facebook"),
-            title = "Hide ads and sponsored posts",
-            description = "Independently filter sponsored and promoted feed items on supported Facebook builds.",
-            category = PatchCategory.Social,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.hide_reels",
-            targetIds = setOf("facebook"),
-            title = "Hide Reels",
-            description = "Remove Reels entries from the feed and navigation where the version exposes stable hooks.",
-            category = PatchCategory.Interface,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.hide_stories",
-            targetIds = setOf("facebook"),
-            title = "Hide Stories",
-            description = "Hide the Stories tray and story shortcuts without changing messaging or account data.",
-            category = PatchCategory.Interface,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.hide_suggested",
-            targetIds = setOf("facebook"),
-            title = "Hide suggested content",
-            description = "Filter suggested posts, recommended videos, and other algorithmic feed interruptions.",
-            category = PatchCategory.Interface,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.menu_cleanup",
-            targetIds = setOf("facebook"),
-            title = "Menu and section cleanup",
-            description = "Choose which navigation destinations and sections such as Marketplace, Groups, or Watch are hidden.",
-            category = PatchCategory.Interface,
-            status = PatchStatus.Planned,
-        ),
-        PatchDefinition(
-            id = "facebook.appearance",
-            targetIds = setOf("facebook"),
-            title = "Appearance controls",
-            description = "Version-specific theme, accent, layout density, and interface customization.",
-            category = PatchCategory.Interface,
-            status = PatchStatus.Planned,
-        ),
-
-        PatchDefinition(
             id = "threads.feed_cleanup",
             targetIds = setOf("threads"),
             title = "Timeline cleanup",
@@ -270,7 +197,7 @@ object BuiltInCatalog {
             category = PatchCategory.Gaming,
             status = PatchStatus.Planned,
         ),
-    )
+    ) + FacebookPatchCatalog.patches
 
     fun target(id: String): AppTarget? = targets.firstOrNull { it.id == id }
 

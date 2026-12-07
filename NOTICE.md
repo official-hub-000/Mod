@@ -14,7 +14,7 @@ All product names and trademarks belong to their respective owners.
 
 ## Source provenance
 
-The initial project structure and implementation were written for this repository. No Morphe source code or proprietary APK content is vendored here.
+The initial project structure and implementation were written for this repository. The Superpack adapter files under `com/facebook/superpack/` and `hushfacebook/superpack/` are adapted from Hush Unpacker 0.27.0, which is GPL-3.0. Its upstream copyright and license notices are preserved in `app/src/main/resources/facebook-patches-NOTICE.txt`. The exact source version is recorded there. No proprietary Facebook APK content is committed to this repository.
 
 ## Third-party software
 
@@ -26,8 +26,10 @@ This project depends on third-party open-source components, including:
 - Gradle wrapper — Apache License 2.0
 - Android `apksig` — Apache License 2.0
 - Bouncy Castle — Bouncy Castle license
+- [Morphe Patcher](https://github.com/MorpheApp/morphe-patcher) 2.8.2 — GPL-3.0 with additional Section 7 branding conditions; see `app/src/main/resources/morphe-patcher-NOTICE.txt`
+- [Hushfacebook](https://github.com/SysAdminDoc/HushFacebook) 0.27.0 — GPL-3.0; its patch bundle and extension resources are packaged at build time, and its upstream notices are in `app/src/main/resources/facebook-patches-NOTICE.txt`
 
-Refer to each dependency's published license and source repository for complete terms. Dependency versions are declared in `gradle/libs.versions.toml`.
+Refer to each dependency's published license and source repository for complete terms. Dependency versions are declared in `gradle/libs.versions.toml` and the pinned Facebook bundle version is declared in `app/build.gradle.kts`.
 
 ## Repository license
 

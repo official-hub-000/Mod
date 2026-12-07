@@ -2,12 +2,15 @@
 
 **Mod Studio** is an independent Android APK inspection and patching app. The long-term goal is a Morphe-style patcher with adapters for Instagram, Facebook, Threads, X/Twitter, and many games.
 
-This repository currently contains a working **prototype foundation**, not a finished collection of social-media or game mods.
+This repository contains a working **prototype foundation** with experimental Facebook modules, not a finished collection of social-media or game mods.
 
 ## What works now
 
 - Local APK and split-APK bundle import with the Android system file picker
 - Base/split bundle validation, rewriting, signing, and `.apks` output
+- Experimental Facebook `589.0.0.103.55` build `707827135` support with all 132 Hushfacebook 0.27.0 modules individually selectable
+- On-device Superpack DEX-store decoding and SHA-1/DEX-header verification using the native library shipped in the Facebook APK
+- Upstream Facebook module defaults (127 selected, 5 opt-in)
 - Binary `AndroidManifest.xml` parsing
 - Package, version, SDK, activity, permission, and SHA-256 inspection
 - Universal permission-declaration removal, including `uses-permission-sdk-23`
@@ -21,17 +24,22 @@ This repository currently contains a working **prototype foundation**, not a fin
 - Persistent build history with progress, cancellation, deletion, sharing, and install hand-off
 - Jetpack Compose interface for the app library, patch configuration, builds, and settings
 
-## What is not implemented yet
+## Facebook support status
 
-The following appear in the interface as **Planned** and cannot be applied:
+Facebook modules are **experimental and not yet device-validated**. They support exactly version `589.0.0.103.55`, build `707827135`, on an ARM64 or ARMv7 device. The module list and default selection come from the reviewed Hushfacebook 0.27.0 release. Module-specific runtime switches use upstream defaults; preferences are controlled from the injected Hushfacebook settings screen.
 
-- Instagram, Facebook, Threads, or X/Twitter DEX/resource patches
-- Ad removal, feed cleanup, recommendation filters, themes, and media downloading
+The Android 9+ Facebook build stores secondary DEX files in a Superpack archive. Mod Studio extracts `libsuperpack-jni.so` from the APK, loads it locally to decode the store, checks every decoded file against `metadata.txt` (SHA-1 plus DEX header), and writes a store-less base APK before applying the selected modules. Split APKs and universal permission/overlay patches remain supported. Nothing is uploaded.
+
+Patching this large Facebook build needs several hundred MiB of free workspace storage and can take significant time. The app uses `largeHeap` for Morphe's DEX processing. A cancellation can happen during a native decode; if the native library aborts the process, Android will report the crash rather than a normal job cancellation.
+
+Other DEX/resource adapters and update mechanisms are **Planned**:
+
+- Instagram, Threads, or X/Twitter DEX/resource patches
 - Engine-aware game asset packs, localization packs, graphics presets, or controller hints
 - Automatic compatibility detection for every app release
 - Patch downloads, update channels, or a remote patch catalog
 
-The app deliberately does not pretend these features work. Each one needs a real adapter, version fixtures, and tests.
+Each adapter still needs a real implementation, version fixtures, tests, and device smoke tests.
 
 ## Build
 
@@ -41,11 +49,13 @@ Requirements:
 - Android SDK 35
 - Gradle wrapper 8.9
 
+The build downloads the pinned Hushfacebook `patches-0.27.0.mpp` release asset (11,372,884 bytes) from GitHub on a clean build, checks its size, and packages it with the two `.mpe` extension resources. GitHub network access is therefore required. CI uses `GITHUB_TOKEN` for the Morphe GitHub Packages dependency.
+
 ```bash
 ./gradlew :app:assembleDebug
 ```
 
-Run unit tests:
+Run unit tests (also downloads and verifies the pinned module bundle):
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -57,7 +67,7 @@ The debug APK is written to:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-> The sandbox used to create this initial repository did not include a JDK or Android SDK, so the first APK build must be run in a configured Android development environment.
+> The development sandbox does not include a JDK or Android SDK, so compilation and on-device verification run in CI or a configured Android development environment.
 
 ## Project layout
 
@@ -77,6 +87,8 @@ app/src/main/java/com/modstudio/app/
 │   ├── PatchEngine.kt          # Pluggable APK-entry patch modules
 │   ├── PatchModuleRegistry.kt  # Module and app-adapter registries
 │   ├── ApkPatchRunner.kt       # ZIP rewrite, overlays, provenance, and pipeline
+│   ├── FacebookPatchRunner.kt  # Morphe runner for pinned Hushfacebook modules
+│   ├── FacebookSuperpackUnpacker.kt # Native Superpack store decoding and verification
 │   ├── SigningIdentityStore.kt # Persistent local signing key
 │   └── ApkSigner.kt            # Signing and verification
 └── ui/                         # Compose screens and theme
@@ -91,8 +103,8 @@ See the [changelog](CHANGELOG.md), [architecture](docs/ARCHITECTURE.md), [asset 
 - A modified APK must be re-signed. It usually cannot update over the original developer-signed app.
 - Back up app data before uninstalling an original app to install a patched build.
 - Mod Studio is not affiliated with Meta, X, game developers, Morphe, or ReVanced.
-- Mod Studio is licensed under GPL-3.0. See [LICENSE](LICENSE).
+- Mod Studio is licensed under GPL-3.0. See [LICENSE](LICENSE). The adapted Superpack decoder, Morphe Patcher, and Hushfacebook bundle are also GPL-3.0; their notices are retained in app resources.
 
 ## Third-party components
 
-The project uses AndroidX, Kotlin, Coroutines, kotlinx.serialization, Gradle, `apksig`, and BouncyCastle. See [NOTICE.md](NOTICE.md) and the dependency declarations in `gradle/libs.versions.toml`.
+The project uses AndroidX, Kotlin, Coroutines, kotlinx.serialization, Gradle, `apksig`, BouncyCastle, Morphe Patcher, and the Hushfacebook patch bundle. See [NOTICE.md](NOTICE.md) and the dependency declarations in `gradle/libs.versions.toml`.

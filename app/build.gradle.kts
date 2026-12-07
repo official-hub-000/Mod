@@ -67,6 +67,64 @@ android {
     }
 }
 
+val facebookPatchBundleVersion = "0.27.0"
+val facebookPatchBundleUrl =
+    "https://github.com/SysAdminDoc/HushFacebook/releases/download/v$facebookPatchBundleVersion/patches-$facebookPatchBundleVersion.mpp"
+val facebookPatchBundleSize = 11_372_884L
+val facebookAssetsDir = layout.buildDirectory.dir("generated/facebookAssets")
+val facebookResourcesDir = layout.buildDirectory.dir("generated/facebookResources")
+
+val prepareFacebookPatches by tasks.registering {
+    outputs.cacheIf { false }
+    group = "build setup"
+    description = "Downloads the pinned Hushfacebook bundle and exposes its extension resources to the app class loader."
+    inputs.property("bundleUrl", facebookPatchBundleUrl)
+    inputs.property("bundleSize", facebookPatchBundleSize)
+    outputs.dir(facebookAssetsDir)
+    outputs.dir(facebookResourcesDir)
+    doLast {
+        val assets = facebookAssetsDir.get().asFile
+        val resources = facebookResourcesDir.get().asFile
+        assets.mkdirs()
+        resources.mkdirs()
+        val bundle = assets.resolve("facebook/patches-$facebookPatchBundleVersion.mpp")
+        bundle.parentFile?.mkdirs()
+        if (!bundle.isFile || bundle.length() != facebookPatchBundleSize) {
+            val temporary = bundle.resolveSibling(bundle.name + ".part")
+            temporary.delete()
+            val connection = java.net.URI(facebookPatchBundleUrl).toURL().openConnection()
+            connection.connectTimeout = 30_000
+            connection.readTimeout = 120_000
+            connection.getInputStream().use { input ->
+                temporary.outputStream().use { output -> input.copyTo(output) }
+            }
+            check(temporary.length() == facebookPatchBundleSize) {
+                "Hushfacebook bundle size mismatch: expected $facebookPatchBundleSize bytes, got ${temporary.length()}"
+            }
+            check(temporary.renameTo(bundle)) { "Could not store the Hushfacebook bundle" }
+        }
+        java.util.zip.ZipFile(bundle).use { zip ->
+            listOf("extensions/shared.mpe", "extensions/facebook.mpe").forEach { name ->
+                val entry = zip.getEntry(name) ?: error("Hushfacebook bundle is missing $name")
+                val target = resources.resolve(name)
+                target.parentFile?.mkdirs()
+                zip.getInputStream(entry).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+            }
+        }
+    }
+}
+
+android.sourceSets.getByName("main").assets.srcDir(facebookAssetsDir)
+android.sourceSets.getByName("main").resources.srcDir(facebookResourcesDir)
+tasks.named("preBuild") { dependsOn(prepareFacebookPatches) }
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    dependsOn(prepareFacebookPatches)
+    systemProperty(
+        "facebookPatchBundle",
+        facebookAssetsDir.get().file("facebook/patches-$facebookPatchBundleVersion.mpp").asFile.absolutePath,
+    )
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

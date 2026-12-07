@@ -3,6 +3,7 @@ package com.modstudio.app.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.modstudio.app.data.FacebookPatchCatalog
 import com.modstudio.app.model.ApkMetadata
 import com.modstudio.app.model.OverlayMetadata
 import com.modstudio.app.model.PatchJob
@@ -11,6 +12,7 @@ import com.modstudio.app.model.PatchStatus
 import com.modstudio.app.patcher.ApkInputValidator
 import com.modstudio.app.patcher.ApkInspector
 import com.modstudio.app.patcher.ApkPatchRunner
+import com.modstudio.app.patcher.FacebookPatchRunner
 import com.modstudio.app.patcher.FileHasher
 import com.modstudio.app.patcher.OverlayPackage
 import com.modstudio.app.patcher.SigningIdentityStore
@@ -33,7 +35,10 @@ class StudioRepository(context: Context) {
 
     private val appContext = context.applicationContext
     private val jobStore = JobStore(appContext)
-    private val runner = ApkPatchRunner(SigningIdentityStore(appContext.filesDir))
+    private val runner = ApkPatchRunner(
+        signingIdentityStore = SigningIdentityStore(appContext.filesDir),
+        facebookPatchRunner = FacebookPatchRunner(appContext),
+    )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeJobs = ConcurrentHashMap<String, Job>()
 
@@ -167,13 +172,19 @@ class StudioRepository(context: Context) {
                     append(if (metadata.isBundle) "-modstudio.apks" else "-modstudio.apk")
                 }
                 val output = File(appContext.filesDir, "outputs/$id/$outputName")
-                val estimatedOutputBytes = inputFile.length() +
-                    overlayExpandedBytes + 16L * 1024L * 1024L
-                val workingCopies = if (metadata.isBundle) 4L else 2L
+                val usesFacebookModules = selectedPatchIds.any(FacebookPatchCatalog::isFacebookPatchId)
+                val scratchBytes = if (usesFacebookModules) 512L * 1024L * 1024L else 16L * 1024L * 1024L
+                val estimatedOutputBytes = inputFile.length() + overlayExpandedBytes + scratchBytes
+                val workingCopies = when {
+                    usesFacebookModules && metadata.isBundle -> 4L
+                    usesFacebookModules -> 3L
+                    metadata.isBundle -> 4L
+                    else -> 2L
+                }
                 val requiredBytes = inputFile.length() + (overlayInput?.length() ?: 0L) +
                     estimatedOutputBytes * workingCopies + 32L * 1024L * 1024L
                 check(appContext.filesDir.usableSpace > requiredBytes + requiredBytes / 4) {
-                    "Not enough free storage for the input, overlay, unsigned APK, and signed output"
+                    "Not enough free storage for the input, overlay, unpacking workspace, unsigned APK, and signed output"
                 }
 
                 update(
@@ -316,6 +327,17 @@ class StudioRepository(context: Context) {
         val unsupported = selectedPatchIds - supported
         check(unsupported.isEmpty()) {
             "These patches are not implemented yet: ${unsupported.joinToString()}"
+        }
+        if (selectedPatchIds.any(FacebookPatchCatalog::isFacebookPatchId)) {
+            check(targetId == "facebook" && metadata.packageName == "com.facebook.katana") {
+                "Facebook modules can only be used with the Facebook target"
+            }
+            check(
+                metadata.versionName == FacebookPatchCatalog.FACEBOOK_VERSION &&
+                    metadata.versionCode == FacebookPatchCatalog.FACEBOOK_VERSION_CODE,
+            ) {
+                "Facebook modules support only ${FacebookPatchCatalog.FACEBOOK_VERSION} build ${FacebookPatchCatalog.FACEBOOK_VERSION_CODE}"
+            }
         }
 
         check(removedPermissions.isEmpty() || "core.permissions" in selectedPatchIds) {

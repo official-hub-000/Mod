@@ -21,11 +21,14 @@
 - Cancellation and hard size limits during SAF imports, validation, and hashing
 - Central-directory-based stored-entry alignment verification
 - Split-APK bundle import, validation, patching, signing, and `.apks` output
-- Facebook mod catalog entries for independently selectable feed, ad, media, privacy, and appearance options
+- Experimental Facebook 589.0.0.103.55 build 707827135 pipeline with all 132 Hushfacebook 0.27.0 modules and upstream defaults
+- Verified on-device Superpack store unpacking and store-less APK conversion before Morphe patching
+- Pinned, size-checked Facebook bundle download and GPL-3.0 notices
 
 ### Planned
 
-- Version-specific Instagram, Facebook, Threads, and X/Twitter adapters
+- Version-specific Instagram, Threads, and X/Twitter adapters
+- Device validation and release sign-off for Facebook 589.0.0.103.55
 - Engine-aware game adapters
 - Signed remote patch catalog
 - Release keystore workflow and reproducible builds

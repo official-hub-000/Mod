@@ -1,0 +1,61 @@
+package com.modstudio.app.data
+
+import app.morphe.patcher.patch.Patch
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.lang.reflect.Modifier
+import java.net.URLClassLoader
+import java.util.jar.JarFile
+
+class FacebookPatchCatalogTest {
+
+    @Test
+    fun `catalog ids are unique and map back to their titles`() {
+        val ids = FacebookPatchCatalog.patches.map { it.id }
+        assertEquals(FacebookPatchCatalog.patches.size, ids.toSet().size)
+        FacebookPatchCatalog.patches.forEach { patch ->
+            assertEquals(patch.title, FacebookPatchCatalog.nameForId(patch.id))
+            assertTrue(FacebookPatchCatalog.isFacebookPatchId(patch.id))
+        }
+    }
+
+    @Test
+    fun `pinned bundle contains every cataloged patch`() {
+        val bundle = File(requireNotNull(System.getProperty("facebookPatchBundle")))
+        assertTrue("Missing pinned Facebook bundle at $bundle", bundle.isFile)
+        val classNames = JarFile(bundle).use { jar ->
+            jar.entries().asSequence()
+                .filter { it.name.endsWith(".class") && !it.name.startsWith("META-INF/versions/") }
+                .map { it.name.removeSuffix(".class").replace('/', '.') }
+                .toList()
+        }
+        assertTrue("Facebook bundle has no class files", classNames.isNotEmpty())
+
+        val names = mutableSetOf<String>()
+        URLClassLoader(arrayOf(bundle.toURI().toURL()), Patch::class.java.classLoader).use { loader ->
+            classNames.forEach { className ->
+                val type = runCatching { loader.loadClass(className) }.getOrNull() ?: return@forEach
+                val patches = type.fields.mapNotNull { field ->
+                    if (field.type == Patch::class.java && Modifier.isStatic(field.modifiers) && field.canAccess(null)) {
+                        runCatching { field.get(null) as? Patch }.getOrNull()
+                    } else {
+                        null
+                    }
+                } + type.methods.mapNotNull { method ->
+                    if (method.returnType == Patch::class.java && method.parameterCount == 0 && Modifier.isStatic(method.modifiers)) {
+                        runCatching { method.invoke(null) as? Patch }.getOrNull()
+                    } else {
+                        null
+                    }
+                }
+                patches.mapNotNullTo(names) { it.name }
+            }
+        }
+
+        val missing = FacebookPatchCatalog.patches.filter { it.title !in names }
+        assertTrue("Facebook bundle is missing: ${missing.joinToString { it.title }}", missing.isEmpty())
+        assertTrue("Expected at least 132 Facebook patches, found ${names.size}", names.size >= 132)
+    }
+}

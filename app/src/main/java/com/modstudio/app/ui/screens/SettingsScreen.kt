@@ -90,14 +90,14 @@ fun SettingsScreen(onClearFinished: () -> Unit) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     StatusChip("Implemented", Mint)
                     Text(
-                        "Binary manifest parsing, APK import and validation, permission removal, safe assets/ overlays, signature stripping, ZIP alignment, provenance metadata, local signing, signature verification, install hand-off, and persistent build history.",
+                        "Binary manifest parsing, APK and APKM import, split bundles, permission removal, safe assets/ overlays, signature stripping, ZIP alignment, provenance metadata, local signing, signature verification, install hand-off, and persistent build history.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 10.dp),
                     )
-                    StatusChip("Planned", Sky, modifier = Modifier.padding(top = 14.dp))
+                    StatusChip("Experimental", Sky, modifier = Modifier.padding(top = 14.dp))
                     Text(
-                        "App/version-specific DEX and resource adapters for Instagram, Facebook, Threads, X, and individual games. These require reverse-engineering, compatibility fixtures, and ongoing maintenance.",
+                        "Facebook 589.0.0.103.55 build 707827135 has 132 independently selectable modules backed by Hushfacebook 0.27.0. The Android 9+ Superpack store is unpacked and verified on-device before patching. Other app/version-specific adapters remain planned.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 10.dp),

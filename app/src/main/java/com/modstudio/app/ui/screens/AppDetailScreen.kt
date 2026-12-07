@@ -84,7 +84,7 @@ fun AppDetailScreen(
     var selectedPatchIds by remember(appId) {
         mutableStateOf(
             availablePatches
-                .filter { it.id != "core.asset_overlay" }
+                .filter { it.id != "core.asset_overlay" && it.defaultSelected }
                 .map { it.id }
                 .toSet(),
         )
@@ -194,10 +194,11 @@ fun AppDetailScreen(
                 TargetStatus.Experimental -> Amber
                 TargetStatus.Planned -> MaterialTheme.colorScheme.onSurfaceVariant
             }
-            val statusLabel = when (target.status) {
-                TargetStatus.Foundation -> "Foundation ready"
-                TargetStatus.Experimental -> "Universal patches"
-                TargetStatus.Planned -> "App adapters planned"
+            val statusLabel = when {
+                appId == "facebook" -> "132 modules · exact build"
+                target.status == TargetStatus.Foundation -> "Foundation ready"
+                target.status == TargetStatus.Experimental -> "Universal patches"
+                else -> "App adapters planned"
             }
             Card(
                 modifier = Modifier.fillMaxWidth(),
