@@ -38,7 +38,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build pinned Morphe patcher
-        run: ./scripts/build-morphe-patcher.sh
+        run: |
+          ./scripts/build-morphe-patcher.sh > morphe-patcher-build.log 2>&1 || {
+            grep -E '^e:|^FAILURE:|^\* What went wrong:|Could not|error:|Exception|BUILD FAILED|moved unexpectedly|ScriptCompilation' morphe-patcher-build.log | head -n 100 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
 
       - name: Run unit tests
         run: |

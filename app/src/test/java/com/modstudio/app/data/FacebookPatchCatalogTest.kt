@@ -15,7 +15,9 @@ class FacebookPatchCatalogTest {
     @Test
     fun `catalog ids are unique and map back to their titles`() {
         val ids = FacebookPatchCatalog.patches.map { it.id }
-        assertEquals(FacebookPatchCatalog.patches.size, ids.toSet().size)
+        assertEquals(132, ids.size)
+        assertEquals(127, FacebookPatchCatalog.patches.count { it.defaultSelected })
+        assertEquals(ids.size, ids.toSet().size)
         FacebookPatchCatalog.patches.forEach { patch ->
             assertEquals(patch.title, FacebookPatchCatalog.nameForId(patch.id))
             assertTrue(FacebookPatchCatalog.isFacebookPatchId(patch.id))

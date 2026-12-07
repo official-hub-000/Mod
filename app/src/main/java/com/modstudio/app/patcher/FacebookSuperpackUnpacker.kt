@@ -1,5 +1,6 @@
 package com.modstudio.app.patcher
 
+import android.os.Build
 import hushfacebook.superpack.DecodeStore
 import hushfacebook.superpack.StorelessApk
 import java.io.File
@@ -25,13 +26,14 @@ internal object FacebookSuperpackUnpacker {
     fun unpack(
         apk: File,
         workDirectory: File,
+        libraryDirectory: File = workDirectory,
         checkCancelled: () -> Unit,
     ): File {
         require(workDirectory.isDirectory || workDirectory.mkdirs()) {
             "Could not create the Facebook unpacking directory"
         }
         checkCancelled()
-        val library = extractLibrary(apk, workDirectory)
+        val library = extractLibrary(apk, workDirectory, libraryDirectory)
         val store = File(workDirectory, "store-0.dex.spo")
         val metadata = File(workDirectory, "metadata.txt")
         ZipFile(apk).use { zip ->
@@ -54,20 +56,38 @@ internal object FacebookSuperpackUnpacker {
         return output
     }
 
-    private fun extractLibrary(apk: File, workDirectory: File): File {
+    private fun extractLibrary(apk: File, workDirectory: File, libraryDirectory: File): File {
+        val supportedAbis = Build.SUPPORTED_ABIS.toSet()
         val abi = ZipFile(apk).use { zip ->
-            ABIS.firstOrNull { zip.getEntry("lib/$it/libsuperpack-jni.so") != null }
-        } ?: error("This Facebook APK has no Superpack decoder for arm64-v8a or armeabi-v7a")
+            ABIS.firstOrNull { it in supportedAbis && zip.getEntry("lib/$it/libsuperpack-jni.so") != null }
+        } ?: error("This Facebook APK has no Superpack decoder for this device's ARM architecture")
 
-        val library = File(workDirectory, "libsuperpack-jni.so")
+        check(libraryDirectory.isDirectory || libraryDirectory.mkdirs()) {
+            "Could not create the Superpack library directory"
+        }
+        val extracted = File(workDirectory, "libsuperpack-jni.so")
         ZipFile(apk).use { zip ->
             val entry = zip.getEntry("lib/$abi/libsuperpack-jni.so")
                 ?: error("This Facebook APK has no Superpack decoder for $abi")
             zip.getInputStream(entry).use { input ->
-                library.outputStream().use { output -> input.copyTo(output) }
+                extracted.outputStream().use { output -> input.copyTo(output) }
             }
         }
-        check(library.setReadable(true, false) && library.setExecutable(true, false)) {
+        // System.load keeps natives for the process lifetime. Reuse one immutable, content-addressed
+        // path so a second Facebook build in the same app process does not register them twice.
+        val hash = FileHasher.sha256(extracted).lowercase().replace(":", "")
+        val library = File(libraryDirectory, "libsuperpack-jni-$hash.so")
+        if (library.isFile && FileHasher.sha256(library).lowercase().replace(":", "") == hash) {
+            check(extracted.delete()) { "Could not remove the temporary Superpack decoder" }
+        } else {
+            library.delete()
+            check(extracted.renameTo(library)) { "Could not store Facebook's Superpack decoder" }
+        }
+        check(
+            library.setReadable(true, false) &&
+                library.setExecutable(true, false) &&
+                library.setWritable(false, false),
+        ) {
             "Could not prepare Facebook's Superpack decoder"
         }
         return library

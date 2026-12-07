@@ -14,6 +14,7 @@ import java.io.File
 internal class FacebookPatchRunner(context: Context) {
 
     private val appContext = context.applicationContext
+    val libraryCacheDirectory = File(appContext.filesDir, "facebook-superpack")
 
     fun apply(
         input: File,

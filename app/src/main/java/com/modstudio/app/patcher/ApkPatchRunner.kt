@@ -153,7 +153,12 @@ class ApkPatchRunner(
         try {
             onProgress("Unpacking Facebook code", 5)
             val prepared = if (FacebookSuperpackUnpacker.isPacked(source)) {
-                FacebookSuperpackUnpacker.unpack(source, workDirectory, checkCancelled)
+                FacebookSuperpackUnpacker.unpack(
+                    apk = source,
+                    workDirectory = workDirectory,
+                    libraryDirectory = runner.libraryCacheDirectory,
+                    checkCancelled = checkCancelled,
+                )
             } else {
                 source
             }
