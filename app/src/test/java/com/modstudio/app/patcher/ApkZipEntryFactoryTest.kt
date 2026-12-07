@@ -29,6 +29,30 @@ class ApkZipEntryFactoryTest {
     }
 
     @Test
+    fun `source timestamp extra fields do not break stored alignment`() {
+        val source = ZipEntry("lib/arm64-v8a/libexample.so").apply {
+            method = ZipEntry.STORED
+            time = 1_700_000_000_000L
+            // Extended timestamp: id 0x5455, size 5, flags plus mtime.
+            extra = byteArrayOf(0x55, 0x54, 5, 0, 1, 0, 0, 0, 0)
+        }
+        val bytes = ByteArray(128)
+        val output = ByteArrayOutputStream()
+        ZipOutputStream(output).use { zip ->
+            zip.putNextEntry(ApkZipEntryFactory.create(source, bytes, currentOutputOffset = 0))
+            zip.write(bytes)
+            zip.closeEntry()
+        }
+        val apk = File.createTempFile("timestamp-alignment-", ".apk")
+        try {
+            apk.writeBytes(output.toByteArray())
+            ApkZipEntryFactory.verifyStoredAlignment(apk)
+        } finally {
+            apk.delete()
+        }
+    }
+
+    @Test
     fun `stored resources are aligned to four bytes`() {
         val source = ZipEntry("res/raw/data.bin").apply {
             method = ZipEntry.STORED

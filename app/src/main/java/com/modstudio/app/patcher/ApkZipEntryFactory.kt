@@ -29,9 +29,9 @@ object ApkZipEntryFactory {
         val output = ZipEntry(source.name).apply {
             comment = source.comment
             method = source.method
-            // ZipOutputStream regenerates timestamp fields from lastModifiedTime.
-            // Drop the source timestamp fields before calculating alignment so the
-            // local header length matches what the writer will actually emit.
+            // ZipOutputStream regenerates timestamp fields. Drop the source fields
+            // before calculating alignment so the local header length matches what
+            // the writer will actually emit.
             val retainedFields = mutableListOf<ByteArray>()
             val originalExtra = source.extra?.copyOf() ?: ByteArray(0)
             var offset = 0
@@ -48,7 +48,7 @@ object ApkZipEntryFactory {
                 retainedFields.forEach { write(it) }
                 if (offset < originalExtra.size) write(originalExtra, offset, originalExtra.size - offset)
             }.toByteArray()
-            lastModifiedTime = source.lastModifiedTime
+            if (source.time >= 0) time = source.time
         }
 
         if (output.method == ZipEntry.STORED) {

@@ -29,11 +29,20 @@ class ApkPatchRunnerTest {
                 zip.write(byteArrayOf(1, 2, 3, 4))
                 zip.closeEntry()
 
-                zip.putNextEntry(ZipEntry("assets/config.json"))
+                zip.putNextEntry(ZipEntry("assets/config.json").apply {
+                    method = ZipEntry.STORED
+                    size = 5L
+                    compressedSize = 5L
+                    crc = CRC32().apply { update("stock".toByteArray(Charsets.UTF_8)) }.value
+                    time = 1_700_000_000_000L
+                    extra = byteArrayOf(0x55, 0x54, 5, 0, 1, 0, 0, 0, 0)
+                })
                 zip.write("stock".toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
 
                 zip.putNextEntry(ZipEntry("lib/arm64-v8a/libexample.so").apply {
+                    time = 1_700_000_000_000L
+                    extra = byteArrayOf(0x55, 0x54, 5, 0, 1, 0, 0, 0, 0)
                     method = ZipEntry.STORED
                     size = 256L
                     compressedSize = 256L
