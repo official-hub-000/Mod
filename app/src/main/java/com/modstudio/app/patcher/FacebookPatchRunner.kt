@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.loadPatchesFromDex
 import com.modstudio.app.data.FacebookPatchCatalog
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.nio.file.Files
 
 /** Applies the pinned Hushfacebook modules to an unpacked Facebook base APK. */
 internal class FacebookPatchRunner(context: Context) {
@@ -35,10 +36,16 @@ internal class FacebookPatchRunner(context: Context) {
 
         val bundle = materializeBundle()
         val optimizedDirectory = File(appContext.cacheDir, "facebook-dex-opt").apply { mkdirs() }
-        val patches = loadPatchesFromDex(setOf(bundle), optimizedDirectory)
-            .byPatchesFile
-            .values
-            .flatten()
+        val patches = try {
+            loadPatchesFromDex(setOf(bundle), optimizedDirectory)
+                .byPatchesFile
+                .values
+                .flatten()
+        } catch (error: Exception) {
+            throw IllegalStateException("Could not load the pinned Facebook module bundle", error)
+        } catch (error: LinkageError) {
+            throw IllegalStateException("The Facebook module runtime is incompatible with this build", error)
+        }
         val patchesByName = patches.associateBy { it.name }
         val selected = selectedIds.map { id ->
             val name = FacebookPatchCatalog.nameForId(id)
@@ -47,8 +54,7 @@ internal class FacebookPatchRunner(context: Context) {
                 ?: error("The bundled Facebook adapter does not provide '$name'")
         }.toSet()
 
-        val temporary = File.createTempFile("facebook-morphe-", ".tmp", appContext.cacheDir).apply { delete() }
-        val workDirectory = File(appContext.cacheDir, temporary.name).apply { mkdirs() }
+        val workDirectory = Files.createTempDirectory(appContext.cacheDir.toPath(), "facebook-morphe-").toFile()
         try {
             checkCancelled()
             Patcher(

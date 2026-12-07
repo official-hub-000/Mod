@@ -40,7 +40,7 @@ jobs:
       - name: Build pinned Morphe patcher
         run: |
           ./scripts/build-morphe-patcher.sh > morphe-patcher-build.log 2>&1 || {
-            grep -E '^e:|^FAILURE:|^\* What went wrong:|Could not|error:|Exception|BUILD FAILED|moved unexpectedly|ScriptCompilation' morphe-patcher-build.log | head -n 100 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E '^e:|^FAILURE:|^\* What went wrong:|Could not|error:|Exception|BUILD FAILED|moved unexpectedly|ScriptCompilation|status code|401|403|404|429|PKIX' morphe-patcher-build.log | head -n 100 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
 

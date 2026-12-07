@@ -25,11 +25,12 @@ class ApkPatchRunner(
         removedPermissions: Set<String>,
         overlayFile: File?,
         output: File,
+        provenancePatchIds: Set<String> = selectedPatchIds,
         checkCancelled: () -> Unit = {},
         onProgress: (stage: String, percent: Int) -> Unit,
     ): File {
         require(source.isFile) { "Source APK is missing" }
-        require(selectedPatchIds.isNotEmpty()) { "Select at least one patch" }
+        require(selectedPatchIds.isNotEmpty() || provenancePatchIds.isNotEmpty()) { "Select at least one patch" }
         require((ASSET_OVERLAY_PATCH_ID in selectedPatchIds) == (overlayFile != null)) {
             "An overlay ZIP is required exactly when the asset overlay patch is selected"
         }
@@ -82,7 +83,7 @@ class ApkPatchRunner(
                         source = source,
                         unsigned = unsigned,
                         metadata = metadata,
-                        selectedPatchIds = selectedPatchIds,
+                        provenancePatchIds = provenancePatchIds,
                         removedPermissions = removedPermissions,
                         overlay = overlay,
                         engine = engine,
@@ -95,7 +96,7 @@ class ApkPatchRunner(
                     source = source,
                     unsigned = unsigned,
                     metadata = metadata,
-                    selectedPatchIds = selectedPatchIds,
+                    provenancePatchIds = provenancePatchIds,
                     removedPermissions = removedPermissions,
                     overlay = null,
                     engine = engine,
@@ -169,11 +170,11 @@ class ApkPatchRunner(
             }
 
             val universalIds = selectedPatchIds - facebookPatchIds
-            val universalSelection = universalIds.ifEmpty { setOf("core.permissions") }
             run(
                 source = morpheOutput,
                 metadata = metadata,
-                selectedPatchIds = universalSelection,
+                selectedPatchIds = universalIds,
+                provenancePatchIds = selectedPatchIds,
                 removedPermissions = removedPermissions,
                 overlayFile = overlayFile,
                 output = output,
@@ -282,7 +283,7 @@ class ApkPatchRunner(
         source: File,
         unsigned: File,
         metadata: ApkMetadata,
-        selectedPatchIds: Set<String>,
+        provenancePatchIds: Set<String>,
         removedPermissions: Set<String>,
         overlay: OverlayPackage?,
         engine: PatchEngine,
@@ -365,7 +366,7 @@ class ApkPatchRunner(
                 output.write(
                     provenance(
                         metadata = metadata,
-                        selectedPatchIds = selectedPatchIds,
+                        provenancePatchIds = provenancePatchIds,
                         removedPermissions = removedPermissions,
                         overlay = overlay,
                     ).toByteArray(Charsets.UTF_8),
@@ -393,7 +394,7 @@ class ApkPatchRunner(
 
     private fun provenance(
         metadata: ApkMetadata,
-        selectedPatchIds: Set<String>,
+        provenancePatchIds: Set<String>,
         removedPermissions: Set<String>,
         overlay: OverlayPackage?,
     ): String = JSONObject().apply {
@@ -406,7 +407,7 @@ class ApkPatchRunner(
         put("createdAt", System.currentTimeMillis())
         put(
             "patches",
-            JSONArray().apply { selectedPatchIds.sorted().forEach { put(FacebookPatchCatalog.upstreamPatchId(it)) } },
+            JSONArray().apply { provenancePatchIds.sorted().forEach { put(FacebookPatchCatalog.upstreamPatchId(it)) } },
         )
         put(
             "removedPermissions",

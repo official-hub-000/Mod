@@ -10,7 +10,6 @@ pluginManagement {
         maven {
             name = "GoogleMavenCentralMirror"
             url = uri("https://maven-central.storage-download.googleapis.com/maven2")
-            content { includeGroupByRegex("org\\.jetbrains.*") }
         }
         mavenCentral()
         gradlePluginPortal()
@@ -27,7 +26,6 @@ dependencyResolutionManagement {
         maven {
             name = "GoogleMavenCentralMirror"
             url = uri("https://maven-central.storage-download.googleapis.com/maven2")
-            content { includeGroupByRegex("org\\.jetbrains.*") }
         }
         mavenCentral()
         maven {

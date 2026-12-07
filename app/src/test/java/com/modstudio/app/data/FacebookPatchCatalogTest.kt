@@ -20,8 +20,10 @@ class FacebookPatchCatalogTest {
         assertEquals(ids.size, ids.toSet().size)
         FacebookPatchCatalog.patches.forEach { patch ->
             assertEquals(patch.title, FacebookPatchCatalog.nameForId(patch.id))
+            assertEquals(patch.title, FacebookPatchCatalog.upstreamPatchId(patch.id))
             assertTrue(FacebookPatchCatalog.isFacebookPatchId(patch.id))
         }
+        assertEquals("core.permissions", FacebookPatchCatalog.upstreamPatchId("core.permissions"))
     }
 
     @Test
