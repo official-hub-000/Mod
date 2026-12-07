@@ -26,7 +26,9 @@ This repository contains a working **prototype foundation** with experimental Fa
 
 ## Facebook support status
 
-Facebook modules are **experimental and not yet device-validated**. They support exactly version `589.0.0.103.55`, build `707827135`, on an ARM64 device, and require an original Meta-signed APK. The module list and default selection come from the reviewed Hushfacebook 0.27.0 release. Module-specific runtime switches use upstream defaults; preferences are controlled from the injected Hushfacebook settings screen.
+Facebook modules are **experimental and not yet device-validated**. They target exactly version `589.0.0.103.55`, build `707827135`, on an ARM64 device, and require an original Meta-signed APK. The module list and default selection come from the reviewed Hushfacebook 0.27.0 release. Module-specific runtime switches use upstream defaults; preferences are controlled from the injected Hushfacebook settings screen.
+
+The pinned bundle's formal compatibility metadata declares builds `707827137` and `707827136`, while upstream usage documentation describes build `707827135` after Superpack unpacking. Mod Studio targets `707827135` because that is the inspected input; this mismatch is a reason the integration remains experimental until an on-device patch-and-install test confirms it.
 
 The Android 9+ Facebook build stores secondary DEX files in a Superpack archive. Mod Studio extracts `libsuperpack-jni.so` from the APK, loads it locally to decode the store, checks every decoded file against `metadata.txt` (SHA-1 plus DEX header), and writes a store-less base APK before applying the selected modules. Split APKs and universal permission/overlay patches remain supported. Nothing is uploaded.
 

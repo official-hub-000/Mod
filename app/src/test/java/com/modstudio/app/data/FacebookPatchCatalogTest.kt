@@ -52,13 +52,16 @@ class FacebookPatchCatalogTest {
             classNames.forEach { className ->
                 val type = runCatching { loader.loadClass(className) }.getOrNull() ?: return@forEach
                 val patches = type.fields.mapNotNull { field ->
-                    if (field.type == Patch::class.java && Modifier.isStatic(field.modifiers)) {
+                    if (Patch::class.java.isAssignableFrom(field.type) && Modifier.isStatic(field.modifiers)) {
                         runCatching { field.get(null) as? Patch }.getOrNull()
                     } else {
                         null
                     }
                 } + type.methods.mapNotNull { method ->
-                    if (method.returnType == Patch::class.java && method.parameterCount == 0 && Modifier.isStatic(method.modifiers)) {
+                    if (Patch::class.java.isAssignableFrom(method.returnType) &&
+                        method.parameterCount == 0 &&
+                        Modifier.isStatic(method.modifiers)
+                    ) {
                         runCatching { method.invoke(null) as? Patch }.getOrNull()
                     } else {
                         null

@@ -26,6 +26,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -41,6 +43,9 @@ class StudioRepository(context: Context) {
     )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeJobs = ConcurrentHashMap<String, Job>()
+    // Morphe keeps the active PatcherContext in a process-global slot, so Facebook builds must not
+    // execute concurrently. Universal APK rewrites do not use Morphe and can still run in parallel.
+    private val facebookBuildMutex = Mutex()
 
     init {
         cleanupStaleBuildFiles()
@@ -195,27 +200,34 @@ class StudioRepository(context: Context) {
                     ),
                 )
 
-                runner.run(
-                    source = inputFile,
-                    metadata = metadata,
-                    selectedPatchIds = selectedPatchIds,
-                    removedPermissions = removedPermissions,
-                    overlayFile = overlayInput,
-                    output = output,
-                    checkCancelled = { ensureActive() },
-                ) { stage, percent ->
-                    runBlocking {
-                        val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob
-                        if (current.status == PatchJobStatus.Cancelled) return@runBlocking
-                        if (current.progress == percent && current.message == stage) return@runBlocking
-                        update(
-                            current.copy(
-                                status = if (percent >= 85) PatchJobStatus.Signing else PatchJobStatus.Patching,
-                                progress = percent,
-                                message = stage,
-                            ),
-                        )
+                suspend fun runSelectedPatches() {
+                    runner.run(
+                        source = inputFile,
+                        metadata = metadata,
+                        selectedPatchIds = selectedPatchIds,
+                        removedPermissions = removedPermissions,
+                        overlayFile = overlayInput,
+                        output = output,
+                        checkCancelled = { ensureActive() },
+                    ) { stage, percent ->
+                        runBlocking {
+                            val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob
+                            if (current.status == PatchJobStatus.Cancelled) return@runBlocking
+                            if (current.progress == percent && current.message == stage) return@runBlocking
+                            update(
+                                current.copy(
+                                    status = if (percent >= 85) PatchJobStatus.Signing else PatchJobStatus.Patching,
+                                    progress = percent,
+                                    message = stage,
+                                ),
+                            )
+                        }
                     }
+                }
+                if (usesFacebookModules) {
+                    facebookBuildMutex.withLock { runSelectedPatches() }
+                } else {
+                    runSelectedPatches()
                 }
 
                 val current = jobStore.jobs.value.firstOrNull { it.id == id } ?: initialJob

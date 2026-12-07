@@ -22,7 +22,7 @@
 - Central-directory-based stored-entry alignment verification
 - Split-APK bundle import, validation, patching, signing, and `.apks` output
 - Experimental Facebook 589.0.0.103.55 build 707827135 pipeline with all 132 Hushfacebook 0.27.0 modules and upstream defaults
-- Verified on-device Superpack store unpacking and store-less APK conversion before Morphe patching
+- On-device Superpack store unpacking with integrity checks and store-less APK conversion before Morphe patching (pending device validation)
 - Pinned, size-checked Facebook bundle download and GPL-3.0 notices
 
 ### Planned

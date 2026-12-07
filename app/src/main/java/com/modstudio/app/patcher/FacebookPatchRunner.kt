@@ -10,7 +10,9 @@ import com.modstudio.app.data.FacebookPatchCatalog
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** Applies the pinned Hushfacebook modules to an unpacked Facebook base APK. */
 internal class FacebookPatchRunner(context: Context) {
@@ -99,21 +101,31 @@ internal class FacebookPatchRunner(context: Context) {
             return target
         }
 
-        val temporary = File(directory, "$name.part")
-        appContext.assets.open("facebook/$name").use { input ->
-            temporary.outputStream().use { output -> input.copyTo(output) }
-        }
-        check(temporary.length() == FACEBOOK_PATCH_BUNDLE_SIZE) {
-            "Bundled Facebook adapter failed its size check"
-        }
-        check(FileHasher.sha256(temporary) == FACEBOOK_PATCH_BUNDLE_SHA256) {
-            "Bundled Facebook adapter failed its SHA-256 check"
-        }
-        if (!temporary.renameTo(target)) {
-            temporary.copyTo(target, overwrite = true)
+        val temporary = File.createTempFile("$name-", ".part", directory)
+        try {
+            appContext.assets.open("facebook/$name").use { input ->
+                temporary.outputStream().use { output -> input.copyTo(output) }
+            }
+            check(temporary.length() == FACEBOOK_PATCH_BUNDLE_SIZE) {
+                "Bundled Facebook adapter failed its size check"
+            }
+            check(FileHasher.sha256(temporary) == FACEBOOK_PATCH_BUNDLE_SHA256) {
+                "Bundled Facebook adapter failed its SHA-256 check"
+            }
+            try {
+                Files.move(
+                    temporary.toPath(),
+                    target.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+            return target
+        } finally {
             temporary.delete()
         }
-        return target
     }
 
     private companion object {
