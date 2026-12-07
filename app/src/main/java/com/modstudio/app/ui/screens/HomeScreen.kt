@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,7 +49,9 @@ import com.modstudio.app.ui.theme.Violet
 @Composable
 fun HomeScreen(
     jobs: List<PatchJob>,
+    customModuleCount: Int,
     onOpenApps: () -> Unit,
+    onOpenModules: () -> Unit,
     onOpenJobs: () -> Unit,
 ) {
     val completed = jobs.count { it.status == PatchJobStatus.Completed }
@@ -114,7 +118,9 @@ fun HomeScreen(
                         )
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.padding(top = 22.dp),
+                            modifier = Modifier
+                                .padding(top = 22.dp)
+                                .horizontalScroll(rememberScrollState()),
                         ) {
                             Button(onClick = onOpenApps) {
                                 Text("Choose an app")
@@ -123,6 +129,9 @@ fun HomeScreen(
                                     contentDescription = null,
                                     modifier = Modifier.padding(start = 6.dp),
                                 )
+                            }
+                            OutlinedButton(onClick = onOpenModules) {
+                                Text("Create module")
                             }
                             OutlinedButton(onClick = onOpenJobs) {
                                 Text("View builds")
@@ -176,6 +185,40 @@ fun HomeScreen(
                         }
                         Icon(Icons.Outlined.ArrowForward, contentDescription = null)
                     }
+                }
+            }
+        }
+
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenModules),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            ) {
+                Row(
+                    modifier = Modifier.padding(18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Violet.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("M", color = Violet, fontWeight = FontWeight.Black)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Module studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            "$customModuleCount custom module${if (customModuleCount == 1) "" else "s"}. Create reusable permission and asset-overlay patches for any APK.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 3.dp),
+                        )
+                    }
+                    Icon(Icons.Outlined.ArrowForward, contentDescription = null)
                 }
             }
         }

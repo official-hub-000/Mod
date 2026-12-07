@@ -5,7 +5,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.modstudio.app.data.FacebookPatchCatalog
 import com.modstudio.app.model.ApkMetadata
+import com.modstudio.app.model.CustomModule
 import com.modstudio.app.model.OverlayMetadata
+import com.modstudio.app.model.PatchDefinition
 import com.modstudio.app.model.PatchJob
 import com.modstudio.app.model.PatchJobStatus
 import com.modstudio.app.model.PatchStatus
@@ -14,6 +16,7 @@ import com.modstudio.app.patcher.ApkInspector
 import com.modstudio.app.patcher.ApkPatchRunner
 import com.modstudio.app.patcher.FacebookPatchRunner
 import com.modstudio.app.patcher.FileHasher
+import com.modstudio.app.patcher.OverlayMerger
 import com.modstudio.app.patcher.OverlayPackage
 import com.modstudio.app.patcher.SigningIdentityStore
 import kotlinx.coroutines.CancellationException
@@ -23,7 +26,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -37,6 +43,7 @@ class StudioRepository(context: Context) {
 
     private val appContext = context.applicationContext
     private val jobStore = JobStore(appContext)
+    private val customModuleStore = CustomModuleStore(appContext)
     private val runner = ApkPatchRunner(
         signingIdentityStore = SigningIdentityStore(appContext.filesDir),
         facebookPatchRunner = FacebookPatchRunner(appContext),
@@ -52,6 +59,67 @@ class StudioRepository(context: Context) {
     }
 
     val jobs: StateFlow<List<PatchJob>> = jobStore.jobs
+    val customModules: StateFlow<List<CustomModule>> = customModuleStore.modules
+    val customPatches: StateFlow<List<PatchDefinition>> = customModules
+        .map { modules -> modules.map { it.toPatchDefinition() } }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    suspend fun saveCustomModule(
+        existingId: String?,
+        name: String,
+        description: String,
+        permissions: List<String>,
+        hasAssetOverlay: Boolean,
+        overlayUri: Uri?,
+    ): CustomModule = withContext(Dispatchers.IO) {
+        val existing = existingId?.let { id -> customModuleStore.modules.value.firstOrNull { it.id == id } }
+        val id = existing?.id ?: CustomModule.newId()
+        var overlaySource: File? = null
+        try {
+            if (overlayUri != null) {
+                validateProviderSize(overlayUri, OverlayPackage.MAX_TOTAL_BYTES, "Module overlay")
+                overlaySource = File.createTempFile("module-overlay-", ".zip", appContext.cacheDir)
+                copyUriToFile(overlayUri, overlaySource, OverlayPackage.MAX_TOTAL_BYTES, "Module overlay")
+                OverlayPackage.open(overlaySource).close()
+            }
+            val includeOverlay = overlayUri != null || (hasAssetOverlay && existing?.hasAssetOverlay == true)
+            val overlayMetadata = overlaySource?.let { file ->
+                OverlayPackage.open(file).use { overlay ->
+                    Triple(overlay.entryCount, overlay.totalSizeBytes, queryDisplayName(requireNotNull(overlayUri)) ?: file.name)
+                }
+            } ?: existing?.takeIf { includeOverlay && it.hasAssetOverlay }?.let {
+                Triple(it.overlayEntryCount, it.overlayTotalBytes, it.overlayFileName)
+            }
+            val module = CustomModule(
+                id = id,
+                name = name.trim(),
+                description = description.trim(),
+                permissions = permissions.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+                hasAssetOverlay = includeOverlay,
+                overlayEntryCount = overlayMetadata?.first ?: 0,
+                overlayTotalBytes = overlayMetadata?.second ?: 0L,
+                overlayFileName = overlayMetadata?.third,
+                createdAt = existing?.createdAt ?: 0L,
+            )
+            customModuleStore.upsert(
+                proposed = module,
+                overlaySource = overlaySource,
+                removeOverlay = !includeOverlay,
+            )
+        } finally {
+            overlaySource?.delete()
+        }
+    }
+
+    suspend fun importCustomModule(uri: Uri): CustomModule = customModuleStore.import(uri)
+
+    suspend fun exportCustomModule(id: String, uri: Uri) {
+        val module = customModuleStore.modules.value.firstOrNull { it.id == id }
+            ?: error("Module no longer exists")
+        customModuleStore.export(module, uri)
+    }
+
+    suspend fun deleteCustomModule(id: String): Boolean = customModuleStore.delete(id)
 
     suspend fun inspectUri(uri: Uri): ApkMetadata = withContext(Dispatchers.IO) {
         val directory = File(appContext.cacheDir, "inspection").apply { mkdirs() }
@@ -92,6 +160,8 @@ class StudioRepository(context: Context) {
         overlayUri: Uri? = null,
     ): String {
         val id = UUID.randomUUID().toString()
+        val selectedCustomModules = customModuleStore.modules.value.filter { it.id in selectedPatchIds }
+        val customModuleIds = selectedCustomModules.mapTo(mutableSetOf()) { it.id }
         val now = System.currentTimeMillis()
         val initialJob = PatchJob(
             id = id,
@@ -113,6 +183,7 @@ class StudioRepository(context: Context) {
         val job = scope.launch {
             var input: File? = null
             var overlayInput: File? = null
+            var mergedOverlayFile: File? = null
             try {
                 val inputFile = File(appContext.filesDir, "inputs/$id.apk").apply {
                     parentFile?.mkdirs()
@@ -169,7 +240,43 @@ class StudioRepository(context: Context) {
                     )
                 }
 
-                validateRequest(targetId, selectedPatchIds, removedPermissions, metadata, overlayUri != null)
+                validateRequest(
+                    targetId = targetId,
+                    selectedPatchIds = selectedPatchIds,
+                    removedPermissions = removedPermissions,
+                    metadata = metadata,
+                    hasOverlay = overlayUri != null,
+                    customModules = selectedCustomModules,
+                )
+
+                val declaredPermissions = metadata.permissions.toSet()
+                val applicableCustomPermissions = selectedCustomModules
+                    .flatMap { it.permissions }
+                    .toSet()
+                    .intersect(declaredPermissions)
+                val customOverlayFiles = selectedCustomModules.mapNotNull { customModuleStore.overlayFile(it) }
+                val overlaySources = listOfNotNull(overlayInput) + customOverlayFiles
+                val effectiveOverlayFile = when (overlaySources.size) {
+                    0 -> null
+                    1 -> overlaySources.first()
+                    else -> File(appContext.cacheDir, "merged-overlay-$id.zip").also { merged ->
+                        mergedOverlayFile = merged
+                        OverlayMerger.merge(overlaySources, merged) { ensureActive() }
+                    }
+                }
+                if (effectiveOverlayFile != null) {
+                    overlayExpandedBytes = OverlayPackage.open(effectiveOverlayFile) { ensureActive() }.use { overlay ->
+                        overlay.totalSizeBytes
+                    }
+                }
+
+                val effectivePatchIds = (selectedPatchIds - customModuleIds).toMutableSet()
+                if (applicableCustomPermissions.isNotEmpty()) effectivePatchIds += "core.permissions"
+                if (effectiveOverlayFile != null) effectivePatchIds += "core.asset_overlay"
+                check(effectivePatchIds.isNotEmpty()) {
+                    "The selected custom modules do not change this APK"
+                }
+
                 val outputName = buildString {
                     append(metadata.packageName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
                     append('-')
@@ -186,7 +293,7 @@ class StudioRepository(context: Context) {
                     metadata.isBundle -> 4L
                     else -> 2L
                 }
-                val requiredBytes = inputFile.length() + (overlayInput?.length() ?: 0L) +
+                val requiredBytes = inputFile.length() + overlaySources.sumOf { it.length() } +
                     estimatedOutputBytes * workingCopies + 32L * 1024L * 1024L
                 check(appContext.filesDir.usableSpace > requiredBytes + requiredBytes / 4) {
                     "Not enough free storage for the input, overlay, unpacking workspace, unsigned APK, and signed output"
@@ -197,6 +304,12 @@ class StudioRepository(context: Context) {
                         status = PatchJobStatus.Patching,
                         progress = 20,
                         message = "Applying patches",
+                        overlayName = when {
+                            effectiveOverlayFile == null -> null
+                            customOverlayFiles.isNotEmpty() && overlayInput != null -> "Merged overlays"
+                            customOverlayFiles.isNotEmpty() -> "${customOverlayFiles.size} custom overlay(s)"
+                            else -> queryDisplayName(overlayUri!!)
+                        },
                     ),
                 )
 
@@ -204,10 +317,11 @@ class StudioRepository(context: Context) {
                     runner.run(
                         source = inputFile,
                         metadata = metadata,
-                        selectedPatchIds = selectedPatchIds,
-                        removedPermissions = removedPermissions,
-                        overlayFile = overlayInput,
+                        selectedPatchIds = effectivePatchIds,
+                        removedPermissions = removedPermissions + applicableCustomPermissions,
+                        overlayFile = effectiveOverlayFile,
                         output = output,
+                        provenancePatchIds = selectedPatchIds,
                         checkCancelled = { ensureActive() },
                     ) { stage, percent ->
                         runBlocking {
@@ -265,6 +379,7 @@ class StudioRepository(context: Context) {
             } finally {
                 input?.delete()
                 overlayInput?.delete()
+                mergedOverlayFile?.delete()
                 activeJobs.remove(id)
             }
         }
@@ -325,6 +440,7 @@ class StudioRepository(context: Context) {
         removedPermissions: Set<String>,
         metadata: ApkMetadata,
         hasOverlay: Boolean,
+        customModules: List<CustomModule>,
     ) {
         val target = BuiltInCatalog.target(targetId) ?: error("Unknown target app")
         check(target.accepts(metadata.packageName)) {
@@ -336,9 +452,14 @@ class StudioRepository(context: Context) {
             .filter { it.status == PatchStatus.Available }
             .map { it.id }
             .toSet()
-        val unsupported = selectedPatchIds - supported
+        val customIds = customModules.mapTo(mutableSetOf()) { it.id }
+        val unsupported = selectedPatchIds - supported - customIds
         check(unsupported.isEmpty()) {
             "These patches are not implemented yet: ${unsupported.joinToString()}"
+        }
+        val missingCustomModules = selectedPatchIds.filter { it.startsWith("custom.") } - customIds
+        check(missingCustomModules.isEmpty()) {
+            "Selected custom modules no longer exist: ${missingCustomModules.joinToString()}"
         }
         if (selectedPatchIds.any(FacebookPatchCatalog::isFacebookPatchId)) {
             check(targetId == "facebook" && metadata.packageName == "com.facebook.katana") {

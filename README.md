@@ -23,6 +23,8 @@ This repository contains a working **prototype foundation** with experimental Fa
 - Provider-size preflight, input path/ZIP-bomb validation, and cancellation checkpoints during large copies
 - Persistent build history with progress, cancellation, deletion, sharing, and install hand-off
 - Jetpack Compose interface for the app library, patch configuration, builds, and settings
+- Custom module studio for creating, editing, importing, and exporting reusable permission-removal and `assets/` overlay modules for any APK
+- Source-level Kotlin SDK and example for trusted code-based APK-entry modules
 
 ## Facebook support status
 
@@ -102,7 +104,7 @@ app/src/main/java/com/modstudio/app/
 └── ui/                         # Compose screens and theme
 ```
 
-See the [changelog](CHANGELOG.md), [architecture](docs/ARCHITECTURE.md), [asset overlays](docs/OVERLAYS.md), [patch authoring](docs/PATCH_AUTHORING.md), [adapter inputs](docs/ADAPTER_INPUTS.md), the [release checklist](docs/RELEASE.md), and the [roadmap](docs/ROADMAP.md).
+See the [changelog](CHANGELOG.md), [architecture](docs/ARCHITECTURE.md), [custom modules](docs/CUSTOM_MODULES.md), [asset overlays](docs/OVERLAYS.md), [patch authoring](docs/PATCH_AUTHORING.md), [adapter inputs](docs/ADAPTER_INPUTS.md), the [release checklist](docs/RELEASE.md), and the [roadmap](docs/ROADMAP.md).
 
 ## Safety and terms
 

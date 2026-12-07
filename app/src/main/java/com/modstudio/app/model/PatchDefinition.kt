@@ -25,6 +25,7 @@ data class PatchDefinition(
     val compatibilityNote: String = "Requires testing against the exact app version.",
     val restartRequired: Boolean = true,
     val defaultSelected: Boolean = true,
+    val isCustom: Boolean = false,
 ) {
     fun supports(targetId: String): Boolean = targetId in targetIds || "*" in targetIds
 }

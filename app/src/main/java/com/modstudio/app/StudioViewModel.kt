@@ -4,7 +4,9 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import com.modstudio.app.model.ApkMetadata
+import com.modstudio.app.model.CustomModule
 import com.modstudio.app.model.OverlayMetadata
+import com.modstudio.app.model.PatchDefinition
 import com.modstudio.app.model.PatchJob
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,6 +15,25 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val repository = (application as ModStudioApplication).repository
 
     val jobs: StateFlow<List<PatchJob>> = repository.jobs
+    val customModules: StateFlow<List<CustomModule>> = repository.customModules
+    val customPatches: StateFlow<List<PatchDefinition>> = repository.customPatches
+
+    suspend fun saveCustomModule(
+        existingId: String?,
+        name: String,
+        description: String,
+        permissions: List<String>,
+        hasAssetOverlay: Boolean,
+        overlayUri: Uri?,
+    ): CustomModule = repository.saveCustomModule(
+        existingId, name, description, permissions, hasAssetOverlay, overlayUri,
+    )
+
+    suspend fun importCustomModule(uri: Uri): CustomModule = repository.importCustomModule(uri)
+
+    suspend fun exportCustomModule(id: String, uri: Uri) = repository.exportCustomModule(id, uri)
+
+    suspend fun deleteCustomModule(id: String): Boolean = repository.deleteCustomModule(id)
 
     suspend fun inspectApk(uri: Uri): ApkMetadata = repository.inspectUri(uri)
 

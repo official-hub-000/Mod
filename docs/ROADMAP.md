@@ -11,6 +11,8 @@
 - [x] Compression-method preservation and stored-entry alignment
 - [x] Persistent build jobs with interrupted-job recovery
 - [x] Catalog, module registry, and app-adapter interface
+- [x] Custom declarative module studio with import/export
+- [x] Source-level code-module SDK and example
 - [x] Install hand-off and APK sharing
 - [x] GPL-3.0 license, notices, and Android CI
 - [x] Unit tests for binary XML edits, overlays, validation, and catalog invariants

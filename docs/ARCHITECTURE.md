@@ -87,9 +87,17 @@ Future DEX/resource adapters should be registered behind the same interface and 
 
 `ApkInputValidator` checks APK size, ZIP entry count, entry paths, manifest size, total expanded size, and suspicious compression ratios before inspection. Large entry copies use 64 KiB chunks with cancellation checkpoints.
 
+### Custom modules
+
+`CustomModuleStore` persists user-authored declarative modules and validated overlay payloads in app-private storage. `CustomModuleCodec` imports and exports data-only `.msmodule` packages and rejects executable or unsafe entries.
+
+For a build, the repository resolves selected custom modules into the existing universal operations: permission names are unioned with the user's manual selection, and one or more overlay payloads are validated and merged with duplicate-path rejection. Custom ids remain in provenance while the runner receives only supported core module ids.
+
+Code-based modules implement `ApkEntryPatch` and are compiled into a trusted app build. Downloaded code is never executed.
+
 ### Repository and jobs
 
-`StudioRepository` owns the coroutine scope, input/output files, validation, free-space preflight, and job transitions. `JobStore` serializes jobs atomically to app-private storage.
+`StudioRepository` owns the coroutine scope, input/output files, validation, free-space preflight, custom-module resolution, and job transitions. `JobStore` serializes jobs atomically to app-private storage.
 
 Incomplete jobs from a previous process are marked as failed during store initialization. The current prototype does not automatically resume interrupted work.
 

@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +78,9 @@ fun AppDetailScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val availablePatches = remember(appId) { BuiltInCatalog.availablePatchesFor(appId) }
+    val customPatches by viewModel.customPatches.collectAsState()
+    val builtInPatches = remember(appId) { BuiltInCatalog.availablePatchesFor(appId) }
+    val availablePatches = remember(builtInPatches, customPatches) { builtInPatches + customPatches }
     val plannedPatches = remember(appId) {
         BuiltInCatalog.patchesFor(appId).filter { it.status != PatchStatus.Available }
     }
@@ -535,7 +538,11 @@ private fun SelectablePatchCard(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    StatusChip("Available", Mint, modifier = Modifier.padding(start = 8.dp))
+                    StatusChip(
+                        if (patch.isCustom) "Yours" else "Available",
+                        if (patch.isCustom) MaterialTheme.colorScheme.primary else Mint,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
                 Text(
                     patch.description,
