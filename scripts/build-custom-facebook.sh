@@ -173,6 +173,7 @@ echo "[7/10] Normalizing resources and applying custom HubBook modules"
 python3 - "$work_dir/apktool-base" "$work_dir/apktool-split" "$output_dir/resource-normalization.json" <<'PY'
 import json
 import pathlib
+import shutil
 import sys
 
 try:
@@ -181,9 +182,15 @@ except ImportError:
     raise SystemExit("Pillow is required to normalize Facebook's non-PNG .png resources")
 
 converted = []
+removed_invalid_dirs = []
 for raw_root in sys.argv[1:3]:
     root = pathlib.Path(raw_root)
-    for path in sorted((root / "res").rglob("*.png")):
+    res_root = root / "res"
+    for invalid_dir in sorted(res_root.glob("invalid*")):
+        if invalid_dir.is_dir():
+            removed_invalid_dirs.append(str(invalid_dir.relative_to(root)))
+            shutil.rmtree(invalid_dir)
+    for path in sorted(res_root.rglob("*.png")):
         with path.open("rb") as src:
             signature = src.read(12)
         if signature.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -197,8 +204,12 @@ for raw_root in sys.argv[1:3]:
         except Exception as exc:
             raise SystemExit(f"Cannot normalize resource {path}: {exc}")
         converted.append({"path": str(path.relative_to(root)), "sourceFormat": image_format})
-pathlib.Path(sys.argv[3]).write_text(json.dumps({"converted": converted}, indent=2) + "\n", encoding="utf-8")
+pathlib.Path(sys.argv[3]).write_text(
+    json.dumps({"converted": converted, "removedInvalidResourceDirs": removed_invalid_dirs}, indent=2) + "\n",
+    encoding="utf-8",
+)
 print(f"Normalized {len(converted)} non-PNG resources to PNG")
+print(f"Removed {len(removed_invalid_dirs)} Apktool invalid resource directories")
 PY
 python3 "$(dirname "$0")/custom-facebook-patcher.py" \
     "$work_dir/apktool-base" "$output_dir" "$package" "$label" \
