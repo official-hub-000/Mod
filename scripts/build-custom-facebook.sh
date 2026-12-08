@@ -226,6 +226,12 @@ tree.write(path, encoding="utf-8", xml_declaration=True)
 PY
 
 echo "[8/10] Rebuilding base and split"
+for resource_xml in "$work_dir/apktool-base/res"/values*/dimens.xml "$work_dir/apktool-base/res/values-ldrtl/drawables.xml"; do
+    if [[ -f "$resource_xml" ]]; then
+        echo "--- RESOURCE DIAGNOSTIC: ${resource_xml#"$work_dir/apktool-base/"} ---"
+        cat "$resource_xml"
+    fi
+done
 "$java_bin" -Xmx4g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
     b "$work_dir/apktool-base" -o "$work_dir/base-unsigned.apk" \
     2>&1 | tee "$output_dir/apktool-base-build.log"
