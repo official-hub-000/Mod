@@ -79,5 +79,6 @@ jobs:
             output/INSTALL.txt
             output/signer-certificate.txt
             output/apk-metadata.txt
+            output/signing/*.p12
             hubbook-build.log
           if-no-files-found: error

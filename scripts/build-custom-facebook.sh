@@ -203,7 +203,10 @@ if [[ ! -f "$keystore" ]]; then
         -alias "$key_alias" -dname "CN=HubBook, O=Mod Studio, C=BD" \
         -validity 3650 -keyalg RSA -keysize 2048 >/dev/null 2>&1
 fi
-build_tools="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools/35.0.0"
+sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+[[ -n "$sdk_root" && -d "$sdk_root/build-tools" ]] || fail "Android SDK build-tools were not found"
+build_tools="$(find "$sdk_root/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V | tail -n 1)"
+build_tools="$sdk_root/build-tools/$build_tools"
 zipalign="$build_tools/zipalign"
 apksigner="$build_tools/apksigner"
 aapt2="$build_tools/aapt2"
@@ -252,6 +255,8 @@ Install the APKM with an APKMirror-compatible installer, or install both APKs:
   adb install-multiple apks/base.apk apks/split_config.xxhdpi.apk
 
 This build is signed with a local HubBook key and installs beside stock Facebook.
+Keep signing/hubbook.p12 to sign future updates with the same identity. Its default
+password is "hubbook" unless MODSTUDIO_KEYSTORE_PASSWORD was changed for the build.
 Read custom-patch-report.md for applied, partial, unsupported, and user-skipped modules.
 EOF
 
