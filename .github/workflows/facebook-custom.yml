@@ -1,0 +1,83 @@
+name: Build HubBook custom Facebook
+
+on:
+  push:
+    branches: [ "arena/594a7691-mod" ]
+    paths:
+      - .github/workflows/facebook-custom.yml
+      - scripts/build-custom-facebook.sh
+      - scripts/custom-facebook-patcher.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-custom
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      APKM_URL: https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t
+      HUBBOOK_PACKAGE: com.facebook.hub
+      HUBBOOK_LABEL: HubBook
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Download exact Facebook input
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p input
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 3 --connect-timeout 30 \
+            --output input/facebook-707827135.apkm "$APKM_URL"
+          test "$(stat -c '%s' input/facebook-707827135.apkm)" = "87794615"
+          echo "b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook-707827135.apkm" | sha256sum --check
+
+      - name: Build HubBook
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          ./scripts/build-custom-facebook.sh input/facebook-707827135.apkm output "$HUBBOOK_PACKAGE" "$HUBBOOK_LABEL" \
+            2>&1 | tee hubbook-build.log
+
+      - name: Save build report to repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp output/custom-patch-report.md docs/HUBBOOK_BUILD_REPORT.md
+          git config user.name "HubBook Build Bot"
+          git config user.email "hubbook@users.noreply.github.com"
+          git add docs/HUBBOOK_BUILD_REPORT.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Update HubBook custom build report"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload HubBook build
+        uses: actions/upload-artifact@v4
+        with:
+          name: HubBook-custom
+          path: |
+            output/HubBook.apkm
+            output/apks/*.apk
+            output/custom-patch-report.json
+            output/custom-patch-report.md
+            output/SHA256SUMS
+            output/INSTALL.txt
+            output/signer-certificate.txt
+            output/apk-metadata.txt
+            hubbook-build.log
+          if-no-files-found: error
