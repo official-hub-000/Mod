@@ -389,6 +389,7 @@ class BinaryManifest:
             "targetLabel": label,
             "standalone": bool(full),
             "removedPermissions": [],
+            "renamedPermissions": [],
             "preservedContactCalendarPermissions": [],
             "disabledComponents": [],
             "renamedAuthorities": [],
@@ -427,8 +428,8 @@ class BinaryManifest:
             if node.tag == "provider":
                 authorities_attribute = node.attribute(self.pool.index("authorities"), self.android_namespace)
                 authorities = self._attribute_value(authorities_attribute) if authorities_attribute else None
-                if isinstance(authorities, str) and authorities.startswith(original_package):
-                    new_authorities = package + authorities[len(original_package) :]
+                if isinstance(authorities, str) and original_package in authorities:
+                    new_authorities = authorities.replace(original_package, package)
                     self._set_string_attribute(node, "authorities", new_authorities)
                     result["renamedAuthorities"].append({"from": authorities, "to": new_authorities})
             if any(token in component.lower() for token in ("fcm", "firebase.messaging", "mqtt", "com.facebook.push.")) and not component.startswith(
@@ -438,6 +439,33 @@ class BinaryManifest:
             if any(component.startswith(prefix) for prefix in DISABLE_COMPONENT_PATTERNS):
                 self._disable(node)
                 result["disabledComponents"].append(component)
+        permission_tags = {
+            "permission",
+            "uses-permission",
+            "uses-permission-sdk-23",
+            "uses-permission-sdk-m",
+        }
+        for node in self.nodes:
+            if node.skip:
+                continue
+            if node.tag in permission_tags:
+                attribute = node.attribute(self.pool.index("name"), self.android_namespace)
+                permission = self._attribute_value(attribute) if attribute else None
+                if isinstance(permission, str) and permission.startswith(original_package + "."):
+                    new_permission = package + permission[len(original_package) :]
+                    self._set_string_attribute(node, "name", new_permission)
+                    result["renamedPermissions"].append({"from": permission, "to": new_permission})
+            permission_attribute = node.attribute(self.pool.index("permission"), self.android_namespace)
+            permission = self._attribute_value(permission_attribute) if permission_attribute else None
+            if isinstance(permission, str) and permission.startswith(original_package + "."):
+                new_permission = package + permission[len(original_package) :]
+                self._set_string_attribute(node, "permission", new_permission)
+                result["renamedPermissions"].append({"from": permission, "to": new_permission})
+            if node.tag == "provider":
+                authorities_attribute = node.attribute(self.pool.index("authorities"), self.android_namespace)
+                authorities = self._attribute_value(authorities_attribute) if authorities_attribute else None
+                if isinstance(authorities, str) and original_package in authorities:
+                    raise ValueError(f"Provider authority still references the stock package: {authorities}")
         for key in (
             "removedPermissions",
             "preservedContactCalendarPermissions",
@@ -446,6 +474,10 @@ class BinaryManifest:
             "launcherComponents",
         ):
             result[key] = sorted(set(result[key]))
+        result["renamedPermissions"] = [
+            {"from": old, "to": new}
+            for old, new in sorted({(item["from"], item["to"]) for item in result["renamedPermissions"]})
+        ]
         return result
 
     def _disable(self, node: Node) -> None:

@@ -247,6 +247,7 @@ def write_reports(
         lines.append(f"- **{module['number']}. {module['title']}:** `{module['status']}`")
     lines.extend(["", "## Manifest changes", ""])
     lines.append(f"- Removed advertising permissions: **{len(manifest_result['removedPermissions'])}**")
+    lines.append(f"- Renamed clone-specific permissions: **{len(manifest_result.get('renamedPermissions', []))}**")
     lines.append(f"- Preserved contacts/calendar permissions: **{len(manifest_result['preservedContactCalendarPermissions'])}**")
     lines.append(f"- Disabled components: **{len(disabled)}**")
     lines.append(f"- Renamed provider authorities: **{len(manifest_result['renamedAuthorities'])}**")
