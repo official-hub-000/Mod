@@ -24,12 +24,12 @@ Calculating task graph as configuration cache cannot be reused due to --write-ve
 > Task :startScripts
 > Task :installDist
 
-BUILD SUCCESSFUL in 23s
+BUILD SUCCESSFUL in 26s
 4 actionable tasks: 4 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 [3/10] Extracting the base APK, split APK, Superpack store, metadata, and ARM64 decoder
 [4/10] Decoding and verifying every secondary DEX
-Unhandled SIGSEGV at rip 0x000074fd7c2fd922
+Unhandled SIGSEGV at rip 0x00007d52a42fcb22
 [main]W/Superpack: Could not get file descriptor from spo file.
 OK secondary-1.dex 12677796 72a60ad698b752fbc39648395780ba8e0261acac
 OK secondary-2.dex 4172740 d1d3d1d589c9e59c466af9d42eb77a73db1d59f2
@@ -56,13 +56,13 @@ OK secondary-22.dex 8490080 c7848a363495cb26cbe18d813587209942fe59f1
 OK secondary-23.dex 8928348 0db4cfbbbcd87881d9071c86280da44250b08c8d
 OK secondary-24.dex 9164748 4e8c8876d61395fd7372f4a684d35c00920bb6e6
 OK secondary-25.dex 251028 a79bbbb539fe017d29a141a11d55a3d7bdb7e7b0
-VERIFIED 25 ok, 0 bad, 34097 ms
+VERIFIED 25 ok, 0 bad, 41444 ms
 [5/10] Producing a store-less APKM and extracting its base APK
 [storeless] base.apk: 25 DEX files from store-0.dex.spo (38307055 bytes) now classes2.dex to classes26.dex -> facebook-storeless.apkm, 133881065 bytes
 [6/10] Decoding base and split with Apktool
 I: Using Apktool 3.0.3 on storeless-base.apk with 4 threads
-I: Baksmaling classes.dex...
 I: Baksmaling classes2.dex...
+I: Baksmaling classes.dex...
 I: Baksmaling classes3.dex...
 I: Loading resource table...
 W: Unsupported type for bags: invalid20
@@ -2639,6 +2639,8 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f191062, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f19105e, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f19105e, type=ref}
+I: Baksmaling classes4.dex...
+I: Baksmaling classes5.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1912c2, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1912c5, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1912c0, type=ref}
@@ -3223,6 +3225,7 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190ee3, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200697, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f20052b, type=ref}
+I: Baksmaling classes6.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190106, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190107, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190307, type=ref}
@@ -3356,9 +3359,6 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1916c3, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f191b06, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f191b07, type=ref}
-I: Baksmaling classes4.dex...
-I: Baksmaling classes5.dex...
-I: Baksmaling classes6.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190556, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1b001f, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1b001e, type=ref}
@@ -4048,6 +4048,7 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200603, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200602, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f20061f, type=ref}
+I: Baksmaling classes7.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f20064c, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200649, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200614, type=ref}
@@ -4407,7 +4408,6 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200636, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f200630, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f20063e, type=ref}
-I: Baksmaling classes7.dex...
 I: Baksmaling classes8.dex...
 I: Baksmaling classes9.dex...
 I: Baksmaling classes10.dex...
@@ -4466,36 +4466,427 @@ I: Copying unknown files...
 Normalized 444 non-PNG resources to PNG
 Removed 7 Apktool invalid resource directories
 [8/10] Rebuilding base and split
+--- RESOURCE DIAGNOSTIC: res/values-h360dp-land/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07004a">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004b">18.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004c">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004d">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004e">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004f">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070050">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070055">128.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070056">4.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-h480dp-land/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07004a">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004b">22.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004c">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004f">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070055">168.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070056">0.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-h650dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070008">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070009">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000a">60.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000b">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000c">28.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000d">128.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000e">5.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000f">70.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070010">59.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070011">138.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070012">192.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070013">20.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-h700dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07006b">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006c">18.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006d">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006e">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006f">100.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070070">76.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070071">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070072">14.0sp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070073">16.0sp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070074">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070075">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070076">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007a">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007b">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007c">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007d">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007e">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007f">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070081">40.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-h720dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070004">54.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-h800dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070076">8.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-land/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070002">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001c">180.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001d">200.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001e">170.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070028">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070029">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002a">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002b">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002d">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002e">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002f">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070030">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070033">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070034">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070035">40.0sp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070037">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070038">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07003e">18.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070040">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070042">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070048">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070050">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070051">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070052">96.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070053">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070054">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070055">104.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070057">68.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070058">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070059">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005a">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005b">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070066">34.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070067">30.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070068">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070069">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006a">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070082">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070083">34.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070084">42.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070085">210.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-large-land/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07002a">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002b">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002d">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070030">28.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070034">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070040">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070042">60.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-large/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070005">440.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070006">55.000008%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070007">79.99999%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002a">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002b">28.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002d">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002e">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002f">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070030">44.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070033">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070034">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070040">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070041">@invalid18/APKTOOL_RENAMED_0x7f1800e0</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070043">@invalid18/APKTOOL_RENAMED_0x7f1800e3</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005d">320.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-normal/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07005d">235.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-small/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07001f">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002a">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002b">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002c">@invalid18/APKTOOL_RENAMED_0x7f180038</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002d">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002e">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002f">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070030">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070031">@invalid18/APKTOOL_RENAMED_0x7f180017</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070032">@invalid18/APKTOOL_RENAMED_0x7f1800e0</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070033">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070034">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070040">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070041">@invalid18/APKTOOL_RENAMED_0x7f180038</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070043">@invalid18/APKTOOL_RENAMED_0x7f1800e1</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070048">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005d">213.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070086">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070087">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070088">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008c">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008d">10.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008e">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008f">@invalid18/APKTOOL_RENAMED_0x7f180018</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-sw360dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070080">32.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-sw533dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07001b">@invalid18/APKTOOL_RENAMED_0x7f1800ce</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07003d">520.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070077">128.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070078">46.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070079">89.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070082">48.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-sw600dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070000">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070001">80.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070002">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070003">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070005">580.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001c">400.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070020">320.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070021">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070022">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070023">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070024">576.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070025">320.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070026">@invalid18/APKTOOL_RENAMED_0x7f18002b</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070027">160.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070047">6.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070049">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070065">520.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070085">450.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008a">100.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008b">21.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-v31/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07005c">@android:dimen/system_app_widget_background_radius</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070089">@android:dimen/system_app_widget_inner_radius</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-w360dp-port/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07004a">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004b">18.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004c">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004d">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004e">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004f">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070050">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070056">4.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-w480dp-port/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f07004a">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004b">22.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004c">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004f">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070050">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070056">0.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-w800dp/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070046">800.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-xlarge/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070006">45.000004%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070007">72.0%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005d">480.0dp</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values/dimens.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="APKTOOL_RENAMED_0x7f070000">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070001">72.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070002">56.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070003">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070004">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070005">320.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070006">65.0%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070007">95.00001%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070008">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070009">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000a">55.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000b">56.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000c">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000d">112.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000e">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07000f">60.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070010">52.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070011">122.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070012">170.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070013">10.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001b">@invalid18/APKTOOL_RENAMED_0x7f180055</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001c">250.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001d">300.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001e">240.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07001f">56.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070020">280.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070021">128.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070022">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070023">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070024">-1.0px</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070025">-1.0px</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070026">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070027">72.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070028">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070029">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002a">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002b">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002c">@invalid18/APKTOOL_RENAMED_0x7f180017</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002d">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002e">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07002f">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070030">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070031">@invalid18/APKTOOL_RENAMED_0x7f1800e0</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070032">@invalid18/APKTOOL_RENAMED_0x7f180018</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070033">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070034">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070035">40.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070037">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070038">5.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07003d">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07003e">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070040">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070041">@invalid18/APKTOOL_RENAMED_0x7f180017</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070042">64.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070043">@invalid18/APKTOOL_RENAMED_0x7f180055</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070046">@invalid18/APKTOOL_RENAMED_0x7f18012f</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070047">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070048">80.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070049">56.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004a">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004b">15.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004c">32.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004d">3.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004e">1.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07004f">36.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070050">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070051">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070052">128.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070053">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070054">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070055">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070056">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070057">104.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070058">100.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070059">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005a">28.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005b">68.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005c">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07005d">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070065">79.99999%</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070066">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070067">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070068">30.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070069">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006a">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006b">34.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006c">4.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006d">62.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006e">45.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07006f">84.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070070">72.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070071">3.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070072">12.0sp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070073">14.0sp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070074">33.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070075">11.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070076">2.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070077">115.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070078">0.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070079">62.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007a">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007b">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007c">28.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007d">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007e">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07007f">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070080">16.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070081">24.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070082">48.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070083">46.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070084">44.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070085">342.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070086">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070087">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070088">14.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f070089">8.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008a">25.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008b">16.0sp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008c">12.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008d">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008e">20.0dp</dimen>
+    <dimen name="APKTOOL_RENAMED_0x7f07008f">@invalid18/APKTOOL_RENAMED_0x7f180058</dimen>
+</resources>
+--- RESOURCE DIAGNOSTIC: res/values-ldrtl/drawables.xml ---
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <drawable name="material_ic_keyboard_arrow_next_black_24dp">@invalid1A/material_ic_keyboard_arrow_left_black_24dp</drawable>
+    <drawable name="material_ic_keyboard_arrow_previous_black_24dp">@invalid1A/material_ic_keyboard_arrow_right_black_24dp</drawable>
+</resources>
 I: Using Apktool 3.0.3 on storeless-base.apk with 4 threads
 I: Smaling smali folder into classes.dex...
 I: Smaling smali_classes10 folder into classes10.dex...
 I: Smaling smali_classes11 folder into classes11.dex...
 I: Building resources with aapt2...
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-large/dimens.xml:15: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-large/dimens.xml:16: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-large/dimens.xml: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-ldrtl/drawables.xml:3: error: invalid drawable.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-ldrtl/drawables.xml:4: error: invalid drawable.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-ldrtl/drawables.xml: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml:6: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml:11: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml:12: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml:16: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml:17: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml:26: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-small/dimens.xml: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-sw533dp/dimens.xml:3: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-sw533dp/dimens.xml: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-sw600dp/dimens.xml:15: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values-sw600dp/dimens.xml: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values/dimens.xml:23: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values/dimens.xml:40: error: invalid dimen.
-W: /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res/values/dimens.xml:45: error: invalid dimen.
-Exception in thread "main" brut.androlib.exceptions.AndrolibException: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_107490131167232178186810790411232477966.tmp, compile, --dir, /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/build/resources.zip]
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-large/dimens.xml:15: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-large/dimens.xml:16: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-large/dimens.xml: error: file failed to compile.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-ldrtl/drawables.xml:3: error: invalid drawable.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-ldrtl/drawables.xml:4: error: invalid drawable.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-ldrtl/drawables.xml: error: file failed to compile.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml:6: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml:11: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml:12: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml:16: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml:17: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml:26: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-small/dimens.xml: error: file failed to compile.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-sw533dp/dimens.xml:3: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-sw533dp/dimens.xml: error: file failed to compile.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-sw600dp/dimens.xml:15: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values-sw600dp/dimens.xml: error: file failed to compile.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values/dimens.xml:23: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values/dimens.xml:40: error: invalid dimen.
+W: /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res/values/dimens.xml:45: error: invalid dimen.
+Exception in thread "main" brut.androlib.exceptions.AndrolibException: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_10429981192709463451425119816746655822.tmp, compile, --dir, /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/build/resources.zip]
 	at brut.androlib.res.AaptInvoker.invoke(SourceFile:91)
 	at brut.androlib.ApkBuilder.buildResources(SourceFile:357)
 	at brut.apktool.Main.main(SourceFile:92)
-Caused by: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_107490131167232178186810790411232477966.tmp, compile, --dir, /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.8YHiGh/apktool-base/build/resources.zip]
+Caused by: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_10429981192709463451425119816746655822.tmp, compile, --dir, /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.sjXjTF/apktool-base/build/resources.zip]
 	at brut.util.OS.exec(SourceFile:147)
 	at brut.androlib.res.AaptInvoker.invoke(SourceFile:88)
 	... 2 more
