@@ -1,6 +1,12 @@
 name: Inspect Facebook APK
 
 on:
+  push:
+    branches: [ "arena/594a7691-mod" ]
+    paths:
+      - .github/workflows/facebook-inspect.yml
+      - scripts/inspect-facebook.sh
+      - scripts/analyze-facebook.py
   workflow_dispatch:
 
 permissions:
