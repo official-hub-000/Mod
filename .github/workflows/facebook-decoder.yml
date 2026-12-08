@@ -1,0 +1,67 @@
+name: Build Facebook Superpack decoder
+
+on:
+  push:
+    branches: [ "arena/594a7691-mod" ]
+    paths:
+      - .github/workflows/facebook-decoder.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: facebook-decoder
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Fetch pinned decoder source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tools
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 3 --connect-timeout 30 \
+            --output tools/HushFacebook.tar.gz \
+            https://codeload.github.com/SysAdminDoc/HushFacebook/tar.gz/9e4596668354b003da0dccfa38da300e21a6f19a
+          echo "f176c461f0bf851d6db74280b4b31de6315f55a446398279eccc2f385a827263  tools/HushFacebook.tar.gz" | sha256sum --check
+          tar -xzf tools/HushFacebook.tar.gz
+          test -f HushFacebook-9e4596668354b003da0dccfa38da300e21a6f19a/scripts/superpack-desktop/build.gradle.kts
+
+      - name: Build decoder
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh HushFacebook-9e4596668354b003da0dccfa38da300e21a6f19a/gradlew \
+            -p HushFacebook-9e4596668354b003da0dccfa38da300e21a6f19a/scripts/superpack-desktop \
+            --no-daemon --console=plain --write-verification-metadata sha256 installDist
+
+      - name: Package decoder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          cp HushFacebook-9e4596668354b003da0dccfa38da300e21a6f19a/scripts/superpack/hushfacebook/superpack/StorelessApk.java output/
+          tar -czf output/superpack-desktop.tar.gz \
+            -C HushFacebook-9e4596668354b003da0dccfa38da300e21a6f19a/scripts/superpack-desktop/build/install \
+            superpack-desktop
+          sha256sum output/superpack-desktop.tar.gz > output/SHA256SUMS
+
+      - name: Upload decoder
+        uses: actions/upload-artifact@v4
+        with:
+          name: facebook-superpack-decoder
+          path: output/*
+          if-no-files-found: error
