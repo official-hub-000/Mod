@@ -197,6 +197,38 @@ echo "[8/10] Rebuilding base code with original resources"
 "$java_bin" -Xmx4g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
     b "$work_dir/apktool-base" -o "$work_dir/base-unsigned.apk" \
     2>&1 | tee "$output_dir/apktool-base-build.log"
+python3 - "$work_dir/storeless-base.apk" "$work_dir/base-unsigned.apk" "$output_dir/resource-integrity.json" <<'PY'
+import hashlib
+import json
+import pathlib
+import sys
+import zipfile
+
+source, target, report = sys.argv[1:]
+with zipfile.ZipFile(source) as original, zipfile.ZipFile(target) as rebuilt:
+    source_arsc = hashlib.sha256(original.read("resources.arsc")).hexdigest()
+    target_arsc = hashlib.sha256(rebuilt.read("resources.arsc")).hexdigest()
+    source_res = {
+        entry.filename: (entry.file_size, entry.CRC)
+        for entry in original.infolist()
+        if entry.filename.startswith("res/") and not entry.is_dir()
+    }
+    target_res = {
+        entry.filename: (entry.file_size, entry.CRC)
+        for entry in rebuilt.infolist()
+        if entry.filename.startswith("res/") and not entry.is_dir()
+    }
+    result = {
+        "resourcesArscSha256": source_arsc,
+        "rebuiltResourcesArscSha256": target_arsc,
+        "resourceFileCount": len(source_res),
+        "resourcesPreserved": source_arsc == target_arsc and source_res == target_res,
+    }
+pathlib.Path(report).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+if not result["resourcesPreserved"]:
+    raise SystemExit("Original Facebook resources were not preserved")
+print(f"Verified {len(source_res)} original Facebook resource files and resources.arsc")
+PY
 
 echo "[9/10] Signing base and split"
 keystore="${MODSTUDIO_KEYSTORE:-$output_dir/signing/hubbook.p12}"
@@ -233,6 +265,7 @@ echo "[10/10] Verifying and packaging HubBook"
 [[ "$("$aapt2" dump packagename "$output_dir/apks/split_config.xxhdpi.apk")" == "$package" ]] || fail "Split package verification failed"
 "$aapt2" dump badging "$output_dir/apks/base.apk" > "$output_dir/apk-metadata.txt"
 grep -q "package: name='$package'" "$output_dir/apk-metadata.txt" || fail "Package metadata verification failed"
+grep -q "application-label:'$label'" "$output_dir/apk-metadata.txt" || fail "Application label verification failed"
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/base.apk" > "$output_dir/signer-certificate.txt" 2>&1
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/split_config.xxhdpi.apk" >> "$output_dir/signer-certificate.txt" 2>&1
 

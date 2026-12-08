@@ -102,6 +102,7 @@ jobs:
             output/apks/*.apk
             output/custom-patch-report.json
             output/custom-patch-report.md
+            output/resource-integrity.json
             output/SHA256SUMS
             output/INSTALL.txt
             output/signer-certificate.txt
@@ -109,3 +110,32 @@ jobs:
             output/signing/*.p12
             hubbook-build.log
           if-no-files-found: error
+
+      - name: Publish HubBook release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="hubbook-707827135-${GITHUB_SHA::12}"
+          notes="$(python3 - <<'PY'
+          import json
+          report = json.load(open('output/custom-patch-report.json'))
+          counts = report['statusCounts']
+          print(
+              'Custom HubBook build from Facebook 589.0.0.103.55 (707827135). '
+              f"Package {report['targetPackage']}. "
+              f"{counts.get('applied', 0)} modules applied, {counts.get('partial', 0)} partial, "
+              f"{counts.get('unsupported', 0)} unsupported, and {counts.get('skipped_by_user', 0)} skipped by user. "
+              'Not runtime/on-device validated. See custom-patch-report.md.'
+          )
+          PY
+          )"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt --clobber
+          else
+            gh release create "$tag" output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt \
+              --target "$GITHUB_SHA" \
+              --title "HubBook custom Facebook 707827135" \
+              --notes "$notes"
+          fi
