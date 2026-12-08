@@ -303,11 +303,16 @@ attribute = next(
     ),
     None,
 )
-if attribute is None or manifest._attribute_value(attribute) != "":
+if attribute is not None and manifest._attribute_value(attribute) != "":
     raise SystemExit("Standalone APK still requires a split")
 print("Verified standalone APK has no required split dependency")
 PY
-"$apksigner" verify --verbose --print-certs "$output_dir/apks/base.apk" > "$output_dir/signer-certificate.txt" 2>&1
+"$aapt2" dump badging "$output_dir/HubBook-standalone.apk" > "$output_dir/standalone-metadata.txt"
+grep -q "package: name='$package'" "$output_dir/standalone-metadata.txt" || fail "Standalone package verification failed"
+grep -q "application-label:'$label'" "$output_dir/standalone-metadata.txt" || fail "Standalone label verification failed"
+"$zipalign" -c -p 4 "$output_dir/HubBook-standalone.apk" >/dev/null || fail "Standalone alignment verification failed"
+"$apksigner" verify --verbose --print-certs "$output_dir/HubBook-standalone.apk" > "$output_dir/signer-certificate.txt" 2>&1
+"$apksigner" verify --verbose --print-certs "$output_dir/apks/base.apk" >> "$output_dir/signer-certificate.txt" 2>&1
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/split_config.xxhdpi.apk" >> "$output_dir/signer-certificate.txt" 2>&1
 
 python3 - "$output_dir" "$package" "$label" <<'PY'
