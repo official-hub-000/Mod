@@ -7,6 +7,7 @@ on:
       - .github/workflows/facebook-inspect.yml
       - scripts/inspect-facebook.sh
       - scripts/analyze-facebook.py
+      - scripts/extract-facebook-targets.py
   workflow_dispatch:
 
 permissions:
@@ -60,11 +61,12 @@ jobs:
           set -euo pipefail
           mkdir -p docs
           cp output/facebook-inspection-report.md docs/FACEBOOK_INSPECTION.md
+          cp output/facebook-patch-targets.md docs/FACEBOOK_PATCH_TARGETS.md
           git config user.name "Mod Studio Inspection Bot"
           git config user.email "modstudio@users.noreply.github.com"
-          git add docs/FACEBOOK_INSPECTION.md
+          git add docs/FACEBOOK_INSPECTION.md docs/FACEBOOK_PATCH_TARGETS.md
           if ! git diff --cached --quiet; then
-            git commit -m "Add Facebook source inspection report"
+            git commit -m "Add Facebook source and patch-target reports"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
@@ -75,6 +77,8 @@ jobs:
           path: |
             output/facebook-inspection-report.md
             output/facebook-evidence.json
+            output/facebook-patch-targets.md
+            output/facebook-patch-targets.json
             output/AndroidManifest.xml
             output/superpack-decode.log
             output/storeless-conversion.log

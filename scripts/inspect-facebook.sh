@@ -174,6 +174,7 @@ echo "[6/7] Decoding resources and smali with Apktool"
 
 echo "[7/7] Analyzing decoded Facebook resources and code"
 python3 "$(dirname "$0")/analyze-facebook.py" "$work_dir/apktool" "$output_dir"
+python3 "$(dirname "$0")/extract-facebook-targets.py" "$work_dir/apktool" "$output_dir"
 
 echo "Inspection report: $output_dir/facebook-inspection-report.md"
 echo "Evidence JSON: $output_dir/facebook-evidence.json"
