@@ -92,6 +92,7 @@
 ## Manifest changes
 
 - Removed advertising permissions: **5**
+- Renamed clone-specific permissions: **5**
 - Preserved contacts/calendar permissions: **4**
 - Disabled components: **54**
 - Renamed provider authorities: **31**
