@@ -21,6 +21,10 @@ readonly hushfacebook_commit="9e4596668354b003da0dccfa38da300e21a6f19a"
 readonly hushfacebook_sha256="f176c461f0bf851d6db74280b4b31de6315f55a446398279eccc2f385a827263"
 readonly hushfacebook_size="18843391"
 readonly hushfacebook_url="https://codeload.github.com/SysAdminDoc/HushFacebook/tar.gz/${hushfacebook_commit}"
+readonly apkeditor_version="1.4.9"
+readonly apkeditor_sha256="a9cd40df818845456be6d696de6110c89edf4b0a0580cb83438ed6b25a366e67"
+readonly apkeditor_size="7733037"
+readonly apkeditor_url="https://github.com/REAndroid/APKEditor/releases/download/V${apkeditor_version}/APKEditor-${apkeditor_version}.jar"
 readonly apktool_version="3.0.3"
 readonly apktool_sha256="dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423"
 readonly apktool_size="15478013"
@@ -72,6 +76,8 @@ download_verified "$hushfacebook_url" "$work_dir/tools/HushFacebook-${hushfacebo
     "$hushfacebook_sha256" "$hushfacebook_size"
 download_verified "$apktool_url" "$work_dir/tools/apktool_${apktool_version}.jar" \
     "$apktool_sha256" "$apktool_size"
+download_verified "$apkeditor_url" "$work_dir/tools/APKEditor-${apkeditor_version}.jar" \
+    "$apkeditor_sha256" "$apkeditor_size"
 
 echo "[2/10] Building the desktop Superpack decoder"
 tar -xzf "$work_dir/tools/HushFacebook-${hushfacebook_commit}.tar.gz" -C "$work_dir"
@@ -259,7 +265,18 @@ aapt2="$build_tools/aapt2"
 "$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
     --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
     --out "$output_dir/apks/split_config.xxhdpi.apk" "$work_dir/split-aligned.apk"
-cp "$output_dir/apks/base.apk" "$output_dir/HubBook-standalone.apk"
+# Merge compiled density resources into the base; the base alone cannot render
+# density-only entries such as the startup logo.
+"$java_bin" -Xmx4g -jar "$work_dir/tools/APKEditor-${apkeditor_version}.jar" m \
+    -i "$output_dir/apks" -o "$work_dir/standalone-unsigned.apk" -clean-meta -validate-modules \
+    2>&1 | tee "$output_dir/standalone-merge.log"
+python3 "$(dirname "$0")/verify-facebook-resources.py" \
+    "$output_dir/apks/base.apk" "$output_dir/apks/split_config.xxhdpi.apk" \
+    "$work_dir/standalone-unsigned.apk" "$output_dir/merged-resource-integrity.json"
+"$zipalign" -p -f 4 "$work_dir/standalone-unsigned.apk" "$work_dir/standalone-aligned.apk"
+"$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
+    --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
+    --out "$output_dir/HubBook-standalone.apk" "$work_dir/standalone-aligned.apk"
 
 echo "[10/10] Verifying and packaging HubBook"
 [[ "$("$aapt2" dump packagename "$output_dir/apks/base.apk")" == "$package" ]] || fail "Base package verification failed"

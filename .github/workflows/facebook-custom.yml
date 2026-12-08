@@ -8,6 +8,7 @@ on:
       - scripts/build-custom-facebook.sh
       - scripts/custom-facebook-patcher.py
       - scripts/facebook_binary_manifest.py
+      - scripts/verify-facebook-resources.py
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Install resource verification tools
+        run: python3 -m pip install 'androguard==4.1.4'
 
       - name: Download exact Facebook input
         shell: bash
