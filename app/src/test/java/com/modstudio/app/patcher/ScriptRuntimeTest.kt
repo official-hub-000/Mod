@@ -62,7 +62,7 @@ class ScriptRuntimeTest {
             assertFalse(state.has("assets/old.txt"))
             assertFalse(state.has("assets/remove.txt"))
             assertEquals(setOf("assets/renamed.txt", "assets/new.txt", "assets/copy.txt"), state.addedEntryNames().toSet())
-            assertEquals(setOf("assets/remove.txt"), state.deletedEntryNames())
+            assertEquals(setOf("assets/old.txt", "assets/remove.txt"), state.deletedEntryNames())
         }
     }
 
