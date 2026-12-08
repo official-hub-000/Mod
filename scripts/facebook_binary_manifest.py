@@ -453,6 +453,10 @@ class BinaryManifest:
                 self._disable(node)
                 result["disabledComponents"].append(component)
         def clone_permission(value: str) -> str | None:
+            # Only rename declarations owned by this APK and their references.
+            # Other Facebook apps' permissions must retain their original names.
+            if value not in original_permissions:
+                return None
             if value.startswith(original_package + "."):
                 return package + value[len(original_package) :]
             if value.startswith("com.facebook."):
