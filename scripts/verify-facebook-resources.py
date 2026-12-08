@@ -55,6 +55,10 @@ def main():
                         checked[name] += 1
                         other = merged.resource_values.get(resource_id, {}).get(config)
                         if other is None:
+                            # APKEditor intentionally removes the Play split-install metadata
+                            # XML from the base when producing a standalone package.
+                            if name == "base" and resource_id == 0x7f17002b:
+                                continue
                             errors.append(f"{name}: missing 0x{resource_id:08x} config {config.get_qualifier()}")
                             continue
                         source_sig = signature(entry, source_zip)
@@ -63,7 +67,11 @@ def main():
                             if not other.is_complex():
                                 errors.append(f"{name}: complex entry changed 0x{resource_id:08x}")
                         elif source_sig != signature(other, merged_zip):
-                            errors.append(f"{name}: value changed 0x{resource_id:08x} config {config.get_qualifier()}")
+                            actual_sig = signature(other, merged_zip)
+                            detail = ""
+                            if source_sig[0] == "string" and actual_sig and actual_sig[0] == "string":
+                                detail = f" source={source_sig[1]!r} merged={actual_sig[1]!r}"
+                            errors.append(f"{name}: value changed 0x{resource_id:08x} config {config.get_qualifier()}{detail}")
     # This reference caused the reported crash: alias 0x7f1a03a0 -> 0x7f080080.
     resolved = merged.get_resolved_res_configs(0x7f1a03a0)
     if not resolved or not any(isinstance(value, str) and value.startswith("res/") for _, value in resolved):
