@@ -383,6 +383,19 @@ class BinaryManifest:
         if package_attribute is None:
             raise ValueError("Manifest root is missing package")
         original_package = self.pool.strings[package_attribute.data]
+        original_authorities = set()
+        original_permissions = set()
+        for node in self.nodes:
+            if node.tag == "provider":
+                attribute = node.attribute(self.pool.index("authorities"), self.android_namespace)
+                value = self._attribute_value(attribute) if attribute else None
+                if isinstance(value, str):
+                    original_authorities.update(item.strip() for item in value.split(";") if item.strip())
+            elif node.tag == "permission":
+                attribute = node.attribute(self.pool.index("name"), self.android_namespace)
+                value = self._attribute_value(attribute) if attribute else None
+                if isinstance(value, str):
+                    original_permissions.add(value)
         self._set_package(package)
         result = {
             "targetPackage": package,
@@ -439,6 +452,13 @@ class BinaryManifest:
             if any(component.startswith(prefix) for prefix in DISABLE_COMPONENT_PATTERNS):
                 self._disable(node)
                 result["disabledComponents"].append(component)
+        def clone_permission(value: str) -> str | None:
+            if value.startswith(original_package + "."):
+                return package + value[len(original_package) :]
+            if value.startswith("com.facebook."):
+                return package + value[len("com.facebook") :]
+            return None
+
         permission_tags = {
             "permission",
             "uses-permission",
@@ -451,21 +471,42 @@ class BinaryManifest:
             if node.tag in permission_tags:
                 attribute = node.attribute(self.pool.index("name"), self.android_namespace)
                 permission = self._attribute_value(attribute) if attribute else None
-                if isinstance(permission, str) and permission.startswith(original_package + "."):
-                    new_permission = package + permission[len(original_package) :]
-                    self._set_string_attribute(node, "name", new_permission)
-                    result["renamedPermissions"].append({"from": permission, "to": new_permission})
+                if isinstance(permission, str):
+                    new_permission = clone_permission(permission)
+                    if new_permission is not None:
+                        self._set_string_attribute(node, "name", new_permission)
+                        result["renamedPermissions"].append({"from": permission, "to": new_permission})
             permission_attribute = node.attribute(self.pool.index("permission"), self.android_namespace)
             permission = self._attribute_value(permission_attribute) if permission_attribute else None
-            if isinstance(permission, str) and permission.startswith(original_package + "."):
-                new_permission = package + permission[len(original_package) :]
-                self._set_string_attribute(node, "permission", new_permission)
-                result["renamedPermissions"].append({"from": permission, "to": new_permission})
+            if isinstance(permission, str):
+                new_permission = clone_permission(permission)
+                if new_permission is not None:
+                    self._set_string_attribute(node, "permission", new_permission)
+                    result["renamedPermissions"].append({"from": permission, "to": new_permission})
             if node.tag == "provider":
                 authorities_attribute = node.attribute(self.pool.index("authorities"), self.android_namespace)
                 authorities = self._attribute_value(authorities_attribute) if authorities_attribute else None
                 if isinstance(authorities, str) and original_package in authorities:
                     raise ValueError(f"Provider authority still references the stock package: {authorities}")
+        cloned_authorities = set()
+        cloned_permissions = set()
+        for node in self.nodes:
+            if node.tag == "provider":
+                attribute = node.attribute(self.pool.index("authorities"), self.android_namespace)
+                value = self._attribute_value(attribute) if attribute else None
+                if isinstance(value, str):
+                    cloned_authorities.update(item.strip() for item in value.split(";") if item.strip())
+            elif node.tag == "permission":
+                attribute = node.attribute(self.pool.index("name"), self.android_namespace)
+                value = self._attribute_value(attribute) if attribute else None
+                if isinstance(value, str):
+                    cloned_permissions.add(value)
+        authority_conflicts = sorted(original_authorities & cloned_authorities)
+        permission_conflicts = sorted(original_permissions & cloned_permissions)
+        if authority_conflicts or permission_conflicts:
+            raise ValueError(
+                f"Clone conflicts with stock Facebook: authorities={authority_conflicts}, permissions={permission_conflicts}"
+            )
         for key in (
             "removedPermissions",
             "preservedContactCalendarPermissions",
