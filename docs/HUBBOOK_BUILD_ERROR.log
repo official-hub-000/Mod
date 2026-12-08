@@ -24,12 +24,12 @@ Calculating task graph as configuration cache cannot be reused due to --write-ve
 > Task :startScripts
 > Task :installDist
 
-BUILD SUCCESSFUL in 27s
+BUILD SUCCESSFUL in 21s
 4 actionable tasks: 4 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 [3/10] Extracting the base APK, split APK, Superpack store, metadata, and ARM64 decoder
 [4/10] Decoding and verifying every secondary DEX
-Unhandled SIGSEGV at rip 0x000071d9dc2fd7a2
+Unhandled SIGSEGV at rip 0x00007c91b02fc0a2
 [main]W/Superpack: Could not get file descriptor from spo file.
 OK secondary-1.dex 12677796 72a60ad698b752fbc39648395780ba8e0261acac
 OK secondary-2.dex 4172740 d1d3d1d589c9e59c466af9d42eb77a73db1d59f2
@@ -56,15 +56,15 @@ OK secondary-22.dex 8490080 c7848a363495cb26cbe18d813587209942fe59f1
 OK secondary-23.dex 8928348 0db4cfbbbcd87881d9071c86280da44250b08c8d
 OK secondary-24.dex 9164748 4e8c8876d61395fd7372f4a684d35c00920bb6e6
 OK secondary-25.dex 251028 a79bbbb539fe017d29a141a11d55a3d7bdb7e7b0
-VERIFIED 25 ok, 0 bad, 38302 ms
+VERIFIED 25 ok, 0 bad, 28418 ms
 [5/10] Producing a store-less APKM and extracting its base APK
 [storeless] base.apk: 25 DEX files from store-0.dex.spo (38307055 bytes) now classes2.dex to classes26.dex -> facebook-storeless.apkm, 133881065 bytes
 [6/10] Decoding base and split with Apktool
 I: Using Apktool 3.0.3 on storeless-base.apk with 4 threads
-I: Baksmaling classes2.dex...
 I: Baksmaling classes.dex...
-I: Loading resource table...
+I: Baksmaling classes2.dex...
 I: Baksmaling classes3.dex...
+I: Loading resource table...
 W: Unsupported type for bags: invalid20
 W: Unsupported type for bags: invalid20
 W: Unsupported type for bags: invalid20
@@ -3190,7 +3190,6 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190853, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1910cb, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1910cb, type=ref}
-I: Baksmaling classes4.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f191033, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f19073a, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190747, type=ref}
@@ -3307,7 +3306,6 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f19004e, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f19004b, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f19004c, type=ref}
-I: Baksmaling classes5.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f2005e3, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f2005e3, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f2005e7, type=ref}
@@ -3358,6 +3356,8 @@ W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1916c3, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f191b06, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f191b07, type=ref}
+I: Baksmaling classes4.dex...
+I: Baksmaling classes5.dex...
 I: Baksmaling classes6.dex...
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f190556, type=ref}
 W: Unresolved resource reference: ResReference{pkg=ResPackage{id=0x7f, name=com.facebook.katana}, id=0x7f1b001f, type=ref}
@@ -4462,38 +4462,39 @@ I: Generating values XMLs...
 I: Decoding AndroidManifest.xml with resources...
 I: Copying original files...
 I: Copying unknown files...
-[7/10] Applying custom HubBook modules
+[7/10] Normalizing resources and applying custom HubBook modules
+Normalized 3790 non-PNG resources to PNG
 [8/10] Rebuilding base and split
 I: Using Apktool 3.0.3 on storeless-base.apk with 4 threads
 I: Smaling smali folder into classes.dex...
 I: Smaling smali_classes10 folder into classes10.dex...
 I: Smaling smali_classes11 folder into classes11.dex...
 I: Building resources with aapt2...
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/edit_text_view_trash_grey.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/edit_text_view_trash_grey.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/facecast_recycler_pill_icon.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/facecast_recycler_pill_icon.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/profile_placeholder_neutral_lop.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/profile_placeholder_neutral_lop.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/share_to_threads_header_icon.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-hdpi/share_to_threads_header_icon.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/arena_market_takes_logo.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/arena_market_takes_logo.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/arena_receipt_takes_logo.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/arena_receipt_takes_logo.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/arena_receipt_takes_wordmark.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/arena_receipt_takes_wordmark.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/homebase_nux_coordinator_placeholder.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/homebase_nux_coordinator_placeholder.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/homebase_nux_non_coordinator_placeholder.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/homebase_nux_non_coordinator_placeholder.png: error: file failed to compile.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/my_stickers_banner_glow.png: error: failed to read PNG signature: file does not start with PNG signature.
-W: /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res/drawable-nodpi/my_stickers_banner_glow.png: error: file failed to compile.
-Exception in thread "main" brut.androlib.exceptions.AndrolibException: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_30128949763331011605164992302195621731.tmp, compile, --dir, /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/build/resources.zip]
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$animated_splash_screen__1__0.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$animated_splash_screen__1__1.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$animated_splash_screen__2__0.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$animated_splash_screen__2__1.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$animated_splash_screen__2__2.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$animated_splash_screen__2__3.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$$msgr_quicksnap_burst_glow__0__0.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__0.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__1.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__10.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__11.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__12.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__2.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__3.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__4.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__5.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__6.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__7.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__8.xml'.
+W: error: invalid file path '/tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res/invalid1A/$__external__ic_meta_logo__dark__9.xml'.
+Exception in thread "main" brut.androlib.exceptions.AndrolibException: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_139970212527371842338187983052552050342.tmp, compile, --dir, /tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.HEKhgg/apktool-base/build/resources.zip]
 	at brut.androlib.res.AaptInvoker.invoke(SourceFile:91)
 	at brut.androlib.ApkBuilder.buildResources(SourceFile:357)
 	at brut.apktool.Main.main(SourceFile:92)
-Caused by: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_30128949763331011605164992302195621731.tmp, compile, --dir, /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.eyhfxJ/apktool-base/build/resources.zip]
+Caused by: brut.common.BrutException: Execution failed (exit code = 1): [/tmp/aapt2_139970212527371842338187983052552050342.tmp, compile, --dir, /tmp/modstudio-custom-facebook.HEKhgg/apktool-base/res, --legacy, -o, /tmp/modstudio-custom-facebook.HEKhgg/apktool-base/build/resources.zip]
 	at brut.util.OS.exec(SourceFile:147)
 	at brut.androlib.res.AaptInvoker.invoke(SourceFile:88)
 	... 2 more
