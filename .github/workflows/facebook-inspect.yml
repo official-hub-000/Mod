@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: facebook-inspect
@@ -53,6 +53,20 @@ jobs:
           set -euo pipefail
           mkdir -p output
           ./scripts/inspect-facebook.sh input/facebook-707827135.apkm output 2>&1 | tee facebook-inspect.log
+
+      - name: Save inspection report to repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docs
+          cp output/facebook-inspection-report.md docs/FACEBOOK_INSPECTION.md
+          git config user.name "Mod Studio Inspection Bot"
+          git config user.email "modstudio@users.noreply.github.com"
+          git add docs/FACEBOOK_INSPECTION.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Facebook source inspection report"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload inspection evidence
         uses: actions/upload-artifact@v4
