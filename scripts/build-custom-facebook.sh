@@ -161,83 +161,42 @@ with zipfile.ZipFile(sys.argv[1]) as bundle, pathlib.Path(sys.argv[2]).open("wb"
             dst.write(chunk)
 PY
 
-echo "[6/10] Decoding base and split with Apktool"
+echo "[6/10] Decoding base code while preserving compiled resources"
 "$java_bin" -Xmx4g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
-    d -f "$work_dir/storeless-base.apk" -o "$work_dir/apktool-base" \
+    d -f -r "$work_dir/storeless-base.apk" -o "$work_dir/apktool-base" \
     2>&1 | tee "$output_dir/apktool-base-decode.log"
-"$java_bin" -Xmx2g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
-    d -f -s "$work_dir/split_config.xxhdpi.apk" -o "$work_dir/apktool-split" \
-    2>&1 | tee "$output_dir/apktool-split-decode.log"
 
-echo "[7/10] Normalizing resources and applying custom HubBook modules"
-python3 - "$work_dir/apktool-base" "$work_dir/apktool-split" "$output_dir/resource-normalization.json" <<'PY'
-import json
-import pathlib
-import shutil
-import sys
-
-try:
-    from PIL import Image
-except ImportError:
-    raise SystemExit("Pillow is required to normalize Facebook's non-PNG .png resources")
-
-converted = []
-removed_invalid_dirs = []
-for raw_root in sys.argv[1:3]:
-    root = pathlib.Path(raw_root)
-    res_root = root / "res"
-    for invalid_dir in sorted(res_root.glob("invalid*")):
-        if invalid_dir.is_dir():
-            removed_invalid_dirs.append(str(invalid_dir.relative_to(root)))
-            shutil.rmtree(invalid_dir)
-    for path in sorted(res_root.rglob("*.png")):
-        with path.open("rb") as src:
-            signature = src.read(12)
-        if signature.startswith(b"\x89PNG\r\n\x1a\n"):
-            continue
-        try:
-            with Image.open(path) as image:
-                image_format = image.format
-                image.load()
-                rgba = image.convert("RGBA")
-                rgba.save(path, format="PNG", optimize=True)
-        except Exception as exc:
-            raise SystemExit(f"Cannot normalize resource {path}: {exc}")
-        converted.append({"path": str(path.relative_to(root)), "sourceFormat": image_format})
-pathlib.Path(sys.argv[3]).write_text(
-    json.dumps({"converted": converted, "removedInvalidResourceDirs": removed_invalid_dirs}, indent=2) + "\n",
-    encoding="utf-8",
-)
-print(f"Normalized {len(converted)} non-PNG resources to PNG")
-print(f"Removed {len(removed_invalid_dirs)} Apktool invalid resource directories")
-PY
+echo "[7/10] Applying custom HubBook modules"
 python3 "$(dirname "$0")/custom-facebook-patcher.py" \
     "$work_dir/apktool-base" "$output_dir" "$package" "$label" \
     2>&1 | tee "$output_dir/custom-patch.log"
-python3 - "$work_dir/apktool-split/AndroidManifest.xml" "$package" <<'PY'
+python3 - "$work_dir/split_config.xxhdpi.apk" "$work_dir/split-unsigned.apk" \
+    "$package" "$label" "$(dirname "$0")/facebook_binary_manifest.py" <<'PY' 2>&1 | tee "$output_dir/split-patch.log"
 import pathlib
+import subprocess
 import sys
-import xml.etree.ElementTree as ET
-path = pathlib.Path(sys.argv[1])
-tree = ET.parse(path)
-root = tree.getroot()
-root.set("package", sys.argv[2])
-tree.write(path, encoding="utf-8", xml_declaration=True)
+import zipfile
+
+source, target, package, label, patcher = sys.argv[1:]
+manifest_path = pathlib.Path(target + ".manifest")
+with zipfile.ZipFile(source) as original, zipfile.ZipFile(target, "w") as rebuilt:
+    for entry in original.infolist():
+        data = original.read(entry)
+        if entry.filename == "AndroidManifest.xml":
+            manifest_path.write_bytes(data)
+            subprocess.run(
+                [sys.executable, patcher, str(manifest_path), str(manifest_path), package, label, "--split-only"],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            data = manifest_path.read_bytes()
+        rebuilt.writestr(entry, data)
 PY
 
-echo "[8/10] Rebuilding base and split"
-for resource_xml in "$work_dir/apktool-base/res"/values*/dimens.xml "$work_dir/apktool-base/res/values-ldrtl/drawables.xml"; do
-    if [[ -f "$resource_xml" ]]; then
-        echo "--- RESOURCE DIAGNOSTIC: ${resource_xml#"$work_dir/apktool-base/"} ---"
-        cat "$resource_xml"
-    fi
-done
+echo "[8/10] Rebuilding base code with original resources"
 "$java_bin" -Xmx4g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
     b "$work_dir/apktool-base" -o "$work_dir/base-unsigned.apk" \
     2>&1 | tee "$output_dir/apktool-base-build.log"
-"$java_bin" -Xmx2g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
-    b "$work_dir/apktool-split" -o "$work_dir/split-unsigned.apk" \
-    2>&1 | tee "$output_dir/apktool-split-build.log"
 
 echo "[9/10] Signing base and split"
 keystore="${MODSTUDIO_KEYSTORE:-$output_dir/signing/hubbook.p12}"

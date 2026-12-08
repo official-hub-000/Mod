@@ -7,40 +7,8 @@ import json
 import pathlib
 import re
 import sys
-import xml.etree.ElementTree as ET
 
-
-ANDROID_NS = "http://schemas.android.com/apk/res/android"
-ET.register_namespace("android", ANDROID_NS)
-
-REMOVE_PERMISSIONS = {
-    "android.permission.ACCESS_ADSERVICES_AD_ID",
-    "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
-    "android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE",
-    "android.permission.ACCESS_ADSERVICES_TOPICS",
-    "com.google.android.gms.permission.AD_ID",
-}
-
-DISABLE_COMPONENT_PATTERNS = (
-    "com.facebook.ads.",
-    "com.facebook.audiencenetwork.",
-    "com.facebook.analytics2.",
-    "com.facebook.profilo.upload.",
-    "com.facebook.googleplay.GooglePlayInstallReferer",
-    "com.facebook.feed.platformads.AppInstall",
-    "com.facebook.katana.provider.InstallReferrerProvider",
-    "com.facebook.directinstall.",
-    "com.facebook.push.adm.",
-    "com.amazon.device.messaging",
-    "com.facebook.battery.monitor.",
-    "com.facebook.glc.",
-    "com.facebook.startup.appwarmer.KeepWarmReceiver",
-    "com.facebook.katana.crossapp.warmup.ReelWarmupBroadcastReceiver",
-    "com.facebook.katana.urimap.warmstart.WarmStartBroadcastReceiver",
-    "com.facebook.fbshorts.appwidget.",
-    "com.facebook.notifications.appwidget.",
-    "com.google.android.datatransport.runtime.",
-)
+from facebook_binary_manifest import patch_manifest
 
 BOOLEAN_FALSE_METHODS = (
     ("Lcom/facebook/ads/AdsScreenshotDetector;", "A00", "(LX/0Awl;)Z"),
@@ -132,76 +100,6 @@ MODULES = [
     (69, "Disable keep-warm and background receivers", "applied"),
     (70, "Disable direct-install services", "applied"),
 ]
-
-
-def local_name(tag: str) -> str:
-    return tag.rsplit("}", 1)[-1]
-
-
-def patch_manifest(path: pathlib.Path, package: str, label: str) -> dict:
-    tree = ET.parse(path)
-    root = tree.getroot()
-    original_package = root.get("package", "")
-    root.set("package", package)
-    removed = []
-    disabled = []
-    renamed_authorities = []
-    preserved_permissions = []
-    preserved_push_components = []
-    for parent in root.iter():
-        for child in list(parent):
-            name = local_name(child.tag)
-            if name == "uses-permission":
-                permission = child.get(f"{{{ANDROID_NS}}}name") or child.get("name")
-                if permission in REMOVE_PERMISSIONS:
-                    removed.append(permission)
-                    parent.remove(child)
-                elif permission in {
-                    "android.permission.READ_CONTACTS",
-                    "android.permission.WRITE_CONTACTS",
-                    "android.permission.READ_CALENDAR",
-                    "android.permission.WRITE_CALENDAR",
-                }:
-                    preserved_permissions.append(permission)
-            elif name == "provider":
-                authorities = child.get(f"{{{ANDROID_NS}}}authorities")
-                if authorities and original_package and authorities.startswith(original_package):
-                    new_authorities = package + authorities[len(original_package) :]
-                    child.set(f"{{{ANDROID_NS}}}authorities", new_authorities)
-                    renamed_authorities.append({"from": authorities, "to": new_authorities})
-            elif name in {"activity", "activity-alias", "service", "receiver", "provider"}:
-                component = child.get(f"{{{ANDROID_NS}}}name") or child.get("name")
-                if component and any(
-                    token in component.lower()
-                    for token in ("fcm", "firebase.messaging", "mqtt", "com.facebook.push.")
-                ) and not component.startswith("com.facebook.push.adm."):
-                    preserved_push_components.append(component)
-                if component and any(component.startswith(prefix) for prefix in DISABLE_COMPONENT_PATTERNS):
-                    child.set(f"{{{ANDROID_NS}}}enabled", "false")
-                    disabled.append(component)
-                if name in {"activity", "activity-alias"} and child.find("intent-filter") is not None:
-                    for intent_filter in child.findall("intent-filter"):
-                        has_launcher = any(
-                            local_name(action.tag) == "action"
-                            and action.get(f"{{{ANDROID_NS}}}name") == "android.intent.action.MAIN"
-                            for action in intent_filter
-                        ) and any(
-                            local_name(category.tag) == "category"
-                            and category.get(f"{{{ANDROID_NS}}}name") == "android.intent.category.LAUNCHER"
-                            for category in intent_filter
-                        )
-                        if has_launcher:
-                            child.set(f"{{{ANDROID_NS}}}label", label)
-            elif name == "application":
-                child.set(f"{{{ANDROID_NS}}}label", label)
-    tree.write(path, encoding="utf-8", xml_declaration=True)
-    return {
-        "removedPermissions": sorted(set(removed)),
-        "preservedContactCalendarPermissions": sorted(set(preserved_permissions)),
-        "disabledComponents": sorted(set(disabled)),
-        "renamedAuthorities": renamed_authorities,
-        "preservedPushComponents": sorted(set(preserved_push_components)),
-    }
 
 
 def patch_method(path: pathlib.Path, class_desc: str, method_name: str, signature: str, kind: str) -> bool:
@@ -369,7 +267,8 @@ def main() -> None:
     manifest_path = apktool_dir / "AndroidManifest.xml"
     if not manifest_path.is_file():
         raise SystemExit(f"Missing decoded manifest: {manifest_path}")
-    manifest_result = patch_manifest(manifest_path, package, label)
+    patched_manifest, manifest_result = patch_manifest(manifest_path.read_bytes(), package, label)
+    manifest_path.write_bytes(patched_manifest)
     smali_result = patch_smali(apktool_dir)
     write_reports(output_dir, package, label, manifest_result, smali_result)
 

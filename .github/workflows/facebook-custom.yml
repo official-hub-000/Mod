@@ -7,6 +7,7 @@ on:
       - .github/workflows/facebook-custom.yml
       - scripts/build-custom-facebook.sh
       - scripts/custom-facebook-patcher.py
+      - scripts/facebook_binary_manifest.py
   workflow_dispatch:
 
 permissions:
@@ -44,10 +45,6 @@ jobs:
             --output input/facebook-707827135.apkm "$APKM_URL"
           test "$(stat -c '%s' input/facebook-707827135.apkm)" = "87794615"
           echo "b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook-707827135.apkm" | sha256sum --check
-
-      - name: Install resource normalization dependency
-        shell: bash
-        run: python3 -m pip install --user Pillow
 
       - name: Build HubBook
         shell: bash
@@ -105,7 +102,6 @@ jobs:
             output/apks/*.apk
             output/custom-patch-report.json
             output/custom-patch-report.md
-            output/resource-normalization.json
             output/SHA256SUMS
             output/INSTALL.txt
             output/signer-certificate.txt
