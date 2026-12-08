@@ -10,6 +10,20 @@ import zipfile
 from loguru import logger
 logger.disable("androguard")
 from androguard.core.apk import APK
+from androguard.core.axml import ARSCResTableConfig
+
+# Androguard 4.1.4 omits locale script/variant from config equality, which
+# collapses distinct resources such as sr and sr-Latn. Include those fields
+# before parsing so comparisons cannot mistake one locale for another.
+_original_config_tuple = ARSCResTableConfig._get_tuple
+
+def _complete_config_tuple(config):
+    return _original_config_tuple(config) + (
+        getattr(config, "localeScript", b"\0" * 4),
+        getattr(config, "localeVariant", b"\0" * 8),
+    )
+
+ARSCResTableConfig._get_tuple = _complete_config_tuple
 
 
 def load(path):
