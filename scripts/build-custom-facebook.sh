@@ -169,7 +169,37 @@ echo "[6/10] Decoding base and split with Apktool"
     d -f -s "$work_dir/split_config.xxhdpi.apk" -o "$work_dir/apktool-split" \
     2>&1 | tee "$output_dir/apktool-split-decode.log"
 
-echo "[7/10] Applying custom HubBook modules"
+echo "[7/10] Normalizing resources and applying custom HubBook modules"
+python3 - "$work_dir/apktool-base" "$work_dir/apktool-split" "$output_dir/resource-normalization.json" <<'PY'
+import json
+import pathlib
+import sys
+
+try:
+    from PIL import Image
+except ImportError:
+    raise SystemExit("Pillow is required to normalize Facebook's non-PNG .png resources")
+
+converted = []
+for raw_root in sys.argv[1:3]:
+    root = pathlib.Path(raw_root)
+    for path in sorted((root / "res").rglob("*.png")):
+        with path.open("rb") as src:
+            signature = src.read(12)
+        if signature.startswith(b"\x89PNG\r\n\x1a\n"):
+            continue
+        try:
+            with Image.open(path) as image:
+                image_format = image.format
+                image.load()
+                rgba = image.convert("RGBA")
+                rgba.save(path, format="PNG", optimize=True)
+        except Exception as exc:
+            raise SystemExit(f"Cannot normalize resource {path}: {exc}")
+        converted.append({"path": str(path.relative_to(root)), "sourceFormat": image_format})
+pathlib.Path(sys.argv[3]).write_text(json.dumps({"converted": converted}, indent=2) + "\n", encoding="utf-8")
+print(f"Normalized {len(converted)} non-PNG resources to PNG")
+PY
 python3 "$(dirname "$0")/custom-facebook-patcher.py" \
     "$work_dir/apktool-base" "$output_dir" "$package" "$label" \
     2>&1 | tee "$output_dir/custom-patch.log"
