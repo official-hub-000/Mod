@@ -259,6 +259,7 @@ aapt2="$build_tools/aapt2"
 "$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
     --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
     --out "$output_dir/apks/split_config.xxhdpi.apk" "$work_dir/split-aligned.apk"
+cp "$output_dir/apks/base.apk" "$output_dir/HubBook-standalone.apk"
 
 echo "[10/10] Verifying and packaging HubBook"
 [[ "$("$aapt2" dump packagename "$output_dir/apks/base.apk")" == "$package" ]] || fail "Base package verification failed"
@@ -266,6 +267,29 @@ echo "[10/10] Verifying and packaging HubBook"
 "$aapt2" dump badging "$output_dir/apks/base.apk" > "$output_dir/apk-metadata.txt"
 grep -q "package: name='$package'" "$output_dir/apk-metadata.txt" || fail "Package metadata verification failed"
 grep -q "application-label:'$label'" "$output_dir/apk-metadata.txt" || fail "Application label verification failed"
+python3 - "$output_dir/HubBook-standalone.apk" "$(dirname "$0")" <<'PY'
+import pathlib
+import sys
+import zipfile
+
+sys.path.insert(0, sys.argv[2])
+from facebook_binary_manifest import BinaryManifest, NO_INDEX
+
+with zipfile.ZipFile(sys.argv[1]) as apk:
+    manifest = BinaryManifest(apk.read("AndroidManifest.xml"))
+attribute = next(
+    (
+        item
+        for item in manifest.root.attributes
+        if item.namespace != NO_INDEX
+        and manifest.pool.strings[item.name] == "requiredSplitTypes"
+    ),
+    None,
+)
+if attribute is None or manifest._attribute_value(attribute) != "":
+    raise SystemExit("Standalone APK still requires a split")
+print("Verified standalone APK has no required split dependency")
+PY
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/base.apk" > "$output_dir/signer-certificate.txt" 2>&1
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/split_config.xxhdpi.apk" >> "$output_dir/signer-certificate.txt" 2>&1
 
@@ -281,7 +305,7 @@ with zipfile.ZipFile(out / "HubBook.apkm", "w", compression=zipfile.ZIP_DEFLATED
 PY
 (
     cd "$output_dir"
-    sha256sum HubBook.apkm apks/base.apk apks/split_config.xxhdpi.apk custom-patch-report.json > SHA256SUMS
+    sha256sum HubBook-standalone.apk HubBook.apkm apks/base.apk apks/split_config.xxhdpi.apk custom-patch-report.json > SHA256SUMS
 )
 cat > "$output_dir/INSTALL.txt" <<EOF
 HubBook — custom Facebook build
@@ -290,7 +314,10 @@ Package: $package
 App name: $label
 HushFacebook patches used: 0
 
-Install the APKM with an APKMirror-compatible installer, or install both APKs:
+Install HubBook-standalone.apk directly as a single APK. It omits the optional
+xxhdpi density split, so Android may use default-density resources.
+
+Alternatively, install the APKM with an APKMirror-compatible installer, or install both APKs:
   adb install-multiple apks/base.apk apks/split_config.xxhdpi.apk
 
 This build is signed with a local HubBook key and installs beside stock Facebook.
@@ -299,6 +326,7 @@ password is "hubbook" unless MODSTUDIO_KEYSTORE_PASSWORD was changed for the bui
 Read custom-patch-report.md for applied, partial, unsupported, and user-skipped modules.
 EOF
 
-echo "Built: $output_dir/HubBook.apkm"
+echo "Built standalone APK: $output_dir/HubBook-standalone.apk"
+echo "Built APKM: $output_dir/HubBook.apkm"
 echo "Base APK: $output_dir/apks/base.apk"
 echo "Report: $output_dir/custom-patch-report.md"

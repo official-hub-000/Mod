@@ -228,6 +228,7 @@ def write_reports(
         f"- App name: `{label}`",
         "- Base Facebook: `589.0.0.103.55` (`707827135`)",
         "- HushFacebook patches used: **0**",
+        "- Standalone base APK: **required density split disabled**",
         "- Runtime/on-device validation: **not performed**",
         "",
         "`applied` means the source/APK modification is present; it does not claim on-device behavior was tested.",

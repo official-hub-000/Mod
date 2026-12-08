@@ -98,6 +98,7 @@ jobs:
         with:
           name: HubBook-custom
           path: |
+            output/HubBook-standalone.apk
             output/HubBook.apkm
             output/apks/*.apk
             output/custom-patch-report.json
@@ -132,9 +133,9 @@ jobs:
           PY
           )"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt --clobber
+            gh release upload "$tag" output/HubBook-standalone.apk output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt --clobber
           else
-            gh release create "$tag" output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt \
+            gh release create "$tag" output/HubBook-standalone.apk output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt \
               --target "$GITHUB_SHA" \
               --title "HubBook custom Facebook 707827135" \
               --notes "$notes"

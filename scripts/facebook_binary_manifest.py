@@ -387,6 +387,7 @@ class BinaryManifest:
         result = {
             "targetPackage": package,
             "targetLabel": label,
+            "standalone": bool(full),
             "removedPermissions": [],
             "preservedContactCalendarPermissions": [],
             "disabledComponents": [],
@@ -396,6 +397,8 @@ class BinaryManifest:
         }
         if not full:
             return result
+        # Allow the signed base APK to install without the optional xxhdpi split.
+        self._set_string_attribute(self.root, "requiredSplitTypes", "")
         for node in self.nodes:
             if node.tag == "uses-permission":
                 attribute = node.attribute(self.pool.index("name"), self.android_namespace)
