@@ -314,8 +314,8 @@ Package: $package
 App name: $label
 HushFacebook patches used: 0
 
-Install HubBook-standalone.apk directly as a single APK. It omits the optional
-xxhdpi density split, so Android may use default-density resources.
+Install HubBook-standalone.apk directly as a single APK. It includes the
+compiled xxhdpi density resources merged from the original split.
 
 Alternatively, install the APKM with an APKMirror-compatible installer, or install both APKs:
   adb install-multiple apks/base.apk apks/split_config.xxhdpi.apk

@@ -104,6 +104,7 @@ jobs:
             output/custom-patch-report.json
             output/custom-patch-report.md
             output/resource-integrity.json
+            output/merged-resource-integrity.json
             output/SHA256SUMS
             output/INSTALL.txt
             output/signer-certificate.txt
