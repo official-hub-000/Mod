@@ -53,6 +53,22 @@ jobs:
           ./scripts/build-custom-facebook.sh input/facebook-707827135.apkm output "$HUBBOOK_PACKAGE" "$HUBBOOK_LABEL" \
             2>&1 | tee hubbook-build.log
 
+      - name: Persist build failure log
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f hubbook-build.log ]]; then
+            cp hubbook-build.log docs/HUBBOOK_BUILD_ERROR.log
+            git config user.name "HubBook Build Bot"
+            git config user.email "hubbook@users.noreply.github.com"
+            git add docs/HUBBOOK_BUILD_ERROR.log
+            if ! git diff --cached --quiet; then
+              git commit -m "Record HubBook build failure diagnostics"
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+            fi
+          fi
+
       - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
