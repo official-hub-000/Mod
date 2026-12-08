@@ -163,17 +163,21 @@ def local_name(tag: str) -> str:
 def parse_manifest(path: pathlib.Path) -> dict:
     root = ET.parse(path).getroot()
     android_ns = "http://schemas.android.com/apk/res/android"
+
+    def attr(node: ET.Element, name: str) -> str | None:
+        return node.get(android_ns + name) or node.get(name)
+
     result: dict[str, object] = {
-        "package": root.get("package"),
-        "versionName": root.get(android_ns + "versionName"),
-        "versionCode": root.get(android_ns + "versionCode"),
+        "package": attr(root, "package"),
+        "versionName": attr(root, "versionName"),
+        "versionCode": attr(root, "versionCode"),
     }
     for tag in ("uses-permission", "uses-feature", "activity", "activity-alias", "service", "receiver", "provider"):
         entries = []
         for node in root.iter():
             if local_name(node.tag) != tag:
                 continue
-            name = node.get(android_ns + "name") or node.get("name")
+            name = attr(node, "name")
             if name:
                 entries.append(name)
         result[tag] = sorted(set(entries))
