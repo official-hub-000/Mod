@@ -52,7 +52,7 @@
   };
   function body(p){
     const t = p.type;
-    if(t==='feed') return `<div class="composer-line">${avatar('A',1)}<span>Share a little something...</span><i>＋</i></div><div class="section-line"><b>Stories</b><span>See all ↗</span></div><div class="story-line">${avatars.map((a,i)=>`<span>${avatar(a,i)}<small>${['Your story','Nora','Jordan','Maya','Sam'][i]}</small></span>`).join('')}</div>${post()}`;
+    if(t==='feed') return `${post()}<div class="section-line"><b>Stories</b><span>See all ↗</span></div><div class="story-line">${avatars.map((a,i)=>`<span>${avatar(a,i)}<small>${['Your story','Nora','Jordan','Maya','Sam'][i]}</small></span>`).join('')}</div>`;
     if(t==='post') return post(true);
     if(t==='comments') return `<div class="soft-card"><div class="section-line"><b>Conversation</b><span>Most relevant ⌄</span></div>${people(['Nora Ellis','Jordan Lee','Maya Chen'])}<div class="input-line">Write a thoughtful reply... <b>↗</b></div></div>`;
     if(t==='people') return `<div class="pill-row"><b>All</b><span>Suggested</span><span>Recent</span></div><div class="soft-card">${people()}</div><span class="ghost">See more people</span>`;
@@ -78,7 +78,17 @@
     return `<div class="soft-card">${list([p.name,'For you','Your recent activity','Discover more','Your preferences'])}</div><div class="tip"><b>Made for your moments.</b><br>A little more of what matters to you.</div>`;
   }
   function post(detail=false){return `<div class="post-card"><div class="row post-author">${avatar('N',0)}<span><b>Nora Ellis</b><small>2 hours ago · ◉</small></span><i>•••</i></div><p>A little light for the weekend. ✧</p><div class="feed-photo"></div><div class="reactions">♥ &nbsp;128 people loved this <span>12 comments</span></div><div class="post-buttons">♡ Like &nbsp;&nbsp;&nbsp; ◌ Comment &nbsp;&nbsp;&nbsp; ↗ Share</div>${detail?'<div class="input-line">Write a comment... <b>↗</b></div>':''}</div>`}
-  function phone(p){return `<div class="phone-mock theme-${esc(theme.value)}"><div class="phone-status"><b>9:41</b><span>▂▄▆ ◉ ▰</span></div><div class="phone-top"><span class="back">${p.name==='Home feed'?'h':'‹'}</span><span class="phone-brand">${p.name==='Home feed'?'hubbook.':esc(p.group)}</span><span class="phone-actions">⌕ &nbsp; ◌</span></div><div class="phone-content"><div class="phone-title"><span>YOUR HUBBOOK <i>✳</i></span><h3>${esc(p.name)}</h3><p>${esc(p.subtitle)}</p></div>${body(p)}</div><div class="phone-nav"><span class="selected">⌂</span><span>♧</span><span>▷</span><span>♢</span><span>☷</span></div><div class="phone-gesture"></div></div>`}
+  const icon = name => {
+    const paths = {
+      home:'<path d="M3 10.5 12 3l9 7.5h-2v9H5v-9Z"/><path d="M10 19v-6h4v6"/>',
+      friends:'<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M2.5 19v-1c0-2.5 2.5-4 5.5-4s5.5 1.5 5.5 4v1ZM14.5 14.5c3.8-.6 7 1 7 3.5v1h-5"/>',
+      video:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 4l3 5m4-5 3 5m-7 2 5 3-5 3z"/>',
+      bell:'<path d="M5 17c1.2-1 1.8-2.7 1.8-5.2a5.2 5.2 0 0 1 10.4 0c0 2.5.6 4.2 1.8 5.2.4.5.2 1-.5 1h-13c-.7 0-.9-.5-.5-1ZM10 20a2.2 2.2 0 0 0 4 0"/>',
+      menu:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+    };
+    return `<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+  };
+  function phone(p){return `<div class="phone-mock theme-${esc(theme.value)}"><div class="mock-glass-header"><div class="phone-status"><b>9:41</b><span>▂▄▆ ◉ ▰</span></div><div class="phone-top"><span class="back">${p.name==='Home feed'?'': '‹'}</span><span class="phone-brand">${p.name==='Home feed'?'HubBook':esc(p.group)}</span><span class="phone-actions">⌕ &nbsp; ▢</span></div></div><div class="phone-content"><div class="phone-title"><h3>${esc(p.name)}</h3><p>${esc(p.subtitle)}</p></div>${body(p)}</div><div class="phone-nav"><span class="selected">${icon('home')}</span><span>${icon('friends')}</span><span>${icon('video')}</span><span>${icon('bell')}</span><span>${icon('menu')}</span></div><div class="phone-gesture"></div></div>`}
   function renderCategories(){
     const all = [['All screens','✳',pages.length],...groups.map(([name,icon,items])=>[name,icon,items.length])];
     $('#category-list').innerHTML=all.map(([name,icon,count])=>`<button data-category="${esc(name)}" class="${category===name?'active':''}"><span>${icon}</span><b>${esc(name)}</b><small>${count}</small></button>`).join('');

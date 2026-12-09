@@ -25,5 +25,14 @@ const { pathToFileURL } = require('node:url');
       await page.locator('.content').screenshot({path:`design/mockups/${names[i]}.png`, animations:'disabled'});
       console.log(`${heading}: 10 screens`);
     }
+    // A separate, full-size home screen follows the user's chosen reference.
+    const home = await browser.newPage({viewport:{width:420,height:910}, deviceScaleFactor:2});
+    await home.goto(pathToFileURL(path.resolve('design/glass-home.html')).href, {waitUntil:'load'});
+    if (await home.locator('.glass-nav button').count() !== 5) throw new Error('Expected five navigation icons');
+    await home.locator('#like').click();
+    if (await home.locator('#likes').textContent() !== '31') throw new Error('Like preview did not respond');
+    await home.locator('#like').click();
+    await home.screenshot({path:'design/mockups/glass-home.png', animations:'disabled'});
+    await home.close();
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode=1; });
