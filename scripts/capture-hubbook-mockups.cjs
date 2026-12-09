@@ -59,6 +59,8 @@ const { pathToFileURL } = require('node:url');
       await individual.locator('#dialog-close').click();
     }
     index.push('', 'The interactive library in `../gallery.html` lets you browse styles and save choices.', '');
+    // The chosen reference-based home is more detailed than its thumbnail.
+    await home.screenshot({path:'design/pages/001-home-feed.jpg', type:'jpeg', quality:90, animations:'disabled'});
     fs.writeFileSync('design/pages/README.md',index.join('\n'));
     console.log('Exported 120 individual mockups.');
     await individual.close();
