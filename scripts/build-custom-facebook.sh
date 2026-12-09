@@ -273,7 +273,11 @@ aapt2="$build_tools/aapt2"
 python3 "$(dirname "$0")/verify-facebook-resources.py" \
     "$output_dir/apks/base.apk" "$output_dir/apks/split_config.xxhdpi.apk" \
     "$work_dir/standalone-unsigned.apk" "$output_dir/merged-resource-integrity.json"
-"$zipalign" -p -f 4 "$work_dir/standalone-unsigned.apk" "$work_dir/standalone-aligned.apk"
+# Apply a small, reversible icon pass only after the original merged resources
+# have been validated. The resource table itself is not recompiled or changed.
+python3 "$(dirname "$0")/apply-hubbook-icon-style.py" \
+    "$work_dir/standalone-unsigned.apk" "$work_dir/standalone-styled.apk" "$output_dir/icon-style-report.json"
+"$zipalign" -p -f 4 "$work_dir/standalone-styled.apk" "$work_dir/standalone-aligned.apk"
 "$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
     --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
     --out "$output_dir/HubBook-standalone.apk" "$work_dir/standalone-aligned.apk"
@@ -306,6 +310,19 @@ attribute = next(
 if attribute is not None and manifest._attribute_value(attribute) != "":
     raise SystemExit("Standalone APK still requires a split")
 print("Verified standalone APK has no required split dependency")
+PY
+python3 - "$output_dir/HubBook-standalone.apk" "$output_dir/icon-style-report.json" <<'PY'
+import hashlib
+import json
+import sys
+import zipfile
+report = json.load(open(sys.argv[2], encoding='utf-8'))
+with zipfile.ZipFile(sys.argv[1]) as apk:
+    for item in report['changed']:
+        for path_key, sha_key in (('resourcePath', 'replacementSha256'), ('originalBackup', 'originalSha256')):
+            if hashlib.sha256(apk.read(item[path_key])).hexdigest() != item[sha_key]:
+                raise SystemExit(f"Signed APK icon verification failed: {item[path_key]}")
+print(f"Verified {len(report['changed'])} styled icons and original backups in signed APK")
 PY
 "$aapt2" dump badging "$output_dir/HubBook-standalone.apk" > "$output_dir/standalone-metadata.txt"
 grep -q "package: name='$package'" "$output_dir/standalone-metadata.txt" || fail "Standalone package verification failed"
@@ -358,7 +375,10 @@ App name: $label
 HushFacebook patches used: 0
 
 Install HubBook-standalone.apk directly as a single APK. It includes the
-compiled xxhdpi density resources merged from the original split.
+compiled xxhdpi density resources merged from the original split. This APK
+also has eight experimental rounded navigation/feed icon variants; original
+icon bytes are backed up inside assets/hubbook/original-icons. Screens and
+layouts have not been redesigned and no icon animations have been added.
 
 Alternatively, install the APKM with an APKMirror-compatible installer, or install both APKs:
   adb install-multiple apks/base.apk apks/split_config.xxhdpi.apk

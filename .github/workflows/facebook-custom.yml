@@ -9,6 +9,7 @@ on:
       - scripts/custom-facebook-patcher.py
       - scripts/facebook_binary_manifest.py
       - scripts/verify-facebook-resources.py
+      - scripts/apply-hubbook-icon-style.py
   workflow_dispatch:
 
 permissions:
@@ -38,7 +39,7 @@ jobs:
           java-version: "21"
 
       - name: Install resource verification tools
-        run: python3 -m pip install 'androguard==4.1.4'
+        run: python3 -m pip install 'androguard==4.1.4' 'Pillow==11.3.0'
 
       - name: Download exact Facebook input
         shell: bash
@@ -109,6 +110,7 @@ jobs:
             output/custom-patch-report.md
             output/resource-integrity.json
             output/merged-resource-integrity.json
+            output/icon-style-report.json
             output/SHA256SUMS
             output/INSTALL.txt
             output/signer-certificate.txt
@@ -133,14 +135,15 @@ jobs:
               f"Package {report['targetPackage']}. "
               f"{counts.get('applied', 0)} modules applied, {counts.get('partial', 0)} partial, "
               f"{counts.get('unsupported', 0)} unsupported, and {counts.get('skipped_by_user', 0)} skipped by user. "
-              'Not runtime/on-device validated. See custom-patch-report.md.'
+              'Standalone APK adds eight experimental rounded icon variants; layouts and animations are unchanged. '
+              'Not runtime/on-device validated. See custom-patch-report.md and icon-style-report.json.'
           )
           PY
           )"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" output/HubBook-standalone.apk output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt --clobber
+            gh release upload "$tag" output/HubBook-standalone.apk output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/icon-style-report.json output/SHA256SUMS output/INSTALL.txt --clobber
           else
-            gh release create "$tag" output/HubBook-standalone.apk output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/SHA256SUMS output/INSTALL.txt \
+            gh release create "$tag" output/HubBook-standalone.apk output/HubBook.apkm output/apks/base.apk output/apks/split_config.xxhdpi.apk output/custom-patch-report.md output/icon-style-report.json output/SHA256SUMS output/INSTALL.txt \
               --target "$GITHUB_SHA" \
               --title "HubBook custom Facebook 707827135" \
               --notes "$notes"
