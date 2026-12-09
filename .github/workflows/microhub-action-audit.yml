@@ -1,0 +1,74 @@
+name: Audit compiled experimental service actions
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-action-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check audit tests
+        run: python3 -m unittest discover -s scripts -p 'test_audit_microhub_actions.py' -v
+      - name: Fetch previously published experimental APKs and pinned Hush source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/audit/input /tmp/audit/hush
+          gh release download hubbook-microhub-experimental-6df8f60fed77 -p HubBook-MicroHub-experimental.apk -p MicroHub-experimental.apk -D /tmp/audit/input
+          echo '6c75531a0a04422015bb698b25c68fbc505deea91b00e1656cbc992cd48fdd8b  /tmp/audit/input/HubBook-MicroHub-experimental.apk' | sha256sum -c
+          echo '3d7cc676c4d2bd02a91cdf88d0f2077c1a1c0da5b505c7f789aa4fb958f82b95  /tmp/audit/input/MicroHub-experimental.apk' | sha256sum -c
+          curl -fsSL --retry 3 -o /tmp/audit/hush.tar.gz https://codeload.github.com/SysAdminDoc/HushFacebook/tar.gz/9e4596668354b003da0dccfa38da300e21a6f19a
+          echo 'f176c461f0bf851d6db74280b4b31de6315f55a446398279eccc2f385a827263  /tmp/audit/hush.tar.gz' | sha256sum -c
+          tar -xzf /tmp/audit/hush.tar.gz --strip-components=1 -C /tmp/audit/hush
+          curl -fsSL --retry 3 -o /tmp/audit/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+          echo 'dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  /tmp/audit/apktool.jar' | sha256sum -c
+      - name: Audit compiled APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree /tmp/audit/input/MicroHub-experimental.apk AndroidManifest.xml > /tmp/audit/manifest.txt
+          java -Xmx4g -jar /tmp/audit/apktool.jar d -f -r /tmp/audit/input/HubBook-MicroHub-experimental.apk -o /tmp/audit/hubbook > /tmp/audit/decode.log 2>&1
+          # A mismatch is the finding, not an infrastructure error. Still fail on all other errors.
+          set +e
+          python3 scripts/audit-microhub-actions.py /tmp/audit/hush/patches/src/main/kotlin/app/morphe/patches/facebook/misc/gmscore/GmsCoreSupportPatch.kt /tmp/audit/manifest.txt /tmp/audit/hubbook docs/MICROHUB_ACTION_AUDIT.json
+          code=$?
+          set -e
+          if [[ "$code" != 0 && "$code" != 1 ]] || [[ ! -s docs/MICROHUB_ACTION_AUDIT.json ]]; then exit 1; fi
+          python3 - <<'PY'
+          import json, pathlib
+          d = json.loads(pathlib.Path('docs/MICROHUB_ACTION_AUDIT.json').read_text())
+          lines = ['# Experimental compiled action audit', '',
+              'Audit of HubBook-MicroHub-experimental and MicroHub-experimental from release `hubbook-microhub-experimental-6df8f60fed77`.',
+              'Exact string occurrences outside Hush classes are compared with component intent-filter actions in the compiled MicroHub manifest. This is not a call graph: literals may not be intents sent to MicroHub; dynamic strings are not covered.', '',
+              f"- Hush-listed rewritten or preserved action literals found: {d['referencedActionCount']}",
+              f"- Of these, names not declared in any MicroHub component intent filter: {d['referencedActionsNotDeclared']}",
+              '- A declaration does not prove a component is exported, accessible, implemented, correctly targeted, or secure.',
+              '- Registration, delivery, account login, coexistence, and security alerts remain untested.', '',
+              '| HubBook literal | Occurrences | Target declared | Original declared |', '| --- | ---: | --- | --- |']
+          for r in d['actions']:
+              lines.append(f"| `{r['hubbookLiteral']}` | {r['literalOccurrences']} | {r['targetDeclared']} | {r['originalDeclared']} |")
+          lines.extend(['', 'See `MICROHUB_ACTION_AUDIT.json` for the full machine-readable results.', ''])
+          pathlib.Path('docs/MICROHUB_ACTION_AUDIT.md').write_text('\n'.join(lines))
+          PY
+      - name: Record audit evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/MICROHUB_ACTION_AUDIT.json docs/MICROHUB_ACTION_AUDIT.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record compiled MicroHub action audit'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
