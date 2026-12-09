@@ -1,0 +1,20 @@
+Home & feed: 10 screens
+Stories & moments: 10 screens
+Friends & profiles: 10 screens
+Video & reels: 10 screens
+Groups & communities: 10 screens
+Marketplace: 10 screens
+Messages & calls: 10 screens
+Notifications & activity: 10 screens
+Search & discovery: 10 screens
+Create & share: 10 screens
+Menu & settings: 10 screens
+Events, pages & memories: 10 screens
+locator.click: Error: strict mode violation: locator('#like') resolved to 2 elements:
+    1) <symbol id="like" viewBox="0 0 24 24">…</symbol> aka locator('#like').first()
+    2) <button id="like" aria-pressed="false">…</button> aka getByRole('button', { name: 'Like' })
+
+Call log:
+  - waiting for locator('#like')
+
+    at /home/runner/work/Mod/Mod/scripts/capture-hubbook-mockups.cjs:32:33
