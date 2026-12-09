@@ -1,0 +1,30 @@
+name: Render HubBook mockup sheets
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-mockup-sheets.yml", "scripts/capture-hubbook-mockups.cjs"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install pinned browser driver
+        run: npm install --prefix "$RUNNER_TEMP/mockup-deps" --no-audit --no-fund playwright-core@1.56.1
+      - name: Capture section sheets
+        run: PLAYWRIGHT_CORE="$RUNNER_TEMP/mockup-deps/node_modules/playwright-core" node scripts/capture-hubbook-mockups.cjs
+      - name: Save sheets
+        run: |
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add design/mockups/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m 'Render HubBook mockup section sheets'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
