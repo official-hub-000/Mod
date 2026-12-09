@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install 'androguard==4.1.4'
+      - run: python -m pip install 'androguard==4.1.4' 'Pillow==11.3.0'
       - name: Inspect current HubBook release
         shell: bash
         run: |
