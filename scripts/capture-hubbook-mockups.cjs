@@ -33,6 +33,35 @@ const { pathToFileURL } = require('node:url');
     if (await home.locator('#likes').textContent() !== '31') throw new Error('Like preview did not respond');
     await home.locator('#like').click();
     await home.screenshot({path:'design/mockups/glass-home.png', animations:'disabled'});
+
+    // Also export every conceptual screen as its own high-resolution image.
+    const individual = await browser.newPage({viewport:{width:1050,height:1200},deviceScaleFactor:2});
+    await individual.goto(pathToFileURL(path.resolve('design/gallery.html')).href, {waitUntil:'load'});
+    await individual.addStyleTag({content:'dialog{max-width:1000px;width:1000px;max-height:none} .dialog-body .phone-mock{width:184px!important;height:373px!important;zoom:2.1!important} .dialog-body{align-items:flex-start}'});
+    const cards=individual.locator('.concept-card');
+    if (await cards.count() !== 120) throw new Error('Individual export requires 120 screen concepts');
+    fs.mkdirSync('design/pages', {recursive:true});
+    const index=['# HubBook glass screen mockups','','120 illustrative screen concepts in the Air glass style. These are not screenshots of the real Facebook app, an exhaustive inventory, or an APK. Several screens share common templates.',''];
+    let currentGroup='';
+    for (let i=0; i<120; i++) {
+      const card=cards.nth(i);
+      const title=await card.locator('.card-caption h3').textContent();
+      const meta=await card.locator('.card-caption div > span').textContent();
+      const group=meta.split('·')[0].trim();
+      if (group!==currentGroup) { currentGroup=group; index.push(`## ${group}`, ''); }
+      const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      const filename=`${String(i+1).padStart(3,'0')}-${slug}.jpg`;
+      await card.locator('[data-open]').evaluate(el => el.click());
+      const mock=individual.locator('#dialog-phone .phone-mock');
+      if (await mock.count() !== 1) throw new Error(`Missing preview: ${title}`);
+      await mock.screenshot({path:`design/pages/${filename}`,type:'jpeg',quality:90,animations:'disabled'});
+      index.push(`- ${String(i+1).padStart(3,'0')}. [${title}](${filename})`);
+      await individual.locator('#dialog-close').click();
+    }
+    index.push('', 'The interactive library in `../gallery.html` lets you browse styles and save choices.', '');
+    fs.writeFileSync('design/pages/README.md',index.join('\n'));
+    console.log('Exported 120 individual mockups.');
+    await individual.close();
     await home.close();
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode=1; });

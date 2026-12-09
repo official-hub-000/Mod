@@ -88,7 +88,11 @@
     };
     return `<svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
   };
-  function phone(p){return `<div class="phone-mock theme-${esc(theme.value)}"><div class="mock-glass-header"><div class="phone-status"><b>9:41</b><span>▂▄▆ ◉ ▰</span></div><div class="phone-top"><span class="back">${p.name==='Home feed'?'': '‹'}</span><span class="phone-brand">${p.name==='Home feed'?'HubBook':esc(p.group)}</span><span class="phone-actions">⌕ &nbsp; ▢</span></div></div><div class="phone-content"><div class="phone-title"><h3>${esc(p.name)}</h3><p>${esc(p.subtitle)}</p></div>${body(p)}</div><div class="phone-nav"><span class="selected">${icon('home')}</span><span>${icon('friends')}</span><span>${icon('video')}</span><span>${icon('bell')}</span><span>${icon('menu')}</span></div><div class="phone-gesture"></div></div>`}
+  function phone(p){
+    const active = ({'Home & feed':'home','Friends & profiles':'friends','Video & reels':'video','Notifications & activity':'bell','Menu & settings':'menu'})[p.group];
+    const nav = ['home','friends','video','bell','menu'].map(name => `<span class="${name===active?'selected ':''}${name}">${icon(name)}</span>`).join('');
+    return `<div class="phone-mock theme-${esc(theme.value)}"><div class="mock-glass-header"><div class="phone-status"><b>9:41</b><span>▂▄▆ ◉ ▰</span></div><div class="phone-top"><span class="back">${p.name==='Home feed'?'': '‹'}</span><span class="phone-brand">${p.name==='Home feed'?'HubBook':esc(p.group)}</span><span class="phone-actions">⌕ &nbsp; ▢</span></div></div><div class="phone-content"><div class="phone-title"><h3>${esc(p.name)}</h3><p>${esc(p.subtitle)}</p></div>${body(p)}</div><div class="phone-nav">${nav}</div><div class="phone-gesture"></div></div>`
+  }
   function renderCategories(){
     const all = [['All screens','✳',pages.length],...groups.map(([name,icon,items])=>[name,icon,items.length])];
     $('#category-list').innerHTML=all.map(([name,icon,count])=>`<button data-category="${esc(name)}" class="${category===name?'active':''}"><span>${icon}</span><b>${esc(name)}</b><small>${count}</small></button>`).join('');

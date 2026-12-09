@@ -36,8 +36,8 @@ jobs:
         run: |
           git config user.name 'HubBook Build Bot'
           git config user.email 'hubbook@users.noreply.github.com'
-          git add design/mockups/*.png
+          git add design/mockups/*.png design/pages/
           if ! git diff --cached --quiet; then
-            git commit -m 'Render HubBook mockup section sheets'
+            git commit -m 'Render HubBook screen mockups'
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
