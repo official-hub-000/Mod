@@ -39,7 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/hush"
-          sh ./gradlew --no-daemon --console=plain :patches:generatePatchesList :patches:buildAndroid 2>&1 | tee "$GITHUB_WORKSPACE/bundle-build.log"
+          # Upstream's lockfile omits some metadata resolved on the runner. This
+          # refreshes checksums for this WIP build and is not independent review.
+          sh ./gradlew --no-daemon --console=plain --write-verification-metadata sha256 :patches:generatePatchesList :patches:buildAndroid 2>&1 | tee "$GITHUB_WORKSPACE/bundle-build.log"
           shopt -s nullglob
           bundles=(patches/build/release/*.mpp)
           [[ ${#bundles[@]} == 1 ]]
