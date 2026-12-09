@@ -1,6 +1,6 @@
 # HubBook + HushFacebook integration status
 
-The user selected all 132 HushFacebook v0.27.0 patches as **features to include**, with a settings entry named **Hub**. This is a selection and integration plan, not an assertion that the patches or Hub entry exist in any released HubBook APK.
+The user selected all 132 HushFacebook v0.27.0 patches as **features to include**, with a settings entry named **Hub**. A MicroHub-specific Hush-only diagnostic candidate reported all 132 patches applied (see `MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md`). It was not the requested combined HubBook APK: it used Hush clone defaults, lacked the custom pipeline and Hub entry, and its resource table changed. This is not evidence of runtime operation or an assertion that the patches exist in any released HubBook APK.
 
 ## Non-negotiable existing requirements
 
