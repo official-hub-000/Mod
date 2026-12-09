@@ -28,6 +28,7 @@ class RoutingAuditTests(unittest.TestCase):
           A: android:name(0x01010003)="receiver.action"
 '''
         self.assertEqual(audit.service_actions(tree), {'service.action', 'receiver.action'})
+        self.assertEqual(audit.service_actions(tree, frozenset({'service'})), {'service.action'})
         with self.assertRaises(ValueError):
             audit.service_actions('E: manifest (line=1)')
 

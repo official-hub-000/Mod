@@ -20,7 +20,7 @@ for (text in GMS_PERMISSIONS + GMS_ACTIONS + GMS_AUTHORITIES) put(text, GMS_CORE
                 gmsCoreText(text)?.let
     val rewritten = texts.map { text -> text.method.texts()[text.index] }.toSet()
     GMS_CORE_REQUIRED_TEXTS.firstOrNull { it !in rewritten }
-'''
+''' + '\n'.join('"' + action + '"' for action in mod.ORIGINAL_SERVICE_ACTIONS)
 JAVA = 'static final String PACKAGE = "app.revanced.android.gms";'
 
 class PrepareTest(unittest.TestCase):
@@ -39,8 +39,19 @@ class PrepareTest(unittest.TestCase):
         kotlin = (self.root / mod.PATCH).read_text()
         self.assertIn('GMS_CORE_PACKAGE = "app.microhub.android.gms"', kotlin)
         self.assertIn('GMS_CORE_C2DM = "app.microhub.android.c2dm.permission."', kotlin)
-        self.assertIn('if (text !in unchangedMessagingActions)', kotlin)
+        self.assertIn('if (text !in unchangedActions)', kotlin)
         self.assertIn('com.google.iid.TOKEN_REQUEST', kotlin)
+        for action in mod.ORIGINAL_SERVICE_ACTIONS:
+            self.assertIn('"' + action + '"', kotlin)
+        # Keep local SignInHubActivity action and unmatched identity credentials
+        # on their existing route; do not silently enable telemetry services.
+        self.assertNotIn('"com.google.android.gms.auth.GOOGLE_SIGN_IN"', kotlin)
+        self.assertNotIn('"com.google.android.gms.identitycredentials.service.START"', kotlin)
+        self.assertNotIn('"com.google.android.gms.clearcut.service.START"', kotlin)
+        self.assertNotIn('"com.google.android.gms.common.telemetry.service.START"', kotlin)
+        self.assertNotIn('"com.google.android.gms.auth.account.authapi.START"', kotlin)
+        self.assertNotIn('"com.google.android.gms.auth.api.identity.service.credentialsaving.START"', kotlin)
+        self.assertNotIn('"com.google.android.gms.fido.fido2.regular.START"', kotlin)
         self.assertIn('!in seenConstants', kotlin)
         self.assertIn('app.microhub.android.gms', (self.root / mod.EXTENSION).read_text())
         self.assertFalse(json.loads(self.report.read_text())['runtimeVerified'])

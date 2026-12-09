@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prepare a WIP MicroHub-specific Hush patch bundle from the pinned Hush source.
 
-This preserves the service's original messaging action names while routing
-package and permissions to MicroHub. It does not establish push compatibility,
-combine Hush with the custom pipeline, or modify the standard Google build.
+This preserves the service's original messaging and selected service action
+names while routing package and permissions to MicroHub. It does not establish
+runtime or security compatibility or modify the standard Google build.
 """
 from __future__ import annotations
 import argparse
@@ -13,6 +13,24 @@ from pathlib import Path
 
 PATCH = 'patches/src/main/kotlin/app/morphe/patches/facebook/misc/gmscore/GmsCoreSupportPatch.kt'
 EXTENSION = 'extensions/facebook/src/main/java/app/morphe/extension/facebook/misc/GmsCore.java'
+
+# Compiled release audit 48393006497 found these exact client service action
+# literals rewritten while the paired MicroHub APK declares their Google names.
+# Preserve only these reviewed names, not all Google actions. Declaration alone
+# does not prove implementation, permission compatibility, or successful calls.
+ORIGINAL_SERVICE_ACTIONS = (
+    'com.google.android.gms.auth.api.credentials.service.START',
+    'com.google.android.gms.auth.api.identity.service.authorization.START',
+    'com.google.android.gms.auth.api.identity.service.signin.START',
+    'com.google.android.gms.auth.api.signin.service.START',
+    'com.google.android.gms.auth.blockstore.service.START',
+    'com.google.android.gms.auth.service.START',
+    'com.google.android.gms.location.places.GeoDataApi',
+    'com.google.android.gms.location.places.PlaceDetectionApi',
+    'com.google.android.gms.safetynet.service.START',
+    'com.google.android.gms.signin.service.START',
+    'com.google.android.gms.auth.api.phone.service.SmsRetrieverApiService.START',
+)
 
 
 def replace_once(text: str, old: str, new: str, name: str) -> str:
@@ -26,6 +44,9 @@ def prepare(root: Path, report: Path) -> None:
     paths = [root / PATCH, root / EXTENSION]
     originals = [p.read_text(encoding='utf-8') for p in paths]
     kotlin = originals[0]
+    for action in ORIGINAL_SERVICE_ACTIONS:
+        if kotlin.count('"' + action + '"') != 1:
+            raise ValueError(f'Expected exactly one pinned service action: {action}')
     for name in ('GMS_CORE_PACKAGE', 'GMS_CORE_VENDOR', 'GMS_CORE_C2DM', 'SPOOFED_SIGNATURE_METADATA'):
         import re
         pattern = r'(internal const val ' + name + r' = ")app\.revanced([^"]*"\s*)'
@@ -37,15 +58,20 @@ def prepare(root: Path, report: Path) -> None:
     kotlin = replace_once(kotlin, 'internal const val GMS_CORE_C2DM = "app.microhub.android.c2dm."',
         'internal const val GMS_CORE_C2DM = "app.microhub.android.c2dm.permission."', 'MicroHub permission prefix')
     old_loop = 'for (text in GMS_PERMISSIONS + GMS_ACTIONS + GMS_AUTHORITIES) put(text, GMS_CORE_VENDOR + text.removePrefix(GOOGLE_VENDOR))'
-    new_loop = '''// MicroHub's service declares and handles these original Google action names.
-    // Keep them unchanged in Facebook; this is an experimental source adaptation.
-    val unchangedMessagingActions = setOf(
+    # The first five preserve the messaging actions. The additional narrowly
+    # reviewed client service actions are declared under their original names in
+    # the compiled paired MicroHub. This does not prove those APIs work.
+    action_lines = '\n'.join(f'        "{action}",' for action in ORIGINAL_SERVICE_ACTIONS)
+    new_loop = '''// Preserve selected original action names declared by the paired MicroHub APK.
+    // Experimental: declarations do not guarantee implementation or security.
+    val unchangedActions = setOf(
         "com.google.android.c2dm.intent.RECEIVE", "com.google.android.c2dm.intent.REGISTER",
         "com.google.android.c2dm.intent.UNREGISTER", "com.google.android.gcm.intent.SEND",
         "com.google.iid.TOKEN_REQUEST",
+''' + action_lines + '''
     )
     for (text in GMS_PERMISSIONS + GMS_ACTIONS + GMS_AUTHORITIES) {
-        if (text !in unchangedMessagingActions) put(text, GMS_CORE_VENDOR + text.removePrefix(GOOGLE_VENDOR))
+        if (text !in unchangedActions) put(text, GMS_CORE_VENDOR + text.removePrefix(GOOGLE_VENDOR))
     }'''
     kotlin = replace_once(kotlin, old_loop, new_loop, 'rewrite loop')
     kotlin = replace_once(kotlin, '    val fields = mutableListOf<GmsCoreField>()\n    for (owner in classes)',
@@ -67,7 +93,8 @@ def prepare(root: Path, report: Path) -> None:
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps({'upstreamCommit': '9e4596668354b003da0dccfa38da300e21a6f19a',
         'experimental': True, 'apkBuilt': False, 'runtimeVerified': False,
-        'notes': 'WIP Hush source adaptation; custom HubBook integration and messaging are not validated.',
+        'notes': 'Experimental service action routing; declared actions are not proof of implementation, security, login, or messaging.',
+        'preservedAdditionalServiceActions': list(ORIGINAL_SERVICE_ACTIONS),
         'changes': changes}, indent=2) + '\n', encoding='utf-8')
 
 

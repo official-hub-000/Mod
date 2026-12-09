@@ -24,6 +24,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Check routing adaptation and compiled service declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test*microhub*.py' -v
+          mkdir -p /tmp/service
+          gh release download hubbook-microhub-experimental-6df8f60fed77 -p MicroHub-experimental.apk -D /tmp/service
+          echo '3d7cc676c4d2bd02a91cdf88d0f2077c1a1c0da5b505c7f789aa4fb958f82b95  /tmp/service/MicroHub-experimental.apk' | sha256sum -c
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree /tmp/service/MicroHub-experimental.apk AndroidManifest.xml > /tmp/service/manifest.txt
+          python3 scripts/check-microhub-preserved-service-actions.py /tmp/service/manifest.txt
       - name: Prepare pinned Hush source
         shell: bash
         run: |

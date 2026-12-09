@@ -37,7 +37,7 @@ def hush_actions(source: str) -> list[str]:
     return actions
 
 
-def service_actions(xmltree: str) -> set[str]:
+def service_actions(xmltree: str, component_types: frozenset[str] = frozenset({'service', 'receiver', 'activity', 'activity-alias'})) -> set[str]:
     stack: list[tuple[int, str]] = []
     result: set[str] = set()
     for line in xmltree.splitlines():
@@ -50,7 +50,7 @@ def service_actions(xmltree: str) -> set[str]:
             continue
         if not stack or stack[-1][1] != 'action':
             continue
-        if not any(tag in ('service', 'receiver', 'activity', 'activity-alias') for _, tag in stack[:-1]):
+        if not any(tag in component_types for _, tag in stack[:-1]):
             continue  # Exclude package-visibility query intent filters.
         match = NAME.search(line)
         if match:
