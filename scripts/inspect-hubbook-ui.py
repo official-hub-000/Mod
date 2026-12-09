@@ -42,9 +42,11 @@ import io
 lines += ['', '## Bitmap icon samples', '']
 with zipfile.ZipFile(sys.argv[1]) as z:
     for name in ('res/s8e.png', 'res/s8f.png', 'res/s79.png', 'res/s8i.png', 'res/s7a.png', 'res/s7c.png', 'res/sgn.png', 'res/sgq.png'):
-        image = Image.open(io.BytesIO(z.read(name)))
+        import hashlib
+        data = z.read(name)
+        image = Image.open(io.BytesIO(data))
         colors = image.convert('RGBA').getcolors(maxcolors=100000)
         colors = sorted(colors or [], reverse=True)[:4]
-        lines.append(f'- `{name}`: {image.format}, {image.size}, {image.mode}, common colors {colors}')
+        lines.append(f'- `{name}`: {image.format}, {image.size}, {image.mode}, SHA-256 `{hashlib.sha256(data).hexdigest()}`, common colors {colors}')
 pathlib.Path(sys.argv[2]).write_text('\n'.join(lines) + '\n', encoding='utf-8')
 print(f'Wrote {len(rows)} named resource candidates and {len(asset_names)} asset candidates')
