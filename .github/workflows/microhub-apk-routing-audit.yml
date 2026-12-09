@@ -1,5 +1,8 @@
 name: Audit experimental MicroHub APK routing
 on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-apk-routing-audit.yml"]
   workflow_dispatch:
 permissions:
   contents: write
