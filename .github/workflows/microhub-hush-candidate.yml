@@ -1,0 +1,94 @@
+name: Experimental MicroHub Hush candidate diagnostic
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-hush-candidate.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APKM_URL: https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Retrieve the successful WIP bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle input output
+          gh run download 48382098575 --name microhub-hush-bundle-WIP-not-an-APK --dir bundle
+          (cd bundle && sha256sum -c SHA256SUMS)
+      - name: Download the exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o input/facebook.apkm "$APKM_URL"
+          test "$(stat -c %s input/facebook.apkm)" = 87794615
+          echo 'b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook.apkm' | sha256sum -c
+      - name: Build diagnostic Hush-only candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/build-microhub-hush-candidate.sh input/facebook.apkm output bundle/MicroHub-Hush-WIP.mpp 2>&1 | tee candidate-build.log
+      - name: Compare original base resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, pathlib, zipfile
+          with zipfile.ZipFile('input/facebook.apkm') as apkm:
+              original_base = io.BytesIO(apkm.read('base.apk'))
+          def inventory(z):
+              return {i.filename: hashlib.sha256(z.read(i)).hexdigest() for i in z.infolist() if not i.is_dir() and (i.filename.startswith('res/') or i.filename == 'resources.arsc')}
+          with zipfile.ZipFile(original_base) as original, zipfile.ZipFile('output/facebook-mod-707827135-all.apk') as candidate:
+              before, after = inventory(original), inventory(candidate)
+          changed = sorted(k for k in before if k in after and before[k] != after[k])
+          removed = sorted(set(before)-set(after))
+          added = sorted(set(after)-set(before))
+          report = json.loads(pathlib.Path('output/patch-report.json').read_text())
+          lines = ['# Experimental MicroHub Hush diagnostic', '',
+                   'Hush-only candidate: does not include the custom HubBook pipeline, correct clone identity or glass UI. Not a distributable build.',
+                   'Static comparisons and patch reports do not establish login, notification delivery, security or device compatibility.', '',
+                   f"Morphe success: {report.get('success')}", f"Applied patches: {len(report.get('appliedPatches', []))}", f"Failed patches: {len(report.get('failedPatches', []))}",
+                   f'Original base resource entries: {len(before)}', f'Original entries changed: {len(changed)}', f'Original entries missing: {len(removed)}', f'New resource entries: {len(added)}',
+                   f"resources.arsc unchanged: {before.get('resources.arsc') == after.get('resources.arsc')}", '',
+                   'The comparison is against the base only; it does not independently verify density-split resources.', '']
+          pathlib.Path('docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md').write_text('\n'.join(lines))
+          PY
+      - name: Commit diagnostic result
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f candidate-build.log && ! -f docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md ]]; then
+            { echo '# Experimental MicroHub Hush diagnostic failure'; echo; echo '```'; tail -n 120 candidate-build.log; echo '```'; } > docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md
+          fi
+          if [[ -f docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md ]]; then
+            git config user.name 'HubBook Build Bot'
+            git config user.email 'hubbook@users.noreply.github.com'
+            git add docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md
+            if ! git diff --cached --quiet; then
+              git commit -m 'Record experimental Hush candidate diagnostic'
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+            fi
+          fi
+      - name: Upload diagnostic reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: microhub-hush-candidate-diagnostics
+          path: |
+            candidate-build.log
+            output/*.log
+            output/patch-report.json
+            docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md
+          if-no-files-found: warn
