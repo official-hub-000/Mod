@@ -3,19 +3,6 @@
 No combined APK was published.
 
 ```
-INFO: Applied: Hide reel interest prompts
-INFO: Applied: Hide seen posts
-INFO: Applied: Hide sponsored Marketplace listings
-INFO: Applied: Hide sponsored posts
-INFO: Applied: Hide sponsored profile posts
-INFO: Applied: Hide sponsored reels
-INFO: Applied: Hide sponsored search results
-INFO: Applied: Hide sponsored stories
-INFO: Applied: Hide story rings
-Dec 09, 2026 7:29:08 PM app.morphe.patches.facebook.misc.extension.PartialTargetsKt handleTargets
-INFO: Hide suggested and promoted posts: 6 of the 15 suggested feed unit classes left Facebook before 589.0.0.103.55, which is expected. The patch goes on with the 9 it found.
-INFO: Applied: Hide suggested and promoted posts
-INFO: Applied: Hide suggested stories
 INFO: Applied: Hide tab badges
 INFO: Applied: Hide tabs
 INFO: Applied: Hide the Feeds header
@@ -97,7 +84,7 @@ INFO: Copied 3675 unchanged extension classes to 2 DEX files
 INFO: Changed 3293 of 283270 classes to mutable
 INFO: Writing 3293 new classes to new DEX files
 INFO: Processing 3293 classes in parallel (4 threads)
-INFO: Wrote 4 dex files to /tmp/modstudio-facebook-mod.TBtiir/morphe-temp/patching-1796844521747/patcher/patched/newDex
+INFO: Wrote 4 dex files to /tmp/modstudio-facebook-mod.EaeQK8/morphe-temp/patching-1796844845499/patcher/patched/newDex
 INFO: Stripped 3220 modified classes from 25 original DEX files
 INFO: Carried the baseline profile over to 2 DEX files
 INFO: Compiling modified resources
@@ -110,10 +97,10 @@ INFO: Generating new resource IDs
 INFO: Writing resource APK
 INFO: Encoded 3343 of 4173 values in 7 files, 29 resource files and 0 configurations of patches for com.facebook.katana
 INFO: Reusing 14389 unchanged archive entries, rebuilding 31 entries, dropping 0 entries, leaving out 31 replaced entries
-INFO: Resource APK scan: 200ms write: 1.4s
+INFO: Resource APK scan: 300ms write: 1.4s
 INFO: Signing APK
 INFO: Saved to /home/runner/work/Mod/Mod/output/hush/facebook-mod-707827135-all.apk
-INFO: Patching took 54.9 seconds
+INFO: Patching took 55.9 seconds
 INFO: Patching result saved to /home/runner/work/Mod/Mod/output/hush/patch-report.json
 [8/8] Verifying report, signatures, and packaging
 Verified 131 requested patches; output is a single APK
@@ -121,12 +108,12 @@ Verified output package: com.facebook.katana
 Built: /home/runner/work/Mod/Mod/output/hush/facebook-mod-707827135-all.apk
 Report: /home/runner/work/Mod/Mod/output/hush/patch-report.json
 Install instructions: /home/runner/work/Mod/Mod/output/hush/INSTALL.txt
-/tmp/tmp.GXx7SEq22M/apktool.jar: OK
+/tmp/tmp.Ie5hWWFWfI/apktool.jar: OK
 I: Using Apktool 3.0.3 on facebook-mod-707827135-all.apk with 4 threads
 I: Baksmaling classes.dex...
 I: Baksmaling classes2.dex...
-I: Copying raw resources.arsc...
 I: Baksmaling classes3.dex...
+I: Copying raw resources.arsc...
 I: Copying raw AndroidManifest.xml...
 I: Baksmaling classes4.dex...
 I: Baksmaling classes5.dex...
@@ -161,6 +148,19 @@ I: Copying original files...
 I: Copying assets...
 I: Copying lib...
 I: Copying unknown files...
-Custom method replacement would delete Hush hooks:
-/tmp/tmp.GXx7SEq22M/decoded/smali_classes29/X/0ZTO.smali: LX/0ZTO;->A16(LX/01QY;)LX/01Hf;
+Checked 12 targeted methods; preserving 1 Hush hook(s)
+Traceback (most recent call last):
+  File "/home/runner/work/Mod/Mod/scripts/apply-custom-with-hush.py", line 22, in <module>
+    custom.main()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/Mod/Mod/scripts/custom-facebook-patcher.py", line 307, in main
+    patched_manifest, manifest_result = patch_manifest(manifest_path.read_bytes(), package, label)
+                                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Mod/Mod/scripts/facebook_binary_manifest.py", line 594, in patch_manifest
+    result = manifest.patch(package, label, full=full)
+  File "/home/runner/work/Mod/Mod/scripts/facebook_binary_manifest.py", line 511, in patch
+    raise ValueError(
+        f"Clone conflicts with stock Facebook: authorities={authority_conflicts}, permissions={permission_conflicts}"
+    )
+ValueError: Clone conflicts with stock Facebook: authorities=[], permissions=['app.hushfacebook.permission.prod.FB_APP_COMMUNICATION', 'app.hushfacebook.receiver.permission.ACCESS']
 ```
