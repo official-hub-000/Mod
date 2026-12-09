@@ -1,0 +1,86 @@
+name: MicroHub experimental build
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-experimental.yml", "scripts/prepare-microhub-source.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: microhub-experimental
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      GRADLE_MICROG_VERSION_WITHOUT_GIT: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download pinned upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/gmscore.tar.gz 'https://codeload.github.com/ReVanced/GmsCore/tar.gz/776a8fb7a3887fdee24df854b673dc79df5c9da7'
+          echo 'ed4677ddc2ffbe7d5d1de6e279cf76ee6bf7eccc41a7025b2bbea774cdfc8ca3  /tmp/gmscore.tar.gz' | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/microhub-source" output
+          tar -xzf /tmp/gmscore.tar.gz -C "$RUNNER_TEMP/microhub-source" --strip-components=1
+          python3 scripts/prepare-microhub-source.py "$RUNNER_TEMP/microhub-source" output/source-changes.json
+          cp "$RUNNER_TEMP/microhub-source/LICENSE" output/UPSTREAM-LICENSE.txt
+          cp docs/MICROHUB.md output/README.txt
+      - name: Build experimental service
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/microhub-source"
+          ./gradlew --no-daemon --console=plain :play-services-core:assembleMapboxUserDebug 2>&1 | tee "$GITHUB_WORKSPACE/microhub-build.log"
+      - name: Verify APK metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/microhub-source/play-services-core/build/outputs/apk/mapboxUser/debug/*.apk)
+          [[ ${#files[@]} == 1 ]] || { echo 'Expected one debug APK'; exit 1; }
+          cp "${files[0]}" output/MicroHub-experimental.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging output/MicroHub-experimental.apk > output/metadata.txt
+          grep -q "package: name='app.microhub.android.gms'" output/metadata.txt
+          grep -q "application-label:'MicroHub'" output/metadata.txt
+          "$tools/aapt" dump permissions output/MicroHub-experimental.apk > output/permissions.txt
+          grep -q 'app.microhub.android.c2dm.permission.RECEIVE' output/permissions.txt
+          "$tools/apksigner" verify --verbose --print-certs output/MicroHub-experimental.apk > output/signer.txt
+          (cd output && sha256sum MicroHub-experimental.apk > SHA256SUMS)
+      - name: Record build failure diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f microhub-build.log ]]; then
+            { echo '# MicroHub experimental build failure'; echo; echo '```'; tail -n 180 microhub-build.log; echo '```'; } > docs/MICROHUB_BUILD_ERROR.md
+            git config user.name 'HubBook Build Bot'
+            git config user.email 'hubbook@users.noreply.github.com'
+            git add docs/MICROHUB_BUILD_ERROR.md
+            if ! git diff --cached --quiet; then
+              git commit -m 'Record MicroHub experimental build diagnostics'
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+            fi
+          fi
+      - name: Upload experimental build and source report
+        uses: actions/upload-artifact@v4
+        with:
+          name: MicroHub-experimental
+          path: output/
+          if-no-files-found: error
+      - name: Publish clearly labeled experimental build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="microhub-experimental-${GITHUB_SHA::12}"
+          notes='EXPERIMENTAL DEBUG BUILD: a namespace-modified fork of ReVanced GmsCore / microG. It is not a finished or verified replacement for Play services. HubBook is not routed to MicroHub. Account login, registration, notifications, security alerts and coexistence are untested. Do not rely on it for real accounts or critical notifications. Debug signing is not suitable for production. See README.txt and source-changes.json for license, source and limitations.'
+          gh release create "$tag" output/MicroHub-experimental.apk output/README.txt output/UPSTREAM-LICENSE.txt output/source-changes.json output/SHA256SUMS output/metadata.txt output/permissions.txt output/signer.txt \
+            --target "$GITHUB_SHA" --title 'MicroHub — experimental debug build' --notes "$notes" --prerelease
