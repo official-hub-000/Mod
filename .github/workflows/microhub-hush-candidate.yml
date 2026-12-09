@@ -39,7 +39,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/build-microhub-hush-candidate.sh input/facebook.apkm output bundle/output/MicroHub-Hush-WIP.mpp 2>&1 | tee candidate-build.log
+          for attempt in 1 2 3; do
+            if bash scripts/build-microhub-hush-candidate.sh input/facebook.apkm output bundle/output/MicroHub-Hush-WIP.mpp 2>&1 | tee candidate-build.log; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -q 'Received status code 429' candidate-build.log; then
+              exit 1
+            fi
+            echo "Maven rate-limited the build; retrying attempt $((attempt + 1))"
+            sleep 30
+          done
       - name: Compare original base resources
         shell: bash
         run: |
@@ -65,14 +74,18 @@ jobs:
                    'The comparison is against the base only; it does not independently verify density-split resources.', '']
           pathlib.Path('docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md').write_text('\n'.join(lines))
           PY
+      - name: Record diagnostic failure
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f candidate-build.log ]]; then
+            { echo '# Experimental MicroHub Hush diagnostic failure'; echo; echo '```'; tail -n 120 candidate-build.log; echo '```'; } > docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md
+          fi
       - name: Commit diagnostic result
         if: always()
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -f candidate-build.log && ! -f docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md ]]; then
-            { echo '# Experimental MicroHub Hush diagnostic failure'; echo; echo '```'; tail -n 120 candidate-build.log; echo '```'; } > docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md
-          fi
           if [[ -f docs/MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md ]]; then
             git config user.name 'HubBook Build Bot'
             git config user.email 'hubbook@users.noreply.github.com'
