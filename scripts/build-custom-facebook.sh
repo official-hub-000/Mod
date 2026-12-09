@@ -311,6 +311,27 @@ PY
 grep -q "package: name='$package'" "$output_dir/standalone-metadata.txt" || fail "Standalone package verification failed"
 grep -q "application-label:'$label'" "$output_dir/standalone-metadata.txt" || fail "Standalone label verification failed"
 "$zipalign" -c -p 4 "$output_dir/HubBook-standalone.apk" >/dev/null || fail "Standalone alignment verification failed"
+# Re-decode the actual signed APK to verify the two caller URIs and provider
+# matcher survived smali assembly and standalone resource merging.
+"$java_bin" -Xmx4g -jar "$work_dir/tools/apktool_${apktool_version}.jar" \
+    d -f -r "$output_dir/HubBook-standalone.apk" -o "$work_dir/verify-standalone" \
+    > "$output_dir/standalone-code-verify.log" 2>&1
+python3 - "$work_dir/verify-standalone" "$package" <<'PY'
+import pathlib
+import sys
+root = pathlib.Path(sys.argv[1])
+package = sys.argv[2]
+old = "com.facebook.katana.ClientMessagePushDedupInfoProvider"
+new = package + ".ClientMessagePushDedupInfoProvider"
+for name, expected in (("X/085T.smali", 2), ("com/facebook/messaging/push/dedup/provider/ClientMessagePushDedupInfoProvider$Impl.smali", 1)):
+    paths = list(root.glob("smali*/" + name))
+    if len(paths) != 1:
+        raise SystemExit(f"Missing or duplicate dedup routing target: {name}")
+    text = paths[0].read_text(encoding="utf-8")
+    if old in text or text.count(new) != expected:
+        raise SystemExit(f"Dedup routing verification failed: {name}")
+    print(f"Verified {expected} cloned message-dedup authority references in {name}")
+PY
 "$apksigner" verify --verbose --print-certs "$output_dir/HubBook-standalone.apk" > "$output_dir/signer-certificate.txt" 2>&1
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/base.apk" >> "$output_dir/signer-certificate.txt" 2>&1
 "$apksigner" verify --verbose --print-certs "$output_dir/apks/split_config.xxhdpi.apk" >> "$output_dir/signer-certificate.txt" 2>&1

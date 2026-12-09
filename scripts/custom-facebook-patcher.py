@@ -124,7 +124,41 @@ def patch_method(path: pathlib.Path, class_desc: str, method_name: str, signatur
     return True
 
 
-def patch_smali(apktool_dir: pathlib.Path) -> dict:
+def patch_dedup_provider_routing(apktool_dir: pathlib.Path, package: str, manifest_result: dict) -> list[dict]:
+    """Route the clone's own message-dedup calls to its own protected provider.
+
+    Preserve the Messenger/Lite authorities and all push functionality. These
+    exact targets are specific to the inspected Facebook build and fail closed
+    if the expected code or cloned manifest authority is missing.
+    """
+    old_authority = "com.facebook.katana.ClientMessagePushDedupInfoProvider"
+    new_authority = package + ".ClientMessagePushDedupInfoProvider"
+    if not any(
+        item["from"] == old_authority and item["to"] == new_authority
+        for item in manifest_result.get("renamedAuthorities", [])
+    ):
+        raise ValueError("Expected cloned message-dedup provider authority missing from manifest")
+    targets = (
+        ("X/085T.smali", 2),
+        ("com/facebook/messaging/push/dedup/provider/ClientMessagePushDedupInfoProvider$Impl.smali", 1),
+    )
+    changes = []
+    for relative_path, expected_count in targets:
+        files = sorted(apktool_dir.glob("smali*/" + relative_path))
+        if len(files) != 1:
+            raise ValueError(f"Expected exactly one dedup routing target: {relative_path}; got {len(files)}")
+        path = files[0]
+        text = path.read_text(encoding="utf-8")
+        count = text.count(old_authority)
+        if count != expected_count:
+            raise ValueError(f"Unexpected dedup authority count in {relative_path}: {count}, expected {expected_count}")
+        path.write_text(text.replace(old_authority, new_authority), encoding="utf-8")
+        changes.append({"file": str(path.relative_to(apktool_dir)), "replacements": count})
+    return changes
+
+
+def patch_smali(apktool_dir: pathlib.Path, package: str, manifest_result: dict) -> dict:
+    dedup_routing = patch_dedup_provider_routing(apktool_dir, package, manifest_result)
     patched_methods = []
     for path in sorted(apktool_dir.glob("smali*/**/*.smali")):
         for class_desc, method_name, signature in BOOLEAN_FALSE_METHODS:
@@ -152,7 +186,7 @@ def patch_smali(apktool_dir: pathlib.Path) -> dict:
         if changed:
             path.write_text("\n".join(lines) + "\n", encoding="utf-8")
             flag_secure_files.append(str(path.relative_to(apktool_dir)))
-    return {"patchedMethods": patched_methods, "flagSecureFiles": flag_secure_files}
+    return {"patchedMethods": patched_methods, "flagSecureFiles": flag_secure_files, "messageDedupRouting": dedup_routing}
 
 
 def write_reports(
@@ -255,6 +289,7 @@ def write_reports(
     lines.extend(["", "## Smali changes", ""])
     lines.append(f"- Patched methods: **{len(patched)}**")
     lines.append(f"- FLAG_SECURE files changed: **{len(smali_result['flagSecureFiles'])}**")
+    lines.append(f"- Message-dedup provider routing files changed: **{len(smali_result['messageDedupRouting'])}**")
     (output_dir / "custom-patch-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -271,7 +306,7 @@ def main() -> None:
         raise SystemExit(f"Missing decoded manifest: {manifest_path}")
     patched_manifest, manifest_result = patch_manifest(manifest_path.read_bytes(), package, label)
     manifest_path.write_bytes(patched_manifest)
-    smali_result = patch_smali(apktool_dir)
+    smali_result = patch_smali(apktool_dir, package, manifest_result)
     write_reports(output_dir, package, label, manifest_result, smali_result)
 
 
