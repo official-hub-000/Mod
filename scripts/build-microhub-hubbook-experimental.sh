@@ -24,21 +24,8 @@ curl --fail --location --silent --show-error --retry 3 -o "$work/apktool.jar" \
   'https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar'
 echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  $work/apktool.jar" | sha256sum -c
 java -Xmx4g -jar "$work/apktool.jar" d -f -r "$hush" -o "$work/decoded" 2>&1 | tee "$out/decode.log"
-python3 "$scripts/check-hush-custom-overlap.py" "$work/decoded" | tee "$out/hush-overlap.log"
-python3 "$scripts/custom-facebook-patcher.py" "$work/decoded" "$out" com.facebook.hub HubBook | tee "$out/custom-patch.log"
-python3 - "$out" <<'PY'
-import json, pathlib, sys
-out = pathlib.Path(sys.argv[1])
-report = json.loads((out / 'custom-patch-report.json').read_text())
-report['hushPatchesApplied'] = 131
-report['hushExcluded'] = ['Clone install under another package name (replaced by the custom clone pipeline)']
-(out / 'custom-patch-report.json').write_text(json.dumps(report, indent=2) + '\n')
-p = out / 'custom-patch-report.md'
-text = p.read_text()
-old = '- HushFacebook patches used: **0**'
-if text.count(old) != 1: raise SystemExit('Unexpected custom report format')
-p.write_text(text.replace(old, '- HushFacebook patches reported applied: **131**; Hush clone excluded in favor of custom clone.'))
-PY
+python3 "$scripts/check-hush-custom-overlap.py" "$work/decoded" "$out/hush-custom-overlap.json" | tee "$out/hush-overlap.log"
+python3 "$scripts/apply-custom-with-hush.py" "$work/decoded" "$out" "$out/hush-custom-overlap.json" | tee "$out/custom-patch.log"
 python3 "$scripts/rename-hush-menu-entry.py" "$work/decoded" | tee "$out/hub-row.log"
 java -Xmx4g -jar "$work/apktool.jar" b "$work/decoded" -o "$work/combined-unsigned.apk" 2>&1 | tee "$out/encode.log"
 

@@ -41,8 +41,9 @@ jobs:
           curl -fsSL --retry 3 -o input/facebook.apkm "$APKM_URL"
           test "$(stat -c %s input/facebook.apkm)" = 87794615
           echo 'b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook.apkm' | sha256sum -c
-      # Decoder uses a Maven Central mirror because repo.maven.apache.org rate-limited the runner.
+      # Keep Hush's overlapping hook and report the skipped custom method.
       - name: Build combined opt-in candidate
+        id: combine
         shell: bash
         run: |
           set -euo pipefail
@@ -60,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs
-          if [[ -s output/route-verification.json && -s output/original-resource-integrity.json ]]; then
+          if [[ '${{ steps.combine.outcome }}' == 'success' && -s output/route-verification.json && -s output/original-resource-integrity.json ]]; then
             { echo '# Experimental MicroHub HubBook build'; echo; echo 'Static build checks passed. Device, account, message and security-alert behavior is unverified.'; echo; echo '```json'; cat output/route-verification.json; echo '```'; echo; echo '## Resource check'; echo '```json'; cat output/original-resource-integrity.json; echo '```'; } > docs/MICROHUB_HUBBOOK_BUILD_RESULT.md
           elif [[ -f combined-build.log ]]; then
             { echo '# Experimental MicroHub HubBook build failure'; echo; echo 'No combined APK was published.'; echo; echo '```'; tail -n 160 combined-build.log; echo '```'; } > docs/MICROHUB_HUBBOOK_BUILD_RESULT.md
@@ -93,6 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="hubbook-microhub-experimental-${GITHUB_SHA::12}"
-          gh release create "$tag" output/HubBook-MicroHub-experimental.apk service/MicroHub-experimental.apk output/custom-patch-report.md output/original-resource-integrity.json output/route-verification.json output/hush/patch-report.json output/SHA256SUMS \
+          (cd service && sha256sum MicroHub-experimental.apk) >> output/SHA256SUMS
+          gh release create "$tag" output/HubBook-MicroHub-experimental.apk service/MicroHub-experimental.apk output/custom-patch-report.md output/custom-patch-report.json output/hush-custom-overlap.json output/original-resource-integrity.json output/route-verification.json output/hush/patch-report.json output/SHA256SUMS \
             --target "$GITHUB_SHA" --prerelease --title 'HubBook + MicroHub — experimental only' \
             --notes 'EXPERIMENTAL: HubBook is routed to a microG-derived MicroHub fork; actual connection, account login, FCM/MQTT delivery and security alerts are not device tested. Do not rely on these builds for important messages or real accounts. The standard Google Play services build is separate. Hush clone patch excluded to avoid conflict with HubBook clone; remaining selected patches are reported. The approved glass redesign is not implemented. HubBook has a disposable test signing key and cannot update the previous build without uninstalling and potentially losing data. See reports for resource and patch limitations. Source: HushFacebook GPL-3.0 and ReVanced GmsCore/microG Apache-2.0; modifications and pins are in the repository.'
