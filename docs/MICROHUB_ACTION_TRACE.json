@@ -1,0 +1,158 @@
+{
+  "app.microhub.android.gms.identitycredentials.service.START": [
+    {
+      "file": "smali_classes30/X/13xG.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 51,
+      "context": "    const-string v0, \"com.google.android.gms.identitycredentials.internal.IIdentityCredentialService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.identitycredentials.service.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.location.places.GeoDataApi": [
+    {
+      "file": "smali_classes30/X/13xL.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 110,
+      "context": "    const-string v0, \"com.google.android.gms.location.places.internal.IGooglePlacesService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.location.places.GeoDataApi\"\n\n    return-object v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n\n    const v0, 0xbdfcb8\n\n    return v0\n.end method"
+    }
+  ],
+  "app.microhub.android.gms.common.telemetry.service.START": [
+    {
+      "file": "smali_classes30/X/13xP.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 117,
+      "context": "    const-string v0, \"com.google.android.gms.common.internal.service.IClientTelemetryService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.common.telemetry.service.START\"\n\n    return-object v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n\n    sget-object v0, LX/14ac;->A01:[Lcom/google/android/gms/common/Feature;\n\n    return-object v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.fido.fido2.regular.START": [
+    {
+      "file": "smali_classes30/X/13xI.smali",
+      "method": ".method public final A02()Landroid/os/Bundle;",
+      "line": 16,
+      "context": "    .locals 3\n\n    invoke-static {}, LX/0001;->A06()Landroid/os/Bundle;\n\n    move-result-object v2\n\n    const-string v1, \"FIDO2_ACTION_START_SERVICE\"\n\n    const-string v0, \"app.microhub.android.gms.fido.fido2.regular.START\"\n\n    invoke-virtual {v2, v1, v0}, Landroid/os/BaseBundle;->putString(Ljava/lang/String;Ljava/lang/String;)V\n\n    return-object v2\n.end method\n\n.method public final synthetic A06(Landroid/os/IBinder;)Landroid/os/IInterface;\n    .locals 3\n\n    if-nez p1, :cond_0\n\n    const/4 v0, 0x0\n\n    return-object v0\n"
+    },
+    {
+      "file": "smali_classes30/X/13xI.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 74,
+      "context": "    const-string v0, \"com.google.android.gms.fido.fido2.internal.regular.IFido2AppService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.fido.fido2.regular.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 2\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.account.authapi.START": [
+    {
+      "file": "smali_classes30/X/13xJ.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 66,
+      "context": "    const-string v0, \"com.google.android.gms.auth.account.data.IGoogleAuthService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.account.authapi.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 3\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.GOOGLE_SIGN_IN": [
+    {
+      "file": "smali_classes30/X/13xO.smali",
+      "method": ".method public final GyK()Landroid/content/Intent;",
+      "line": 256,
+      "context": "    invoke-virtual {v4}, Landroid/content/Context;->getPackageName()Ljava/lang/String;\n\n    move-result-object v0\n\n    new-instance v3, Lcom/google/android/gms/auth/api/signin/internal/SignInConfiguration;\n\n    invoke-direct {v3, v1, v0}, Lcom/google/android/gms/auth/api/signin/internal/SignInConfiguration;-><init>(Lcom/google/android/gms/auth/api/signin/GoogleSignInOptions;Ljava/lang/String;)V\n\n    const-string v0, \"app.microhub.android.gms.auth.GOOGLE_SIGN_IN\"\n\n    invoke-static {v0}, LX/07eH;->A08(Ljava/lang/String;)Landroid/content/Intent;\n\n    move-result-object v2\n\n    invoke-virtual {v4}, Landroid/content/Context;->getPackageName()Ljava/lang/String;\n\n    move-result-object v0\n\n    invoke-virtual {v2, v0}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;\n\n    const-class v0, Lcom/google/android/gms/auth/api/signin/internal/SignInHubActivity;\n\n    invoke-virtual {v2, v4, v0}, Landroid/content/Intent;->setClass(Landroid/content/Context;Ljava/lang/Class;)Landroid/content/Intent;\n"
+    },
+    {
+      "file": "smali_classes30/com/google/android/gms/auth/api/signin/internal/SignInHubActivity.smali",
+      "method": ".method public final onCreate(Landroid/os/Bundle;)V",
+      "line": 747,
+      "context": "\n    invoke-direct {p0, v1}, Lcom/google/android/gms/auth/api/signin/internal/SignInHubActivity;->A04(I)V\n\n    const v0, -0x28651fe4\n\n    goto :goto_0\n\n    :cond_1\n    const-string v0, \"app.microhub.android.gms.auth.GOOGLE_SIGN_IN\"\n\n    invoke-virtual {v7, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n\n    move-result v6\n\n    if-nez v6, :cond_2\n\n    const-string v0, \"com.google.android.gms.auth.APPAUTH_SIGN_IN\"\n\n    invoke-virtual {v7, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z\n\n    move-result v0\n\n    if-nez v0, :cond_2\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.api.credentials.service.START": [
+    {
+      "file": "smali_classes30/X/13xM.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 141,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.credentials.internal.ICredentialsService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.api.credentials.service.START\"\n\n    return-object v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n\n    const v0, 0xc35000\n\n    return v0\n.end method"
+    }
+  ],
+  "app.microhub.android.gms.auth.service.START": [
+    {
+      "file": "smali_classes30/X/13xQ.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 112,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.internal.IAuthService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.service.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.api.identity.service.credentialsaving.START": [
+    {
+      "file": "smali_classes30/X/13xT.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 108,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.identity.internal.ICredentialSavingService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.api.identity.service.credentialsaving.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.safetynet.service.START": [
+    {
+      "file": "smali_classes30/X/13xN.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 88,
+      "context": "    const-string v0, \"com.google.android.gms.safetynet.internal.ISafetyNetService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.safetynet.service.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.api.phone.service.SmsRetrieverApiService.START": [
+    {
+      "file": "smali_classes30/X/13xE.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 58,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.phone.internal.ISmsRetrieverApiService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.api.phone.service.SmsRetrieverApiService.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.blockstore.service.START": [
+    {
+      "file": "smali_classes27/X/06eb.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 66,
+      "context": "    const-string v0, \"com.google.android.gms.auth.blockstore.internal.IBlockstoreService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.blockstore.service.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.api.signin.service.START": [
+    {
+      "file": "smali_classes30/X/13xO.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 234,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.signin.internal.ISignInService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.api.signin.service.START\"\n\n    return-object v0\n.end method\n\n.method public final GyK()Landroid/content/Intent;\n    .locals 5\n\n    iget-object v4, p0, Lcom/google/android/gms/common/internal/BaseGmsClient;->A0C:Landroid/content/Context;\n\n    iget-object v1, p0, LX/13xO;->A00:Lcom/google/android/gms/auth/api/signin/GoogleSignInOptions;\n\n    sget-object v0, LX/14zS;->A00:LX/151h;\n\n    invoke-virtual {v4}, Landroid/content/Context;->getPackageName()Ljava/lang/String;\n"
+    }
+  ],
+  "app.microhub.android.gms.signin.service.START": [
+    {
+      "file": "smali_classes30/X/13xU.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 113,
+      "context": "    const-string v0, \"com.google.android.gms.signin.internal.ISignInService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.signin.service.START\"\n\n    return-object v0\n.end method\n\n.method public final MBY(Lcom/google/android/gms/signin/internal/zae;)V\n    .locals 10\n\n    const/4 v5, 0x1\n\n    const/4 v7, 0x0\n\n    :try_start_0\n    const/16 v0, 0x65b\n\n    invoke-static {v0}, LX/04sD;->A00(I)Ljava/lang/String;"
+    }
+  ],
+  "app.microhub.android.gms.location.places.PlaceDetectionApi": [
+    {
+      "file": "smali_classes30/X/13xK.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 92,
+      "context": "    const-string v0, \"com.google.android.gms.location.places.internal.IGooglePlaceDetectionService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.location.places.PlaceDetectionApi\"\n\n    return-object v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n\n    const v0, 0xbdfcb8\n\n    return v0\n.end method"
+    }
+  ],
+  "app.microhub.android.gms.clearcut.service.START": [
+    {
+      "file": "smali_classes30/X/13xD.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 48,
+      "context": "    const-string v0, \"com.google.android.gms.clearcut.internal.IClearcutLoggerService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.clearcut.service.START\"\n\n    return-object v0\n.end method\n\n.method public final getMinApkVersion()I\n    .locals 1\n\n    const v0, 0xb5f608\n\n    return v0\n.end method"
+    }
+  ],
+  "app.microhub.android.gms.auth.api.identity.service.signin.START": [
+    {
+      "file": "smali_classes30/X/13xR.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 108,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.identity.internal.ISignInService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.api.identity.service.signin.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n"
+    }
+  ],
+  "app.microhub.android.gms.auth.api.identity.service.authorization.START": [
+    {
+      "file": "smali_classes30/X/13xS.smali",
+      "method": ".method public final A08()Ljava/lang/String;",
+      "line": 114,
+      "context": "    const-string v0, \"com.google.android.gms.auth.api.identity.internal.IAuthorizationService\"\n\n    return-object v0\n.end method\n\n.method public final A08()Ljava/lang/String;\n    .locals 1\n\n    const-string v0, \"app.microhub.android.gms.auth.api.identity.service.authorization.START\"\n\n    return-object v0\n.end method\n\n.method public final A0B()Z\n    .locals 1\n\n    const/4 v0, 0x1\n\n    return v0\n.end method\n\n.method public final A0C()[Lcom/google/android/gms/common/Feature;\n    .locals 1\n"
+    }
+  ]
+}
