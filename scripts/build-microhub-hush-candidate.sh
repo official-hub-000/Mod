@@ -18,6 +18,18 @@ new = '''bundle="${EXPERIMENTAL_BUNDLE:?Expected the experimental patch bundle}"
 [[ -s "$bundle" ]] || fail "Experimental patch bundle is missing"'''
 if source.count(old) != 1:
     raise SystemExit('Standard build script changed; refusing to substitute bundle')
-pathlib.Path(sys.argv[2]).write_text(source.replace(old, new))
+source = source.replace(old, new)
+# The custom pipeline supplies clone identity and authority rewrites. Applying
+# Hush's separate clone patch first would run two conflicting clone systems.
+import os
+if os.environ.get('HUBBOOK_EXCLUDE_HUSH_CLONE') == '1':
+    old_select = '''selected = [patch["name"] for patch in catalog["patches"] if mode == "all" or patch.get("use")]
+expected = 132 if mode == "all" else 127'''
+    new_select = '''selected = [patch["name"] for patch in catalog["patches"] if (mode == "all" or patch.get("use")) and patch["name"] != "Clone install under another package name"]
+expected = 131 if mode == "all" else 127'''
+    if source.count(old_select) != 1:
+        raise SystemExit('Standard patch selection changed; refusing to modify selection')
+    source = source.replace(old_select, new_select)
+pathlib.Path(sys.argv[2]).write_text(source)
 PY
 bash "$tmp/build.sh" "$input" "$out" all

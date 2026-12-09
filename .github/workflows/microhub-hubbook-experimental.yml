@@ -1,0 +1,97 @@
+name: Build experimental MicroHub HubBook pair
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-hubbook-experimental.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: microhub-hubbook-experimental
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APKM_URL: https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install resource inspection tools
+        run: python3 -m pip install 'androguard==4.1.4' 'Pillow==11.3.0'
+      - name: Download experimental bundle and service
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p input bundle service output
+          gh run download 48382098575 --name microhub-hush-bundle-WIP-not-an-APK --dir bundle
+          (cd bundle/output && sha256sum -c SHA256SUMS)
+          gh release download microhub-experimental-c5f5ba21a258 -p MicroHub-experimental.apk -p SHA256SUMS -D service
+          (cd service && sha256sum -c SHA256SUMS)
+      - name: Download exact Facebook APKM
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o input/facebook.apkm "$APKM_URL"
+          test "$(stat -c %s input/facebook.apkm)" = 87794615
+          echo 'b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook.apkm' | sha256sum -c
+      - name: Build combined opt-in candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if bash scripts/build-microhub-hubbook-experimental.sh input/facebook.apkm output bundle/output/MicroHub-Hush-WIP.mpp 2>&1 | tee combined-build.log; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -q 'Received status code 429' combined-build.log; then exit 1; fi
+            echo "Maven rate-limited attempt $attempt; retrying"
+            sleep 30
+          done
+      - name: Record build outcome
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docs
+          if [[ -s output/route-verification.json && -s output/original-resource-integrity.json ]]; then
+            { echo '# Experimental MicroHub HubBook build'; echo; echo 'Static build checks passed. Device, account, message and security-alert behavior is unverified.'; echo; echo '```json'; cat output/route-verification.json; echo '```'; echo; echo '## Resource check'; echo '```json'; cat output/original-resource-integrity.json; echo '```'; } > docs/MICROHUB_HUBBOOK_BUILD_RESULT.md
+          elif [[ -f combined-build.log ]]; then
+            { echo '# Experimental MicroHub HubBook build failure'; echo; echo 'No combined APK was published.'; echo; echo '```'; tail -n 160 combined-build.log; echo '```'; } > docs/MICROHUB_HUBBOOK_BUILD_RESULT.md
+          fi
+          if [[ -f docs/MICROHUB_HUBBOOK_BUILD_RESULT.md ]]; then
+            git config user.name 'HubBook Build Bot'
+            git config user.email 'hubbook@users.noreply.github.com'
+            git add docs/MICROHUB_HUBBOOK_BUILD_RESULT.md
+            if ! git diff --cached --quiet; then
+              git commit -m 'Record experimental combined HubBook build result'
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+            fi
+          fi
+      - name: Upload diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experimental-microhub-hubbook-diagnostics
+          path: |
+            combined-build.log
+            output/*.log
+            output/*.json
+            output/*.txt
+            output/hush/*.json
+            output/hush/*.log
+            docs/MICROHUB_HUBBOOK_BUILD_RESULT.md
+          if-no-files-found: warn
+      - name: Publish experimental pair if static checks pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="hubbook-microhub-experimental-${GITHUB_SHA::12}"
+          gh release create "$tag" output/HubBook-MicroHub-experimental.apk service/MicroHub-experimental.apk output/custom-patch-report.md output/original-resource-integrity.json output/route-verification.json output/hush/patch-report.json output/SHA256SUMS \
+            --target "$GITHUB_SHA" --prerelease --title 'HubBook + MicroHub — experimental only' \
+            --notes 'EXPERIMENTAL: HubBook is routed to a microG-derived MicroHub fork; actual connection, account login, FCM/MQTT delivery and security alerts are not device tested. Do not rely on these builds for important messages or real accounts. The standard Google Play services build is separate. Hush clone patch excluded to avoid conflict with HubBook clone; remaining selected patches are reported. The approved glass redesign is not implemented. HubBook has a disposable test signing key and cannot update the previous build without uninstalling and potentially losing data. See reports for resource and patch limitations. Source: HushFacebook GPL-3.0 and ReVanced GmsCore/microG Apache-2.0; modifications and pins are in the repository.'
