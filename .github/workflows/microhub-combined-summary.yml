@@ -1,0 +1,50 @@
+name: Summarize experimental combined build
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-combined-summary.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Summarize successful build reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 48390019532 -n experimental-microhub-hubbook-diagnostics -D /tmp/results
+          gh release download hubbook-microhub-experimental-6df8f60fed77 -p SHA256SUMS -D /tmp/results
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('/tmp/results')
+          def one(name):
+              files = list(root.rglob(name))
+              if len(files) != 1:
+                  raise SystemExit(f'Expected exactly one {name}, got {files}')
+              return files[0]
+          custom = json.loads(one('custom-patch-report.json').read_text())
+          hush = json.loads(one('patch-report.json').read_text())
+          overlap = json.loads(one('hush-custom-overlap.json').read_text())
+          lines = ['# Experimental combined build summary', '',
+                   'Build 48390019532 passed its static checks. Device behavior and push delivery are not verified.', '',
+                   f"- Hush applied according to Morphe report: {len(hush['appliedPatches'])}",
+                   f"- Hush failures: {len(hush['failedPatches'])}",
+                   f"- Hush exclusions: {', '.join(custom['hushExcluded'])}",
+                   f"- Custom module statuses: {custom['statusCounts']}",
+                   f"- Custom method replacements skipped for Hush: {len(overlap['conflicts'])}", '',
+                   '## APK checksums', '', '```', one('SHA256SUMS').read_text().rstrip(), '```', '']
+          pathlib.Path('docs/MICROHUB_COMBINED_SUMMARY.md').write_text('\n'.join(lines))
+          PY
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/MICROHUB_COMBINED_SUMMARY.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record experimental combined build summary'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
