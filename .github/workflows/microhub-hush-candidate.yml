@@ -26,7 +26,8 @@ jobs:
           set -euo pipefail
           mkdir -p bundle input output
           gh run download 48382098575 --name microhub-hush-bundle-WIP-not-an-APK --dir bundle
-          (cd bundle && sha256sum -c SHA256SUMS)
+          test -f bundle/output/MicroHub-Hush-WIP.mpp
+          (cd bundle/output && sha256sum -c SHA256SUMS)
       - name: Download the exact source
         shell: bash
         run: |
@@ -38,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/build-microhub-hush-candidate.sh input/facebook.apkm output bundle/MicroHub-Hush-WIP.mpp 2>&1 | tee candidate-build.log
+          bash scripts/build-microhub-hush-candidate.sh input/facebook.apkm output bundle/output/MicroHub-Hush-WIP.mpp 2>&1 | tee candidate-build.log
       - name: Compare original base resources
         shell: bash
         run: |
