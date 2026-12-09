@@ -1,0 +1,72 @@
+name: Build experimental MicroHub Hush bundle
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths:
+      - .github/workflows/microhub-hush-bundle-experimental.yml
+      - scripts/prepare-hush-microhub-source.py
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: read
+concurrency:
+  group: microhub-hush-bundle-experimental
+  cancel-in-progress: false
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare pinned Hush source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/hush.tar.gz 'https://codeload.github.com/SysAdminDoc/HushFacebook/tar.gz/9e4596668354b003da0dccfa38da300e21a6f19a'
+          echo 'f176c461f0bf851d6db74280b4b31de6315f55a446398279eccc2f385a827263  /tmp/hush.tar.gz' | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/hush" output
+          tar -xzf /tmp/hush.tar.gz -C "$RUNNER_TEMP/hush" --strip-components=1
+          python3 scripts/prepare-hush-microhub-source.py "$RUNNER_TEMP/hush" output/source-changes.json
+          cp "$RUNNER_TEMP/hush/LICENSE" output/UPSTREAM-LICENSE.txt
+      - name: Build work-in-progress patch bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/hush"
+          ./gradlew --no-daemon --console=plain :patches:generatePatchesList :patches:buildAndroid 2>&1 | tee "$GITHUB_WORKSPACE/bundle-build.log"
+          shopt -s nullglob
+          bundles=(patches/build/release/*.mpp)
+          [[ ${#bundles[@]} == 1 ]]
+          cp "${bundles[0]}" "$GITHUB_WORKSPACE/output/MicroHub-Hush-WIP.mpp"
+          cp patches-list.json "$GITHUB_WORKSPACE/output/patches-list.json"
+          cd "$GITHUB_WORKSPACE/output"
+          sha256sum MicroHub-Hush-WIP.mpp > SHA256SUMS
+      - name: Record failure details
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f bundle-build.log ]]; then
+            { echo '# Experimental MicroHub Hush bundle build failure'; echo; echo '```'; tail -n 120 bundle-build.log; echo '```'; } > docs/MICROHUB_HUSH_BUNDLE_BUILD_ERROR.md
+            git config user.name 'HubBook Build Bot'
+            git config user.email 'hubbook@users.noreply.github.com'
+            git add docs/MICROHUB_HUSH_BUNDLE_BUILD_ERROR.md
+            if ! git diff --cached --quiet; then
+              git commit -m 'Record experimental Hush bundle build failure'
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+            fi
+          fi
+      - name: Upload work-in-progress bundle or diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: microhub-hush-bundle-WIP-not-an-APK
+          path: |
+            output/
+            bundle-build.log
+          if-no-files-found: warn
