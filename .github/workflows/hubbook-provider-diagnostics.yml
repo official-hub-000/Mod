@@ -31,7 +31,14 @@ jobs:
           files = list(root.glob('smali*/X/0ARY.smali'))
           assert len(files) == 1, files
           lines = ['# HubBook provider crash investigation', '', '## Reported class', '', '```smali', files[0].read_text(), '```', '', '## Provider references', '']
-          terms = ('ClientMessagePushDedupInfoProvider', 'FB_APP_COMMUNICATION')
+          for glob in ('smali*/X/085T.smali', 'smali*/com/facebook/messaging/push/dedup/provider/ClientMessagePushDedupInfoProvider$Impl.smali'):
+              found = list(root.glob(glob))
+              assert len(found) == 1, found
+              contents = found[0].read_text()
+              if 'Impl.smali' in glob:
+                  contents = contents.split('.end method', 1)[0] + '\n.end method'
+              lines += [f'## {glob}', '', '```smali', contents, '```', '']
+          terms = ('ClientMessagePushDedupInfoProvider', 'FB_APP_COMMUNICATION', 'LX/085T;->A03')
           for path in root.glob('smali*/**/*.smali'):
               text = path.read_text(encoding='utf-8', errors='replace')
               matches = [line.strip() for line in text.splitlines() if any(t in line for t in terms)]
