@@ -41,6 +41,7 @@ jobs:
           curl -fsSL --retry 3 -o input/facebook.apkm "$APKM_URL"
           test "$(stat -c %s input/facebook.apkm)" = 87794615
           echo 'b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook.apkm' | sha256sum -c
+      # Decoder uses a Maven Central mirror because repo.maven.apache.org rate-limited the runner.
       - name: Build combined opt-in candidate
         shell: bash
         run: |

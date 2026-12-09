@@ -30,6 +30,21 @@ expected = 131 if mode == "all" else 127'''
     if source.count(old_select) != 1:
         raise SystemExit('Standard patch selection changed; refusing to modify selection')
     source = source.replace(old_select, new_select)
+if os.environ.get('HUBBOOK_MAVEN_MIRROR') == '1':
+    anchor = 'echo "[3/8] Building the desktop Superpack decoder"'
+    mirror = '''python3 - "$hushfacebook_dir/scripts/superpack-desktop/settings.gradle.kts" <<'MIRRORPY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+old = 'mavenCentral()'
+if text.count(old) != 1:
+    raise SystemExit('Unexpected decoder repository definition')
+path.write_text(text.replace(old, 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }'))
+MIRRORPY
+'''
+    if source.count(anchor) != 1:
+        raise SystemExit('Standard decoder step changed; refusing mirror substitution')
+    source = source.replace(anchor, mirror + anchor)
 pathlib.Path(sys.argv[2]).write_text(source)
 PY
 bash "$tmp/build.sh" "$input" "$out" all
