@@ -45,5 +45,6 @@ grep -q "application-label:'HubBook'" "$out/metadata.txt"
 "$tools/zipalign" -c -p 4 "$out/HubBook-MicroHub-experimental.apk"
 java -Xmx4g -jar "$work/apktool.jar" d -f -r "$out/HubBook-MicroHub-experimental.apk" -o "$work/verify" > "$out/verify-decode.log" 2>&1
 python3 "$scripts/verify-microhub-hubbook.py" "$work/verify" "$out/route-verification.json"
+python3 "$scripts/verify-preserved-client-actions.py" "$work/verify" | tee "$out/preserved-client-actions.log"
 (cd "$out" && sha256sum HubBook-MicroHub-experimental.apk > SHA256SUMS)
 echo 'Built experimental combined candidate; device and push delivery are not verified.'
