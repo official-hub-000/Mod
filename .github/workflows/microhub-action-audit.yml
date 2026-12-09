@@ -45,6 +45,7 @@ jobs:
           code=$?
           set -e
           if [[ "$code" != 0 && "$code" != 1 ]] || [[ ! -s docs/MICROHUB_ACTION_AUDIT.json ]]; then exit 1; fi
+          python3 scripts/trace-microhub-actions.py docs/MICROHUB_ACTION_AUDIT.json /tmp/audit/hubbook docs/MICROHUB_ACTION_TRACE.json
           python3 - <<'PY'
           import json, pathlib
           d = json.loads(pathlib.Path('docs/MICROHUB_ACTION_AUDIT.json').read_text())
@@ -67,7 +68,7 @@ jobs:
           set -euo pipefail
           git config user.name 'HubBook Build Bot'
           git config user.email 'hubbook@users.noreply.github.com'
-          git add docs/MICROHUB_ACTION_AUDIT.json docs/MICROHUB_ACTION_AUDIT.md
+          git add docs/MICROHUB_ACTION_AUDIT.json docs/MICROHUB_ACTION_AUDIT.md docs/MICROHUB_ACTION_TRACE.json
           if ! git diff --cached --quiet; then
             git commit -m 'Record compiled MicroHub action audit'
             git push origin "HEAD:${GITHUB_REF_NAME}"
