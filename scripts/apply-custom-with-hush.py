@@ -70,8 +70,11 @@ if sorted(before_counts.values()) != sorted(after_counts.values()):
     raise ValueError('Hush permission references changed unexpectedly')
 p = out / 'custom-patch-report.json'
 report = json.loads(p.read_text())
-report['hushPatchesApplied'] = 131
-report['hushExcluded'] = ['Clone install under another package name (custom clone used instead)']
+hush_report = json.loads((out / 'hush/patch-report.json').read_text())
+report['hushPatchesApplied'] = len(hush_report['appliedPatches'])
+report['hushExcluded'] = ['Clone install under another package name (custom clone used instead)',
+                          'Material You theme (would change original resource values)',
+                          'AMOLED black theme (would change original resource values)']
 report['customMethodsSkippedToPreserveHush'] = conflicts
 report['hushPermissionRenames'] = [{'from': name, 'to': 'com.facebook.hub_' + name, 'references': count}
                                    for name, count in before_counts.items()]
@@ -87,7 +90,8 @@ p.write_text(json.dumps(report, indent=2) + '\n')
 # Regenerate summary rather than retaining the standalone patcher's misleading
 # claim of zero Hush patches or its pre-overlap status counts.
 md = ['# Experimental combined HubBook custom patch report', '',
-      '- Hush patches applied: 131; Hush clone excluded in favor of custom clone.',
+      f"- Hush patches reported applied: {report['hushPatchesApplied']}.",
+      '- Hush clone excluded in favor of custom clone; Material You and AMOLED excluded to preserve resource values.',
       '- Runtime and push delivery are untested.',
       '- Custom method replacements skipped to preserve Hush: ' + str(len(conflicts)), '', '## Module status', '']
 md += [f"- **{m['number']}. {m['title']}:** `{m['status']}`" for m in report['modules']]

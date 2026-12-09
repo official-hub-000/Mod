@@ -25,8 +25,9 @@ import os
 if os.environ.get('HUBBOOK_EXCLUDE_HUSH_CLONE') == '1':
     old_select = '''selected = [patch["name"] for patch in catalog["patches"] if mode == "all" or patch.get("use")]
 expected = 132 if mode == "all" else 127'''
-    new_select = '''selected = [patch["name"] for patch in catalog["patches"] if (mode == "all" or patch.get("use")) and patch["name"] != "Clone install under another package name"]
-expected = 131 if mode == "all" else 127'''
+    new_select = '''excluded = {"Clone install under another package name", "Material You theme", "AMOLED black theme"}
+selected = [patch["name"] for patch in catalog["patches"] if (mode == "all" or patch.get("use")) and patch["name"] not in excluded]
+expected = 129 if mode == "all" else 127'''
     if source.count(old_select) != 1:
         raise SystemExit('Standard patch selection changed; refusing to modify selection')
     source = source.replace(old_select, new_select)

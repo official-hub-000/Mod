@@ -9,8 +9,8 @@ scripts=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Hush clone patch conflicts with the custom clone pipeline. Record its
-# exclusion; custom item 64 supplies the package/label/authority rewrite.
+# Hush clone conflicts with the custom clone pipeline. Two theme patches
+# rewrite original resource values; exclude them pending a compatible approach.
 HUBBOOK_EXCLUDE_HUSH_CLONE=1 HUBBOOK_MAVEN_MIRROR=1 bash "$scripts/build-microhub-hush-candidate.sh" "$input" "$out/hush" "$bundle"
 hush="$out/hush/facebook-mod-707827135-all.apk"
 python3 - "$input" "$work" <<'PY'
