@@ -102,3 +102,4 @@
 
 - Patched methods: **12**
 - FLAG_SECURE files changed: **7**
+- Message-dedup provider routing files changed: **2**
