@@ -1047,3 +1047,14 @@ Evidence from the working standalone HubBook APK; presence does not prove a reso
 - `assets/MarketplaceHomeFeedQueryRendererQueryConfigs.json`
 - `assets/MarketplaceHomeQueryConfigs.json`
 - `assets/MarketplacePlainHomeAppQueryConfigs.json`
+
+## Bitmap icon samples
+
+- `res/s8e.png`: WEBP, (72, 72), RGBA, common colors [(3242, (0, 0, 0, 255)), (1762, (0, 0, 0, 0)), (23, (0, 0, 0, 239)), (20, (0, 0, 0, 223))]
+- `res/s8f.png`: WEBP, (72, 72), RGBA, common colors [(3425, (0, 0, 0, 0)), (1445, (0, 0, 0, 255)), (41, (0, 0, 0, 223)), (39, (0, 0, 0, 32))]
+- `res/s79.png`: WEBP, (72, 72), RGBA, common colors [(2924, (0, 0, 0, 255)), (1992, (0, 0, 0, 0)), (42, (0, 0, 0, 32)), (40, (0, 0, 0, 223))]
+- `res/s8i.png`: WEBP, (72, 72), RGBA, common colors [(3176, (0, 0, 0, 0)), (1680, (0, 0, 0, 255)), (56, (0, 0, 0, 32)), (40, (0, 0, 0, 223))]
+- `res/s7a.png`: WEBP, (72, 72), RGBA, common colors [(4392, (0, 0, 0, 0)), (732, (0, 0, 0, 255)), (24, (0, 0, 0, 230)), (24, (0, 0, 0, 136))]
+- `res/s7c.png`: WEBP, (72, 72), RGBA, common colors [(4680, (0, 0, 0, 0)), (468, (0, 0, 0, 255)), (24, (0, 0, 0, 227)), (12, (0, 0, 0, 73))]
+- `res/sgn.png`: WEBP, (72, 72), RGBA, common colors [(3441, (0, 0, 0, 255)), (1512, (0, 0, 0, 0)), (62, (0, 0, 0, 128)), (20, (0, 0, 0, 48))]
+- `res/sgq.png`: WEBP, (72, 72), RGBA, common colors [(3547, (0, 0, 0, 0)), (1265, (0, 0, 0, 255)), (116, (0, 0, 0, 128)), (34, (0, 0, 0, 239))]
