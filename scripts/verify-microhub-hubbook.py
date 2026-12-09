@@ -23,6 +23,12 @@ if missing:
     raise SystemExit('Missing contact/calendar permissions: ' + repr(sorted(missing)))
 if 'app.microhub.android.c2dm.permission.RECEIVE' not in permissions:
     raise SystemExit('MicroHub C2DM receive permission is missing')
+for suffix in ('permission.prod.FB_APP_COMMUNICATION', 'receiver.permission.ACCESS'):
+    old = 'app.hushfacebook.' + suffix
+    expected = 'com.facebook.hub_' + old
+    declared = [n for n in manifest.nodes if n.tag == 'permission' and attr(n, 'name') == expected]
+    if len(declared) != 1 or any(manifest._attribute_value(a) == old for n in manifest.nodes for a in n.attributes):
+        raise SystemExit('Hush clone permission not uniquely rewritten: ' + old)
 query = [n for n in manifest.nodes if n.tag == 'package' and attr(n, 'name') == 'app.microhub.android.gms']
 if not query:
     raise SystemExit('MicroHub package visibility query is missing')

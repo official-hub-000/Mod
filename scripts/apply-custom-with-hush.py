@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from facebook_binary_manifest import BinaryManifest
 
 if len(sys.argv) != 4:
     raise SystemExit('Usage: apply-custom-with-hush.py DECODED_APK OUTPUT_DIR OVERLAP_JSON')
@@ -18,13 +19,62 @@ custom = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(custom)
 custom.BOOLEAN_FALSE_METHODS = tuple(x for x in custom.BOOLEAN_FALSE_METHODS if x not in blocked)
 custom.NULL_OBJECT_METHODS = tuple(x for x in custom.NULL_OBJECT_METHODS if x not in blocked)
+
+# Hush already renamed two stock shared permissions to app.hushfacebook.*.
+# Its SharedPermissions extension detects a clone-prefixed form:
+# <running package>_app.hushfacebook.*. The standard manifest patcher refuses
+# collisions, and does not know Hush added these names. Temporarily map only
+# these exact names beneath the stock package so its existing clone logic moves
+# every declaration/reference; then convert those temporary names to the exact
+# clone-prefixed form understood by the extension. No protection levels change.
+hush_permissions = (
+    'app.hushfacebook.permission.prod.FB_APP_COMMUNICATION',
+    'app.hushfacebook.receiver.permission.ACCESS',
+)
+source_to_temp = {name: 'com.facebook.katana.__hub_hush_' + str(i) for i, name in enumerate(hush_permissions)}
+temp_to_target = {temp.replace('com.facebook.katana.', 'com.facebook.hub.', 1): 'com.facebook.hub_' + name
+                  for name, temp in source_to_temp.items()}
+manifest_path = root / 'AndroidManifest.xml'
+
+def rename_values(mapping):
+    manifest = BinaryManifest(manifest_path.read_bytes())
+    counts = {name: 0 for name in mapping}
+    declared = {name: 0 for name in mapping}
+    values = {manifest._attribute_value(a) for n in manifest.nodes for a in n.attributes}
+    if any(target in values for target in mapping.values()):
+        raise ValueError('Temporary/target Hush permission name already present')
+    for node in manifest.nodes:
+        for attribute in node.attributes:
+            value = manifest._attribute_value(attribute)
+            if value not in mapping:
+                continue
+            if attribute.namespace != manifest.android_namespace:
+                raise ValueError('Unexpected non-Android Hush permission attribute')
+            attribute_name = manifest.pool.strings[attribute.name]
+            if attribute_name not in ('name', 'permission', 'readPermission', 'writePermission'):
+                raise ValueError('Unexpected Hush permission attribute ' + attribute_name)
+            manifest._set_string_attribute(node, attribute_name, mapping[value])
+            counts[value] += 1
+            if node.tag == 'permission' and attribute_name == 'name':
+                declared[value] += 1
+    if any(counts[name] < 2 or declared[name] != 1 for name in mapping):
+        raise ValueError('Unexpected Hush permission declarations/references: ' + repr((counts, declared)))
+    manifest_path.write_bytes(manifest.serialize())
+    return counts
+
+before_counts = rename_values(source_to_temp)
 sys.argv = ['custom-facebook-patcher.py', str(root), str(out), 'com.facebook.hub', 'HubBook']
 custom.main()
+after_counts = rename_values(temp_to_target)
+if sorted(before_counts.values()) != sorted(after_counts.values()):
+    raise ValueError('Hush permission references changed unexpectedly')
 p = out / 'custom-patch-report.json'
 report = json.loads(p.read_text())
 report['hushPatchesApplied'] = 131
 report['hushExcluded'] = ['Clone install under another package name (custom clone used instead)']
 report['customMethodsSkippedToPreserveHush'] = conflicts
+report['hushPermissionRenames'] = [{'from': name, 'to': 'com.facebook.hub_' + name, 'references': count}
+                                   for name, count in before_counts.items()]
 if conflicts:
     module = next(m for m in report['modules'] if m['number'] == 2)
     if module['status'] == 'applied':
