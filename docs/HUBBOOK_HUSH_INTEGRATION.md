@@ -1,6 +1,6 @@
 # HubBook + HushFacebook integration status
 
-The user selected all 132 HushFacebook v0.27.0 patches as **features to include**, with a settings entry named **Hub**. A MicroHub-specific Hush-only diagnostic candidate reported all 132 patches applied (see `MICROHUB_HUSH_CANDIDATE_DIAGNOSTIC.md`). It was not the requested combined HubBook APK: it used Hush clone defaults, lacked the custom pipeline and Hub entry, and its resource table changed. This is not evidence of runtime operation or an assertion that the patches exist in any released HubBook APK.
+The user selected all 132 HushFacebook v0.27.0 patches as **features to include**, with a settings entry named **Hub**. The experimental combined MicroHub HubBook build reports 129 Hush patches applied, with the Hush clone replaced by the custom clone and Material You and AMOLED excluded to preserve original resource values. It also includes the existing custom modifications and a Hub row literal. These are static build results, not proof of runtime behavior; see `MICROHUB_COMBINED_SUMMARY.md` and `MICROHUB_HUBBOOK_BUILD_RESULT.md`. The regular Google Play services build is unchanged.
 
 ## Non-negotiable existing requirements
 
