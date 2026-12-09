@@ -1,0 +1,155 @@
+{
+  "runtimeVerified": false,
+  "scope": "Exact smali literals only. Does not check intent target, exported status, authorization or runtime.",
+  "referencedActionCount": 21,
+  "referencedActionsNotDeclared": 18,
+  "actions": [
+    {
+      "original": "com.google.android.c2dm.intent.RECEIVE",
+      "hubbookLiteral": "com.google.android.c2dm.intent.RECEIVE",
+      "literalOccurrences": 1,
+      "targetDeclared": true,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.c2dm.intent.REGISTER",
+      "hubbookLiteral": "com.google.android.c2dm.intent.REGISTER",
+      "literalOccurrences": 2,
+      "targetDeclared": true,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.account.authapi.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.account.authapi.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.api.credentials.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.api.credentials.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.api.identity.service.authorization.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.api.identity.service.authorization.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.api.identity.service.credentialsaving.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.api.identity.service.credentialsaving.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.api.identity.service.signin.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.api.identity.service.signin.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.api.signin.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.api.signin.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.blockstore.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.blockstore.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.GOOGLE_SIGN_IN",
+      "hubbookLiteral": "app.microhub.android.gms.auth.GOOGLE_SIGN_IN",
+      "literalOccurrences": 2,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.auth.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.clearcut.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.clearcut.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.common.telemetry.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.common.telemetry.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.fido.fido2.regular.START",
+      "hubbookLiteral": "app.microhub.android.gms.fido.fido2.regular.START",
+      "literalOccurrences": 2,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.location.places.GeoDataApi",
+      "hubbookLiteral": "app.microhub.android.gms.location.places.GeoDataApi",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.location.places.PlaceDetectionApi",
+      "hubbookLiteral": "app.microhub.android.gms.location.places.PlaceDetectionApi",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.safetynet.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.safetynet.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.signin.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.signin.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.iid.TOKEN_REQUEST",
+      "hubbookLiteral": "com.google.iid.TOKEN_REQUEST",
+      "literalOccurrences": 2,
+      "targetDeclared": true,
+      "originalDeclared": true
+    },
+    {
+      "original": "com.google.android.gms.identitycredentials.service.START",
+      "hubbookLiteral": "app.microhub.android.gms.identitycredentials.service.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": false
+    },
+    {
+      "original": "com.google.android.gms.auth.api.phone.service.SmsRetrieverApiService.START",
+      "hubbookLiteral": "app.microhub.android.gms.auth.api.phone.service.SmsRetrieverApiService.START",
+      "literalOccurrences": 1,
+      "targetDeclared": false,
+      "originalDeclared": true
+    }
+  ]
+}
