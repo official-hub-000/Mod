@@ -42,7 +42,16 @@ jobs:
           key_hash=$(keytool -exportcert -keystore "$keystore" -storetype PKCS12 -storepass:env OLD_KEY_PASS -alias hubbook | sha256sum | cut -d ' ' -f1)
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           echo 'stage=compare APK certificate' >> "$GITHUB_OUTPUT"
-          apk_hash=$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          if ! "$signer" verify --print-certs "$apk" > "$work/verify.log" 2>&1; then
+            if grep -qi 'No such file or directory' "$work/verify.log"; then detail='apksigner not found';
+            elif grep -qi 'does not verify' "$work/verify.log"; then detail='APK verification failed';
+            else detail='apksigner could not verify APK'; fi
+            echo "detail=$detail" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          apk_hash=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$work/verify.log")
+          echo "key_certificate_sha256=$key_hash" >> "$GITHUB_OUTPUT"
+          echo "apk_certificate_sha256=$apk_hash" >> "$GITHUB_OUTPUT"
           [[ -n "$key_hash" && "$key_hash" = "$apk_hash" ]] || { echo 'Signer mismatch'; exit 1; }
           unset OLD_KEY_PASS
           echo 'matched=true' >> "$GITHUB_OUTPUT"
@@ -57,6 +66,9 @@ jobs:
             echo 'CI run: '"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo 'Key matches the previously delivered APK: ${{ steps.verify.outputs.matched }}'
             echo 'Last verification stage: ${{ steps.verify.outputs.stage }}'
+            echo 'Detail: ${{ steps.verify.outputs.detail }}'
+            echo 'Key public certificate SHA-256: ${{ steps.verify.outputs.key_certificate_sha256 }}'
+            echo 'APK public certificate SHA-256: ${{ steps.verify.outputs.apk_certificate_sha256 }}'
             echo
             echo 'The old workflow uploaded its private signing key as a GitHub Actions artifact and used a password visible in the old build script. Treat that identity as potentially exposed. Do not automatically use it to sign further releases. Device installation and the particular version currently installed remain unverified.'
           } > docs/HUBBOOK_EXISTING_SIGNER_CHECK.md
