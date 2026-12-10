@@ -1,0 +1,53 @@
+name: Summarize Google services integration report
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-google-summary.yml"]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read CI diagnostic reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 48514650954 --name hubbook-google-integration-diagnostics --dir "$RUNNER_TEMP/google-reports"
+          python3 - "$RUNNER_TEMP/google-reports" <<'PY'
+          import json
+          import pathlib
+          import sys
+          root = pathlib.Path(sys.argv[1])
+          def one(name):
+              paths = list(root.rglob(name))
+              if len(paths) != 1:
+                  raise SystemExit(f'Expected one {name}, found {len(paths)}')
+              return json.loads(paths[0].read_text())
+          custom, hush = one('custom-patch-report.json'), one('patch-report.json')
+          if custom['servicesMode'] != 'google':
+              raise SystemExit('Unexpected services mode')
+          applied = hush['appliedPatches']
+          if not hush['success'] or hush['failedPatches'] or 'GmsCore support' in applied:
+              raise SystemExit('Unexpected Hush patch result')
+          counts = custom['statusCounts']
+          out = pathlib.Path('docs/HUBBOOK_GOOGLE_BUILD_SUMMARY.md')
+          out.write_text('\n'.join([
+              '# Google services HubBook integration summary', '',
+              'CI run `48514650954` assembled and checked an unpublished throwaway-key APK; it was not tested on a device and is not a release.', '',
+              f'- Hush patches applied: {len(applied)}; GmsCore support excluded to retain the Google-services path.',
+              '- Other exclusions: Hush clone (custom clone instead), Material You and AMOLED (original resources), Play Store updates (maximum version code).',
+              f'- Custom checklist status counts: {json.dumps(counts, sort_keys=True)}.',
+              '- Contacts/calendar and selected Google push declarations passed static comparisons against the original input.',
+              '- Login, FCM/MQTT delivery, security, coexistence and actual glass appearance remain unverified.',
+              '- Many custom items and whole-app redesign remain incomplete. A persistent signing identity is not provisioned.', '',
+          ]))
+          PY
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/HUBBOOK_GOOGLE_BUILD_SUMMARY.md
+          if ! git diff --cached --quiet; then git commit -m 'Summarize Google-services integration'; git push origin "HEAD:${GITHUB_REF_NAME}"; fi
