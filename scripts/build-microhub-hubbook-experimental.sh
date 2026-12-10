@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
-# Experimental integration; never changes the standard Google services build.
+# Experimental integration. HUBBOOK_SERVICES_MODE=google explicitly excludes
+# GmsCore rerouting; the default microhub mode remains separate and opt-in.
 set -euo pipefail
-if [[ $# != 3 ]]; then echo "Usage: $0 INPUT.apkm OUTPUT_DIR EXPERIMENTAL_HUSH.mpp" >&2; exit 2; fi
+if [[ $# != 3 ]]; then echo "Usage: $0 INPUT.apkm OUTPUT_DIR HUSH_BUNDLE.mpp" >&2; exit 2; fi
+export HUBBOOK_SERVICES_MODE=${HUBBOOK_SERVICES_MODE:-microhub}
+case "$HUBBOOK_SERVICES_MODE" in
+  google) apk_name=HubBook-Google-experimental.apk ;;
+  microhub) apk_name=HubBook-MicroHub-experimental.apk ;;
+  *) echo 'HUBBOOK_SERVICES_MODE must be google or microhub' >&2; exit 2 ;;
+esac
 input=$(realpath "$1")
 out=$(mkdir -p "$2" && realpath "$2")
 bundle=$(realpath "$3")
@@ -42,17 +49,21 @@ python3 "$scripts/verify-facebook-resources.py" "$work/base.apk" "$work/split_co
 
 tools="${ANDROID_HOME:?Android SDK required}/build-tools/35.0.0"
 "$tools/zipalign" -p -f 4 "$work/combined-unsigned.apk" "$work/aligned.apk"
-bash "$scripts/sign-hubbook-apk.sh" "$work/aligned.apk" "$out/HubBook-MicroHub-experimental.apk"
-"$tools/apksigner" verify --verbose --print-certs "$out/HubBook-MicroHub-experimental.apk" > "$out/signer.txt"
-"$tools/aapt" dump badging "$out/HubBook-MicroHub-experimental.apk" > "$out/metadata.txt"
+bash "$scripts/sign-hubbook-apk.sh" "$work/aligned.apk" "$out/$apk_name"
+"$tools/apksigner" verify --verbose --print-certs "$out/$apk_name" > "$out/signer.txt"
+"$tools/aapt" dump badging "$out/$apk_name" > "$out/metadata.txt"
 grep -q "package: name='com.facebook.hub'" "$out/metadata.txt"
 grep -q "application-label:'HubBook'" "$out/metadata.txt"
 grep -q "versionCode='707827135'" "$out/metadata.txt" || { echo 'Unexpected version code; refusing to publish' >&2; exit 1; }
-"$tools/zipalign" -c -p 4 "$out/HubBook-MicroHub-experimental.apk"
-java -Xmx4g -jar "$work/apktool.jar" d -f -r "$out/HubBook-MicroHub-experimental.apk" -o "$work/verify" > "$out/verify-decode.log" 2>&1
-python3 "$scripts/verify-microhub-hubbook.py" "$work/verify" "$out/route-verification.json"
+"$tools/zipalign" -c -p 4 "$out/$apk_name"
+java -Xmx4g -jar "$work/apktool.jar" d -f -r "$out/$apk_name" -o "$work/verify" > "$out/verify-decode.log" 2>&1
+if [[ "$HUBBOOK_SERVICES_MODE" == google ]]; then
+  python3 "$scripts/verify-google-hubbook.py" "$work/base.apk" "$work/verify" "$out/route-verification.json"
+else
+  python3 "$scripts/verify-microhub-hubbook.py" "$work/verify" "$out/route-verification.json"
+fi
 python3 "$scripts/brand-hub-settings-header.py" --verify "$work/verify" | tee -a "$out/hub-header.log"
 python3 "$scripts/verify-glass-hub-settings.py" "$work/verify" | tee "$out/glass-settings.log"
 python3 "$scripts/verify-preserved-client-actions.py" "$work/verify" | tee "$out/preserved-client-actions.log"
-(cd "$out" && sha256sum HubBook-MicroHub-experimental.apk > SHA256SUMS)
-echo 'Built experimental combined candidate; device and push delivery are not verified.'
+(cd "$out" && sha256sum "$apk_name" > SHA256SUMS)
+echo "Built experimental $HUBBOOK_SERVICES_MODE combined candidate; device and push delivery are not verified."

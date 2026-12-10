@@ -2,6 +2,7 @@
 """Run the custom patcher, preserving the specifically audited Hush overlap."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 from facebook_binary_manifest import BinaryManifest
@@ -76,6 +77,12 @@ report['hushExcluded'] = ['Clone install under another package name (custom clon
                           'Material You theme (would change original resource values)',
                           'AMOLED black theme (would change original resource values)',
                           'Disable Play Store updates (max version code prevents normal switching and future updates)']
+service_mode = os.environ.get('HUBBOOK_SERVICES_MODE', 'microhub')
+if service_mode not in ('microhub', 'google'):
+    raise ValueError('Unknown services mode')
+report['servicesMode'] = service_mode
+if service_mode == 'google':
+    report['hushExcluded'].append('GmsCore support (Google Play services retained instead)')
 report['customMethodsSkippedToPreserveHush'] = conflicts
 report['hushPermissionRenames'] = [{'from': name, 'to': 'com.facebook.hub_' + name, 'references': count}
                                    for name, count in before_counts.items()]
@@ -93,6 +100,7 @@ p.write_text(json.dumps(report, indent=2) + '\n')
 md = ['# Experimental combined HubBook custom patch report', '',
       f"- Hush patches reported applied: {report['hushPatchesApplied']}.",
       '- Hush clone excluded in favor of custom clone; Material You and AMOLED excluded to preserve resource values.',
+      f'- Services mode: {service_mode}; GmsCore support is excluded for Google mode.',
       '- Runtime and push delivery are untested.',
       '- Custom method replacements skipped to preserve Hush: ' + str(len(conflicts)), '', '## Module status', '']
 md += [f"- **{m['number']}. {m['title']}:** `{m['status']}`" for m in report['modules']]

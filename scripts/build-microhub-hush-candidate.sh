@@ -26,11 +26,23 @@ if os.environ.get('HUBBOOK_EXCLUDE_HUSH_CLONE') == '1':
     old_select = '''selected = [patch["name"] for patch in catalog["patches"] if mode == "all" or patch.get("use")]
 expected = 132 if mode == "all" else 127'''
     new_select = '''excluded = {"Clone install under another package name", "Material You theme", "AMOLED black theme", "Disable Play Store updates"}
-selected = [patch["name"] for patch in catalog["patches"] if (mode == "all" or patch.get("use")) and patch["name"] not in excluded]
+services_mode = __import__("os").environ.get("HUBBOOK_SERVICES_MODE", "microhub")
+if services_mode not in ("google", "microhub"):
+    raise SystemExit("Invalid HubBook services mode")
+if mode != "all":
+    raise SystemExit("The combined HubBook build requires all-mode selection")
+if services_mode == "google":
+    excluded.add("GmsCore support")
+all_names = {patch["name"] for patch in catalog["patches"]}
+if not excluded.issubset(all_names):
+    raise SystemExit("An expected exclusion is missing from the Hush patch catalog")
+selected = [patch["name"] for patch in catalog["patches"] if patch["name"] not in excluded]
 required_glass = {"Tab bar at the bottom", "Post menu items", "Home header text"}
-if mode == "all" and not required_glass.issubset(selected):
+if not required_glass.issubset(selected):
     raise SystemExit("Required glass navigation hooks missing from selected patches")
-expected = 128 if mode == "all" else 127'''
+if ("GmsCore support" in selected) != (services_mode == "microhub"):
+    raise SystemExit("GmsCore patch selection disagrees with services mode")
+expected = 127 if services_mode == "google" else 128'''
     if source.count(old_select) != 1:
         raise SystemExit('Standard patch selection changed; refusing to modify selection')
     source = source.replace(old_select, new_select)
