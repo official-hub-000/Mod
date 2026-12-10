@@ -1,0 +1,60 @@
+name: Check previously installed HubBook signer
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-existing-signer-check.yml"]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify retained key against the previously delivered APK
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "$RUNNER_TEMP/signer-check.XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          gh run download 48235016807 --name HubBook-custom --dir "$work"
+          keystore=$(find "$work" -type f -name '*.p12' -print -quit)
+          apk=$(find "$work" -type f -name 'HubBook-standalone.apk' -print -quit)
+          [[ -n "$keystore" && -n "$apk" ]] || { echo 'Expected key or APK absent'; exit 1; }
+          echo '1bef43076e9a3032be1bb35d7fc7af970dcbbd4c33d783f96f9fd712eb8b950e  '"$apk" | sha256sum -c
+          # Recover the old default from the old build script without printing it.
+          export OLD_KEY_PASS=$(git show 64a5548:scripts/build-custom-facebook.sh | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"MODSTUDIO_KEYSTORE_PASSWORD:-([^}]+)",s); assert m; print(m.group(1))')
+          echo "::add-mask::$OLD_KEY_PASS"
+          key_hash=$(keytool -exportcert -keystore "$keystore" -storetype PKCS12 -storepass:env OLD_KEY_PASS -alias hubbook | sha256sum | cut -d ' ' -f1)
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          apk_hash=$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          [[ -n "$key_hash" && "$key_hash" = "$apk_hash" ]] || { echo 'Signer mismatch'; exit 1; }
+          unset OLD_KEY_PASS
+          echo 'matched=true' >> "$GITHUB_OUTPUT"
+      - name: Record outcome, without retaining key
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo '# Previously delivered HubBook signing identity'
+            echo
+            echo 'CI run: '"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo 'Key matches the previously delivered APK: ${{ steps.verify.outputs.matched }}'
+            echo
+            echo 'The old workflow uploaded its private signing key as a GitHub Actions artifact and used a password visible in the old build script. Treat that identity as potentially exposed. Do not automatically use it to sign further releases. Device installation and the particular version currently installed remain unverified.'
+          } > docs/HUBBOOK_EXISTING_SIGNER_CHECK.md
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/HUBBOOK_EXISTING_SIGNER_CHECK.md
+          if ! git diff --cached --quiet; then git commit -m 'Record previous signer check'; git push origin "HEAD:${GITHUB_REF_NAME}"; fi
