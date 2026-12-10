@@ -1,6 +1,6 @@
 # HubBook + HushFacebook integration status
 
-The user selected all 132 HushFacebook v0.27.0 patches as **features to include**, with a settings entry named **Hub**. The experimental combined MicroHub HubBook build reports 129 Hush patches applied, with the Hush clone replaced by the custom clone and Material You and AMOLED excluded to preserve original resource values. It also includes the existing custom modifications and a Hub row literal. These are static build results, not proof of runtime behavior; see `MICROHUB_COMBINED_SUMMARY.md` and `MICROHUB_HUBBOOK_BUILD_RESULT.md`. The regular Google Play services build is unchanged.
+The user selected all 132 HushFacebook v0.27.0 patches as **features to include**, with a settings entry named **Hub**. The experimental MicroHub path includes the selected Hush patches except the clone, two resource-changing themes and maximum-version-code patch. A separate Google Play services path additionally excludes GmsCore support. The newer Google-services test build reported 127 Hush patches applied and passed static checks; see `HUBBOOK_GOOGLE_INTEGRATION_CHECK.md`. Both paths include the existing custom modifications, selected Hush feature defaults, and a Hub row literal. These are static results, not proof of runtime behavior. No new production-signed APK has been released.
 
 ## Non-negotiable existing requirements
 
@@ -8,7 +8,7 @@ The user selected all 132 HushFacebook v0.27.0 patches as **features to include*
 - Keep contacts and calendar permissions (custom items 49–50 remain skipped).
 - Preserve FCM/MQTT message delivery and security-alert pushes; use package `com.facebook.hub`, label `HubBook`, and support coexistence with stock Facebook.
 - Keep original Facebook resource configurations and bytes except explicitly verified changes; avoid Apktool resource recompilation. A standalone signed APK must include the required density resources.
-- The glass iOS-inspired UI remains a mockup, not a completed redesign.
+- Glass-inspired settings colors and existing Hush navigation/post-menu glass effects are integrated in the WIP bundles, but the approved whole-app redesign remains incomplete and no appearance has been device-validated.
 
 ## Known integration conflicts
 
@@ -21,7 +21,7 @@ The user selected all 132 HushFacebook v0.27.0 patches as **features to include*
 
 ## Hub settings entry
 
-Upstream's `MenuSettingsRow.withRow` supplies the localized text for a Settings and privacy row; `onTap` identifies the row by ID, not its label. `scripts/rename-hush-menu-entry.py` is a narrow, fail-closed **prototype** that renames that one literal to `Hub` in an Apktool code-only decode already containing this Hush hook. It does not create the Hush settings UI, patch an APK, alter click routing, or guarantee runtime success. It has been tested against synthetic smali only, not an actual Hush-patched APK. The launcher shortcut and other upstream branding are intentionally not renamed. Upstream retains its copyright and GPL-3.0 licensing obligations.
+Upstream's `MenuSettingsRow.withRow` supplies the localized text for a Settings and privacy row; `onTap` identifies the row by ID, not its label. `scripts/rename-hush-menu-entry.py` is a narrow, fail-closed transform that renames that literal to `Hub` in a code-only decode containing the Hush hook. It has been applied in combined CI builds, but its appearance and tap behavior have not been device-tested. The launcher shortcut and other upstream branding are intentionally not renamed. Upstream retains its copyright and GPL-3.0 licensing obligations.
 
 ## Required verification before a release
 
