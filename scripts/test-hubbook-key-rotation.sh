@@ -24,7 +24,7 @@ done
 make_apk() {
   local code=$1
   cat > "$work/AndroidManifest.xml" <<EOF
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$pkg" android:versionCode="$code" android:versionName="$code"><uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/><application android:label="Rotation Test" android:debuggable="true"/></manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$pkg" android:versionCode="$code" android:versionName="$code"><uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/><application android:label="Rotation Test" android:debuggable="true" android:hasCode="false"/></manifest>
 EOF
   "$build/aapt" package -f -M "$work/AndroidManifest.xml" -I "$android_jar" -F "$work/raw-$code.apk"
   "$build/zipalign" -f 4 "$work/raw-$code.apk" "$work/aligned-$code.apk"
