@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import hashlib
+from unittest.mock import patch
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,7 +13,7 @@ spec.loader.exec_module(mod)
 
 def fixture():
     settings = 'import static java.lang.Boolean.TRUE;\n' + '\n'.join(
-        f'new BooleanSetting("{key}", FALSE);' for key in mod.KEYS) + '\n'
+        f'new BooleanSetting("{key}", FALSE);' for key in mod.KEYS) + '\n' + mod.QUALITY_OLD + '\n'
     stories = 'StoriesSetting(String key) { super(key, false, false); }'
     notifications = '\n'.join(f'kinds.put("{k}", Group.{v});' for k, v in mod.NOTIFICATION_MAP.items())
     notifications += '\nif (kind == null) return false;\nboolean block = group != null && Utils.settingsReady()\nreturn false;\n        }\n    }'
@@ -19,12 +21,21 @@ def fixture():
 
 
 class FeatureDefaultTest(unittest.TestCase):
+    def setUp(self):
+        # The synthetic fixture is intentionally not the real pinned source.
+        _, _, notifications = fixture()
+        mock = patch.object(mod, 'NOTIFICATIONS_SHA256', hashlib.sha256(notifications.encode()).hexdigest())
+        mock.start()
+        self.addCleanup(mock.stop)
+
     def test_exact_settings_changed_and_no_preferences_written(self):
         settings, stories, notifications = fixture()
         updated, updated_stories = mod.transform(settings, stories, notifications)
         for key in mod.KEYS:
             self.assertIn(f'new BooleanSetting("{key}", TRUE)', updated)
             updated = updated.replace(f'new BooleanSetting("{key}", TRUE', f'new BooleanSetting("{key}", FALSE')
+        self.assertIn(mod.QUALITY_NEW, updated)
+        updated = updated.replace(mod.QUALITY_NEW, mod.QUALITY_OLD)
         self.assertEqual(updated, settings)
         self.assertEqual(updated_stories.replace('super(key, true, false);', 'super(key, false, false);'), stories)
 
@@ -32,8 +43,11 @@ class FeatureDefaultTest(unittest.TestCase):
         settings, stories, notifications = fixture()
         for bad in (notifications.replace('ONTHISDAY', 'CHANGED'),
                     notifications + '\nkinds.put("SECURITY_ALERT", Group.BIRTHDAYS);',
+                    notifications + '\nkinds.put("ACCOUNT_REVIEW", Group.BIRTHDAYS);',
+                    notifications + '\nkinds.put("BIRTHDAY_REMINDER", Group.EVENTS);',
                     notifications.replace('if (kind == null) return false;', '')):
             with self.assertRaises(ValueError): mod.transform(settings, stories, bad)
+        with self.assertRaises(ValueError): mod.transform(settings.replace(mod.QUALITY_OLD, mod.QUALITY_NEW), stories, notifications)
         with self.assertRaises(ValueError): mod.transform(settings + settings, stories, notifications)
         with self.assertRaises(ValueError): mod.transform(settings, stories.replace('false, false', 'true, false'), notifications)
 

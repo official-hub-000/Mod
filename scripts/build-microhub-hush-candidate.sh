@@ -42,7 +42,9 @@ required_features = {"Hide Reels in the feed", "Hide Stories tray", "Hide sugges
                      "Block background-return feed refresh", "Allow screenshots", "Block screenshot detection",
                      "Hide typing indicator", "Hide read receipts", "Tap to play", "Picture-in-picture",
                      "Keep playing in the background", "View stories anonymously", "Hide tab badges",
-                     "Block promotional notifications"}
+                     "Block promotional notifications", "Hide the Reels tab", "Default playback quality",
+                     "Post action buttons", "Download any video", "Download any photo",
+                     "Clean up Reels", "Upload Stories in HD"}
 if not (required_glass | required_features).issubset(selected):
     raise SystemExit("Required glass or selected feature hooks missing from selected patches")
 if ("GmsCore support" in selected) != (services_mode == "microhub"):

@@ -14,6 +14,10 @@ import re
 SETTINGS = 'extensions/facebook/src/main/java/app/morphe/extension/facebook/settings/Settings.java'
 STORIES = 'extensions/facebook/src/main/java/app/morphe/extension/facebook/settings/StoriesSetting.java'
 NOTIFICATIONS = 'extensions/facebook/src/main/java/app/morphe/extension/facebook/notifications/NotificationKinds.java'
+# Exact pinned upstream file, not proof of Facebook's server-side classification.
+NOTIFICATIONS_SHA256 = '5d6c3e1919bd0870c1f35c060f70c9a234e30e1b8592bbec23e3e238366ad6e3'
+QUALITY_OLD = 'new EnumSetting<>("hushfacebook_playback_quality", PlaybackQuality.AUTO);'
+QUALITY_NEW = 'new EnumSetting<>("hushfacebook_playback_quality", PlaybackQuality.HIGHEST);'
 # Checklist mapping records approximate coverage, not proof of complete items.
 # In particular Tap to play covers more media than just videos and reels; PiP
 # is Android 12+ and only the Hush-supported video surfaces.
@@ -34,6 +38,13 @@ KEYS = {
     'hushfacebook_block_memory_notifications': [52],
     'hushfacebook_block_birthday_notifications': [51],
     'hushfacebook_hide_app_icon_count': [55],
+    'hushfacebook_hide_reels_tab': [21, 22],
+    'hushfacebook_default_playback_quality': [25],
+    'hushfacebook_post_download_button': [31],
+    'hushfacebook_download_videos': [31],
+    'hushfacebook_post_menu_photo_save': [32],
+    'hushfacebook_original_audio': [38],
+    'hushfacebook_upload_stories_in_hd': [41],
 }
 NOTIFICATION_MAP = {
     'TOP_TRENDING_VIDEO': 'TRENDING_VIDEOS', 'PERSONALIZED_REELS': 'TRENDING_VIDEOS',
@@ -44,6 +55,10 @@ NOTIFICATION_MAP = {
 def transform(settings: str, stories: str, notifications: str):
     if 'import static java.lang.Boolean.TRUE;' not in settings:
         raise ValueError('Boolean TRUE import missing')
+    # Check the whole source, not just a subset of map entries: added categories
+    # or changed control flow must receive a fresh security review.
+    if hashlib.sha256(notifications.encode('utf-8')).hexdigest() != NOTIFICATIONS_SHA256:
+        raise ValueError('notification filter differs from reviewed pinned source')
     # Check upstream's selective push filtering remains structurally intact.
     entries = dict(re.findall(r'kinds\.put\("([A-Z0-9_]+)", Group\.([A-Z_]+)\);', notifications))
     if any(entries.get(kind) != group for kind, group in NOTIFICATION_MAP.items()):
@@ -61,6 +76,9 @@ def transform(settings: str, stories: str, notifications: str):
         if settings.count(old) != 1 or settings.count(new):
             raise ValueError(f'{key}: unexpected default or duplicate')
         updated = updated.replace(old, new, 1)
+    if settings.count(QUALITY_OLD) != 1 or settings.count(QUALITY_NEW):
+        raise ValueError('playback quality default changed')
+    updated = updated.replace(QUALITY_OLD, QUALITY_NEW, 1)
     old_stories = 'super(key, false, false);'
     new_stories = 'super(key, true, false);'
     if stories.count(old_stories) != 1 or stories.count(new_stories):
@@ -79,7 +97,8 @@ def apply(root: Path, report: Path):
         path.write_text(text, encoding='utf-8')
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps({'changedDefaults': KEYS, 'storiesTrayAndBetweenPosts': [16],
-        'allowedNotificationsChecked': list(NOTIFICATION_MAP), 'changes': changes,
+        'allowedNotificationsChecked': list(NOTIFICATION_MAP), 'notificationSourceSha256': NOTIFICATIONS_SHA256,
+        'playbackQualityDefault': 'highest available per video', 'changes': changes,
         'savedPreferencesOverridden': False, 'runtimeValidated': False,
         'warning': 'Approximate partial feature coverage. No device, privacy, login, security or message delivery validation.'}, indent=2) + '\n', encoding='utf-8')
 
