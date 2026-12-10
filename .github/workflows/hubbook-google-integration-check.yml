@@ -1,0 +1,94 @@
+name: Check Google services glass build without publishing APK
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-google-integration-check.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HUBBOOK_SERVICES_MODE: google
+      APKM_URL: https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t
+      HUBBOOK_KEYSTORE: /tmp/throwaway-integration-only.p12
+      HUBBOOK_KEYSTORE_PASSWORD: diagnostic-only-not-a-production-key
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install verification dependencies
+        run: python3 -m pip install 'androguard==4.1.4' 'Pillow==11.3.0'
+      - name: Get pinned glass bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle input output
+          gh run download 48513823895 --name hubbook-google-hush-bundle-not-an-apk --dir bundle
+          (cd bundle/output && sha256sum -c SHA256SUMS)
+      - name: Download exact Facebook APKM
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o input/facebook.apkm "$APKM_URL"
+          test "$(stat -c %s input/facebook.apkm)" = 87794615
+          echo 'b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465  input/facebook.apkm' | sha256sum -c
+      - name: Create CI-only signing identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Test key exists only on the runner. Never upload the APK or this key.
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$HUBBOOK_KEYSTORE" -storepass "$HUBBOOK_KEYSTORE_PASSWORD" -keypass "$HUBBOOK_KEYSTORE_PASSWORD" -alias hubbook -dname 'CN=CI Integration Test Only' -validity 1 -keyalg RSA -keysize 2048 > /dev/null 2>&1
+          fingerprint=$(keytool -exportcert -keystore "$HUBBOOK_KEYSTORE" -storepass "$HUBBOOK_KEYSTORE_PASSWORD" -alias hubbook | sha256sum | cut -d ' ' -f 1)
+          echo "HUBBOOK_SIGNER_SHA256=$fingerprint" >> "$GITHUB_ENV"
+      - name: Build and check without release
+        id: integrate
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/build-microhub-hubbook-experimental.sh input/facebook.apkm output bundle/output/HubBook-Google-Hush-WIP.mpp 2>&1 | tee integration.log
+      - name: Record check outcome
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo '# Google services glass integration check'
+            echo
+            echo 'Internal CI check only. No APK or test key was published. It does not verify appearance or device behavior.'
+            echo
+            echo 'Run: '"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo 'Build step outcome: ${{ steps.integrate.outcome }}'
+            if [[ -f output/glass-settings.log ]]; then echo; echo '## Static glass check'; echo '```'; cat output/glass-settings.log; echo '```'; fi
+            if [[ -f output/route-verification.json ]]; then echo; echo '## Google manifest check'; echo '```json'; cat output/route-verification.json; echo '```'; fi
+            if [[ -f output/original-resource-integrity.json ]]; then echo; echo '## Resource check'; echo '```json'; cat output/original-resource-integrity.json; echo '```'; fi
+            if [[ '${{ steps.integrate.outcome }}' != 'success' && -f integration.log ]]; then echo; echo '## Failure tail'; echo '```'; tail -n 50 integration.log; echo '```'; fi
+          } > docs/HUBBOOK_GOOGLE_INTEGRATION_CHECK.md
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/HUBBOOK_GOOGLE_INTEGRATION_CHECK.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record Google services integration diagnostic'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Upload diagnostics only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hubbook-google-integration-diagnostics
+          path: |
+            integration.log
+            output/*.log
+            output/*.json
+            output/hush/*.json
+            output/hush/*.log
+            docs/HUBBOOK_GOOGLE_INTEGRATION_CHECK.md
+          if-no-files-found: warn
+      - name: Delete throwaway signing material
+        if: always()
+        run: rm -f "$HUBBOOK_KEYSTORE"
