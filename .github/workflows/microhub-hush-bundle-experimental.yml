@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/microhub-hush-bundle-experimental.yml
       - scripts/prepare-hush-microhub-source.py
+      - scripts/prepare-glass-hub-settings.py
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,6 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s scripts -p 'test*microhub*.py' -v
+          python3 -m unittest discover -s scripts -p 'test_prepare_glass_hub_settings.py' -v
           mkdir -p /tmp/service
           gh release download hubbook-microhub-experimental-6df8f60fed77 -p MicroHub-experimental.apk -D /tmp/service
           echo '3d7cc676c4d2bd02a91cdf88d0f2077c1a1c0da5b505c7f789aa4fb958f82b95  /tmp/service/MicroHub-experimental.apk' | sha256sum -c
@@ -43,6 +45,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/hush" output
           tar -xzf /tmp/hush.tar.gz -C "$RUNNER_TEMP/hush" --strip-components=1
           python3 scripts/prepare-hush-microhub-source.py "$RUNNER_TEMP/hush" output/source-changes.json
+          python3 scripts/prepare-glass-hub-settings.py "$RUNNER_TEMP/hush" output/glass-settings-changes.json
           cp "$RUNNER_TEMP/hush/LICENSE" output/UPSTREAM-LICENSE.txt
       - name: Build work-in-progress patch bundle
         shell: bash
