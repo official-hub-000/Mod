@@ -74,7 +74,8 @@ hush_report = json.loads((out / 'hush/patch-report.json').read_text())
 report['hushPatchesApplied'] = len(hush_report['appliedPatches'])
 report['hushExcluded'] = ['Clone install under another package name (custom clone used instead)',
                           'Material You theme (would change original resource values)',
-                          'AMOLED black theme (would change original resource values)']
+                          'AMOLED black theme (would change original resource values)',
+                          'Disable Play Store updates (max version code prevents normal switching and future updates)']
 report['customMethodsSkippedToPreserveHush'] = conflicts
 report['hushPermissionRenames'] = [{'from': name, 'to': 'com.facebook.hub_' + name, 'references': count}
                                    for name, count in before_counts.items()]

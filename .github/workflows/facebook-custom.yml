@@ -1,15 +1,10 @@
 name: Build HubBook custom Facebook
 
 on:
+  # Explicit branch trigger until the persistent identity is provisioned.
   push:
-    branches: [ "arena/594a7691-mod" ]
-    paths:
-      - .github/workflows/facebook-custom.yml
-      - scripts/build-custom-facebook.sh
-      - scripts/custom-facebook-patcher.py
-      - scripts/facebook_binary_manifest.py
-      - scripts/verify-facebook-resources.py
-      - scripts/apply-hubbook-icon-style.py
+    branches: ["arena/594a7691-mod"]
+    paths: ["build-triggers/hubbook-standard"]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +22,8 @@ jobs:
       APKM_URL: https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t
       HUBBOOK_PACKAGE: com.facebook.hub
       HUBBOOK_LABEL: HubBook
+      HUBBOOK_KEYSTORE_PASSWORD: ${{ secrets.HUBBOOK_KEYSTORE_PASSWORD }}
+      HUBBOOK_SIGNER_SHA256: ${{ vars.HUBBOOK_SIGNER_SHA256 }}
 
     steps:
       - name: Check out repository
@@ -37,6 +34,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Provision persistent signing identity
+        env:
+          HUBBOOK_KEYSTORE_BASE64: ${{ secrets.HUBBOOK_KEYSTORE_BASE64 }}
+        run: bash scripts/setup-hubbook-signing.sh
 
       - name: Install resource verification tools
         run: python3 -m pip install 'androguard==4.1.4' 'Pillow==11.3.0'
@@ -115,9 +117,12 @@ jobs:
             output/INSTALL.txt
             output/signer-certificate.txt
             output/apk-metadata.txt
-            output/signing/*.p12
             hubbook-build.log
           if-no-files-found: error
+
+      - name: Remove runner signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/hubbook-signing.p12"
 
       - name: Publish HubBook release
         shell: bash

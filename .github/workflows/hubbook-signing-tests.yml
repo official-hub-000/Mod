@@ -1,0 +1,45 @@
+name: Test HubBook signing safeguards
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-signing-tests.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test fail-closed signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test_sign_hubbook_apk.py' -v
+          # A disposable CI-only identity signs a minimal throwaway APK. Never
+          # publish or use this key for real HubBook packages.
+          export HUBBOOK_KEYSTORE_PASSWORD=ci-only-test-password
+          export HUBBOOK_KEYSTORE="$RUNNER_TEMP/test.p12"
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$HUBBOOK_KEYSTORE" -storepass "$HUBBOOK_KEYSTORE_PASSWORD" -keypass "$HUBBOOK_KEYSTORE_PASSWORD" -alias hubbook -dname 'CN=CI Test Only' -validity 1 -keyalg RSA -keysize 2048 > /dev/null 2>&1
+          export HUBBOOK_SIGNER_SHA256="$(keytool -exportcert -keystore "$HUBBOOK_KEYSTORE" -storepass "$HUBBOOK_KEYSTORE_PASSWORD" -alias hubbook | sha256sum | cut -d ' ' -f 1)"
+          cat > "$RUNNER_TEMP/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="example.hubbook.signingtest"><uses-sdk android:minSdkVersion="23" android:targetSdkVersion="28"/><application android:label="Signing Test"/></manifest>
+          EOF
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" package -f -M "$RUNNER_TEMP/AndroidManifest.xml" -I "$ANDROID_HOME/platforms/android-35/android.jar" -F "$RUNNER_TEMP/unsigned.apk"
+          "$tools/zipalign" -f 4 "$RUNNER_TEMP/unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          bash scripts/sign-hubbook-apk.sh "$RUNNER_TEMP/aligned.apk" "$RUNNER_TEMP/one.apk"
+          bash scripts/sign-hubbook-apk.sh "$RUNNER_TEMP/aligned.apk" "$RUNNER_TEMP/two.apk"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/one.apk" | grep -Fi "$HUBBOOK_SIGNER_SHA256"
+          "$tools/apksigner" verify --print-certs "$RUNNER_TEMP/two.apk" | grep -Fi "$HUBBOOK_SIGNER_SHA256"
+          export HUBBOOK_SIGNER_SHA256="$(printf 'b%.0s' {1..64})"
+          if bash scripts/sign-hubbook-apk.sh "$RUNNER_TEMP/aligned.apk" "$RUNNER_TEMP/wrong.apk"; then
+            echo 'Incorrect signer was accepted' >&2; exit 1
+          fi
+          test ! -e "$RUNNER_TEMP/wrong.apk"
+          rm -f "$HUBBOOK_KEYSTORE"

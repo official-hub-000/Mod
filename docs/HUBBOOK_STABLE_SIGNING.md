@@ -1,0 +1,17 @@
+# Persistent HubBook signing (provisioning required)
+
+The existing published HubBook APKs used disposable signing identities. Those private keys were not retained by the experimental build pipelines. A new persistent identity cannot update an APK signed by a different key: the first migration requires uninstalling the old `com.facebook.hub` app and may erase its data. Back up anything important first. After migration, Android can normally install later same-package, same-certificate, non-downgrade builds as updates without deleting app data. Facebook can still expire sessions or require sign-in for its own reasons. Device behavior has not yet been verified.
+
+## Configuration
+
+The standard and opt-in MicroHub HubBook build scripts now require the same provisioned PKCS#12 keystore, alias `hubbook`, and an independently recorded certificate SHA-256 fingerprint. `scripts/sign-hubbook-apk.sh` never generates a key. It signs to a temporary file, verifies the output is signed by exactly the configured certificate, and refuses to publish a mismatched signer. The supplied password is passed to Android's signer through an environment reference, not as a command-line literal.
+
+CI expects GitHub Actions secrets `HUBBOOK_KEYSTORE_BASE64` (base64 of the private PKCS#12 file) and `HUBBOOK_KEYSTORE_PASSWORD`, and the Actions variable `HUBBOOK_SIGNER_SHA256` (the 64 hexadecimal digits of the **public certificate** SHA-256). Provision them only in repository settings or another approved secret-management flow. Do not commit a key, upload it in a build artifact, or put passwords or private key data in chat. Back up the key and password securely outside GitHub; losing the key prevents future updates to the installed app. Protect the build workflows and trusted branches: anyone who can change a workflow with access to secrets could steal the key.
+
+**Status:** no persistent production identity has been provisioned by this change. The current GitHub integration returned HTTP 403 when accessing Actions secrets. Existing release APKs remain signed with their old identities; no same-key migration build has been published yet. Until the secrets and fingerprint are configured, build workflows fail before accessing the source APK rather than silently generating another key.
+
+## Version codes and variants
+
+The old combined builds applied Hush's `Disable Play Store updates`, which sets Android's version code to `2147483647`. That maximum leaves no room for higher version codes and prevents an ordinary build with code `707827135` from updating it. New combined builds exclude that patch, fail closed unless the output's version code is `707827135`, and report the exclusion. The clone has a distinct `com.facebook.hub` package; excluding this Hush patch is not proof of all Play Store behavior. The old branding-only input also has the maximum version code, so its workflow refuses to re-sign that input with the new persistent key until a normal-version input is supplied.
+
+The same HubBook identity can sign ordinary Google-services and opt-in MicroHub variants. They share the same app package and cannot be installed side-by-side with each other, but can potentially replace one another without deleting app data when Android accepts the version code and signature. Behavior, account state, push and service migration require device tests. The standard Facebook package remains separate.

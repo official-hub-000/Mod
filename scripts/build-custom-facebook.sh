@@ -15,6 +15,10 @@ input="$(realpath "$1")"
 output_dir="$(mkdir -p "$2" && realpath "$2")"
 package="${3:-com.facebook.hub}"
 label="${4:-HubBook}"
+: "${HUBBOOK_KEYSTORE:?Persistent HubBook keystore must be configured}"
+: "${HUBBOOK_KEYSTORE_PASSWORD:?HubBook keystore password must be configured}"
+: "${HUBBOOK_SIGNER_SHA256:?Expected HubBook signing certificate SHA-256 must be configured}"
+[[ -f "$HUBBOOK_KEYSTORE" ]] || { echo 'HubBook signing keystore not found' >&2; exit 1; }
 
 readonly input_sha256="b51e35a582ec4791c02a64dc6773d801504e794f771e2be21cdaa4f7eafcc465"
 readonly hushfacebook_commit="9e4596668354b003da0dccfa38da300e21a6f19a"
@@ -236,17 +240,7 @@ if not result["resourcesPreserved"]:
 print(f"Verified {len(source_res)} original Facebook resource files and resources.arsc")
 PY
 
-echo "[9/10] Signing base and split"
-keystore="${MODSTUDIO_KEYSTORE:-$output_dir/signing/hubbook.p12}"
-keystore_password="${MODSTUDIO_KEYSTORE_PASSWORD:-hubbook}"
-key_alias="${MODSTUDIO_KEY_ALIAS:-hubbook}"
-if [[ ! -f "$keystore" ]]; then
-    mkdir -p "$(dirname "$keystore")"
-    "$keytool_bin" -genkeypair -noprompt -storetype PKCS12 \
-        -keystore "$keystore" -storepass "$keystore_password" -keypass "$keystore_password" \
-        -alias "$key_alias" -dname "CN=HubBook, O=Mod Studio, C=BD" \
-        -validity 3650 -keyalg RSA -keysize 2048 >/dev/null 2>&1
-fi
+echo "[9/10] Signing base and split with the configured persistent identity"
 sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 [[ -n "$sdk_root" && -d "$sdk_root/build-tools" ]] || fail "Android SDK build-tools were not found"
 build_tools="$(find "$sdk_root/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V | tail -n 1)"
@@ -259,12 +253,8 @@ aapt2="$build_tools/aapt2"
 [[ -x "$aapt2" ]] || fail "aapt2 was not found"
 "$zipalign" -p -f 4 "$work_dir/base-unsigned.apk" "$work_dir/base-aligned.apk"
 "$zipalign" -p -f 4 "$work_dir/split-unsigned.apk" "$work_dir/split-aligned.apk"
-"$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
-    --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
-    --out "$output_dir/apks/base.apk" "$work_dir/base-aligned.apk"
-"$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
-    --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
-    --out "$output_dir/apks/split_config.xxhdpi.apk" "$work_dir/split-aligned.apk"
+bash "$(dirname "$0")/sign-hubbook-apk.sh" "$work_dir/base-aligned.apk" "$output_dir/apks/base.apk"
+bash "$(dirname "$0")/sign-hubbook-apk.sh" "$work_dir/split-aligned.apk" "$output_dir/apks/split_config.xxhdpi.apk"
 # Merge compiled density resources into the base; the base alone cannot render
 # density-only entries such as the startup logo.
 "$java_bin" -Xmx4g -jar "$work_dir/tools/APKEditor-${apkeditor_version}.jar" m \
@@ -278,9 +268,7 @@ python3 "$(dirname "$0")/verify-facebook-resources.py" \
 python3 "$(dirname "$0")/apply-hubbook-icon-style.py" \
     "$work_dir/standalone-unsigned.apk" "$work_dir/standalone-styled.apk" "$output_dir/icon-style-report.json"
 "$zipalign" -p -f 4 "$work_dir/standalone-styled.apk" "$work_dir/standalone-aligned.apk"
-"$apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
-    --ks-pass "pass:$keystore_password" --key-pass "pass:$keystore_password" \
-    --out "$output_dir/HubBook-standalone.apk" "$work_dir/standalone-aligned.apk"
+bash "$(dirname "$0")/sign-hubbook-apk.sh" "$work_dir/standalone-aligned.apk" "$output_dir/HubBook-standalone.apk"
 
 echo "[10/10] Verifying and packaging HubBook"
 [[ "$("$aapt2" dump packagename "$output_dir/apks/base.apk")" == "$package" ]] || fail "Base package verification failed"
@@ -383,9 +371,8 @@ layouts have not been redesigned and no icon animations have been added.
 Alternatively, install the APKM with an APKMirror-compatible installer, or install both APKs:
   adb install-multiple apks/base.apk apks/split_config.xxhdpi.apk
 
-This build is signed with a local HubBook key and installs beside stock Facebook.
-Keep signing/hubbook.p12 to sign future updates with the same identity. Its default
-password is "hubbook" unless MODSTUDIO_KEYSTORE_PASSWORD was changed for the build.
+This build uses the configured HubBook signing identity and installs beside stock Facebook.
+Keep the private keystore and password secure and backed up; never publish them.
 Read custom-patch-report.md for applied, partial, unsupported, and user-skipped modules.
 EOF
 
