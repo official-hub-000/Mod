@@ -13,7 +13,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       APKM_URL: https://drive.usercontent.google.com/download?id=1ac58hMQr7Ubl0ePSaEZLwvDifN0fHrMO&export=download&confirm=t
-      HUBBOOK_KEYSTORE: ${{ runner.temp }}/throwaway-integration-only.p12
+      HUBBOOK_KEYSTORE: /tmp/throwaway-integration-only.p12
       HUBBOOK_KEYSTORE_PASSWORD: diagnostic-only-not-a-production-key
     steps:
       - uses: actions/checkout@v5
