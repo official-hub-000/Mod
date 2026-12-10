@@ -21,4 +21,4 @@ CI `48555850304` and `48555850515` compiled the Google-services and MicroHub pat
 
 ## Later media defaults (source change only)
 
-The additional media defaults above were added after the previously listed CI builds. The build requires the relevant upstream patch names and preserves existing saved settings. Until the updated bundles are built and an APK assembled and tested, these defaults are source changes only, not verified functionality or a release. The features cover parts of the named checklist items, not the full item descriptions.
+The additional media defaults above compiled in Google bundle CI `48598065811` and MicroHub bundle CI `48598065881`. Google integration CI `48598853738` assembled an unpublished throwaway-key APK and passed the existing static resource and Google manifest checks. The updated MicroHub bundle has not yet been assembled into an APK. Neither path has verified these features on a device, and neither is a release. The build requires the relevant upstream patch names and preserves existing saved settings. The features cover parts of the named checklist items, not the full item descriptions.
