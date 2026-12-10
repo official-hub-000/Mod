@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p input bundle service output
-          gh run download 48490256134 --name microhub-hush-bundle-WIP-not-an-APK --dir bundle
+          gh run download 48555850515 --name microhub-hush-bundle-WIP-not-an-APK --dir bundle
           (cd bundle/output && sha256sum -c SHA256SUMS)
           gh release download microhub-experimental-c5f5ba21a258 -p MicroHub-experimental.apk -p SHA256SUMS -D service
           (cd service && sha256sum -c SHA256SUMS)

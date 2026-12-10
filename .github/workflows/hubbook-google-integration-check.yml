@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p bundle input output
-          gh run download 48513823895 --name hubbook-google-hush-bundle-not-an-apk --dir bundle
+          gh run download 48555850304 --name hubbook-google-hush-bundle-not-an-apk --dir bundle
           (cd bundle/output && sha256sum -c SHA256SUMS)
       - name: Download exact Facebook APKM
         shell: bash
