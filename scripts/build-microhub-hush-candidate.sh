@@ -27,6 +27,9 @@ if os.environ.get('HUBBOOK_EXCLUDE_HUSH_CLONE') == '1':
 expected = 132 if mode == "all" else 127'''
     new_select = '''excluded = {"Clone install under another package name", "Material You theme", "AMOLED black theme", "Disable Play Store updates"}
 selected = [patch["name"] for patch in catalog["patches"] if (mode == "all" or patch.get("use")) and patch["name"] not in excluded]
+required_glass = {"Tab bar at the bottom", "Post menu items", "Home header text"}
+if mode == "all" and not required_glass.issubset(selected):
+    raise SystemExit("Required glass navigation hooks missing from selected patches")
 expected = 128 if mode == "all" else 127'''
     if source.count(old_select) != 1:
         raise SystemExit('Standard patch selection changed; refusing to modify selection')
