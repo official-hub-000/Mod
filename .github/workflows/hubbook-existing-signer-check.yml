@@ -49,6 +49,11 @@ jobs:
             echo "detail=$detail" >> "$GITHUB_OUTPUT"
             exit 1
           fi
+          {
+            echo 'verification_output<<END_PUBLIC_CERT_OUTPUT'
+            head -n 20 "$work/verify.log"
+            echo 'END_PUBLIC_CERT_OUTPUT'
+          } >> "$GITHUB_OUTPUT"
           apk_hash=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$work/verify.log")
           echo "key_certificate_sha256=$key_hash" >> "$GITHUB_OUTPUT"
           echo "apk_certificate_sha256=$apk_hash" >> "$GITHUB_OUTPUT"
@@ -57,6 +62,8 @@ jobs:
           echo 'matched=true' >> "$GITHUB_OUTPUT"
       - name: Record outcome, without retaining key
         if: always()
+        env:
+          VERIFY_OUTPUT: ${{ steps.verify.outputs.verification_output }}
         shell: bash
         run: |
           set -euo pipefail
@@ -69,6 +76,10 @@ jobs:
             echo 'Detail: ${{ steps.verify.outputs.detail }}'
             echo 'Key public certificate SHA-256: ${{ steps.verify.outputs.key_certificate_sha256 }}'
             echo 'APK public certificate SHA-256: ${{ steps.verify.outputs.apk_certificate_sha256 }}'
+            echo '## Public APK verification output'
+            echo '```'
+            echo "$VERIFY_OUTPUT"
+            echo '```'
             echo
             echo 'The old workflow uploaded its private signing key as a GitHub Actions artifact and used a password visible in the old build script. Treat that identity as potentially exposed. Do not automatically use it to sign further releases. Device installation and the particular version currently installed remain unverified.'
           } > docs/HUBBOOK_EXISTING_SIGNER_CHECK.md
