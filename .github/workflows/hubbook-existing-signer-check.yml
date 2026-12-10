@@ -54,7 +54,7 @@ jobs:
             head -n 20 "$work/verify.log"
             echo 'END_PUBLIC_CERT_OUTPUT'
           } >> "$GITHUB_OUTPUT"
-          apk_hash=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$work/verify.log")
+          apk_hash=$(sed -n -E 's/^(Signer #1|V3\.0 Signer):? certificate SHA-256 digest: ([0-9a-fA-F]{64})$/\2/p' "$work/verify.log" | head -n 1 | tr '[:upper:]' '[:lower:]')
           echo "key_certificate_sha256=$key_hash" >> "$GITHUB_OUTPUT"
           echo "apk_certificate_sha256=$apk_hash" >> "$GITHUB_OUTPUT"
           [[ -n "$key_hash" && "$key_hash" = "$apk_hash" ]] || { echo 'Signer mismatch'; exit 1; }
