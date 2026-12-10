@@ -52,6 +52,7 @@ grep -q "versionCode='707827135'" "$out/metadata.txt" || { echo 'Unexpected vers
 java -Xmx4g -jar "$work/apktool.jar" d -f -r "$out/HubBook-MicroHub-experimental.apk" -o "$work/verify" > "$out/verify-decode.log" 2>&1
 python3 "$scripts/verify-microhub-hubbook.py" "$work/verify" "$out/route-verification.json"
 python3 "$scripts/brand-hub-settings-header.py" --verify "$work/verify" | tee -a "$out/hub-header.log"
+python3 "$scripts/verify-glass-hub-settings.py" "$work/verify" | tee "$out/glass-settings.log"
 python3 "$scripts/verify-preserved-client-actions.py" "$work/verify" | tee "$out/preserved-client-actions.log"
 (cd "$out" && sha256sum HubBook-MicroHub-experimental.apk > SHA256SUMS)
 echo 'Built experimental combined candidate; device and push delivery are not verified.'
