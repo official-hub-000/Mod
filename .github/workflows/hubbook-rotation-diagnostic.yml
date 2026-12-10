@@ -1,0 +1,34 @@
+name: Record rotation fixture diagnostics
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-rotation-diagnostic.yml"]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record sanitized fixture failure log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run view 48512316913 --log-failed > "$RUNNER_TEMP/rotation-log.txt"
+          {
+            echo '# Signing rotation fixture diagnostic'
+            echo
+            echo 'CI-only fixture, no production keys or user devices.'
+            echo
+            echo '```'
+            tail -n 130 "$RUNNER_TEMP/rotation-log.txt"
+            echo '```'
+          } > docs/HUBBOOK_ROTATION_FIXTURE_DIAGNOSTIC.md
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/HUBBOOK_ROTATION_FIXTURE_DIAGNOSTIC.md
+          if ! git diff --cached --quiet; then git commit -m 'Record rotation fixture diagnostics'; git push origin "HEAD:${GITHUB_REF_NAME}"; fi
