@@ -39,6 +39,21 @@ tools="$ANDROID_HOME/build-tools/35.0.0"
 for apk in "$old_apk" "$new_apk"; do
   "$tools/aapt" dump badging "$apk" > "$work/badging.txt"
   grep -q "^package: name='com.facebook.hub' versionCode='707827135'" "$work/badging.txt"
+  # An ARM-only APK cannot run on an x86 emulator without native translation.
+  # Report this limitation rather than treating an install failure as an app bug.
+  native=$(sed -n "s/^native-code: //p" "$work/badging.txt")
+  if [[ -n "$native" ]]; then
+    compatible=false
+    device_abis=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')
+    IFS=, read -ra abis <<< "$device_abis"
+    for abi in "${abis[@]}"; do
+      if [[ "$native" == *"'$abi'"* ]]; then compatible=true; fi
+    done
+    if [[ "$compatible" != true ]]; then
+      echo 'Incompatible native ABI: this emulator cannot run the APK; startup/update not tested.'
+      exit 1
+    fi
+  fi
 done
 if adb shell pm list packages | tr -d '\r' | grep -Fxq 'package:com.facebook.hub'; then
   echo 'Refusing to touch a pre-existing app, even on the emulator'; exit 1
@@ -69,12 +84,12 @@ stage=install_rotated
 adb install -r "$work/rotated.apk"
 [[ $(adb shell cat /data/user/0/com.facebook.hub/ci-update-marker | tr -d '\r') == hubbook-ci-marker ]] || { echo 'Synthetic data marker lost'; exit 1; }
 stage=launch
-adb logcat -c
+adb logcat -b crash -c
 adb shell monkey -p com.facebook.hub -c android.intent.category.LAUNCHER 1 > "$work/launch.log"
 # Allow an early startup crash to surface. This is a test of a local process,
 # not a server readiness polling loop.
 sleep 25
-adb logcat -d -t 3000 > "$work/logcat.txt"
+adb logcat -b crash -d > "$work/logcat.txt"
 if grep -Eq 'Process: com\.facebook\.hub([,: ]|$)|>>> com\.facebook\.hub <<<' "$work/logcat.txt"; then
   echo 'HubBook process appears in an Android crash report'; exit 1
 fi
