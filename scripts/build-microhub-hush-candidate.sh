@@ -38,8 +38,13 @@ if not excluded.issubset(all_names):
     raise SystemExit("An expected exclusion is missing from the Hush patch catalog")
 selected = [patch["name"] for patch in catalog["patches"] if patch["name"] not in excluded]
 required_glass = {"Tab bar at the bottom", "Post menu items", "Home header text"}
-if not required_glass.issubset(selected):
-    raise SystemExit("Required glass navigation hooks missing from selected patches")
+required_features = {"Hide Reels in the feed", "Hide Stories tray", "Hide suggested stories",
+                     "Block background-return feed refresh", "Allow screenshots", "Block screenshot detection",
+                     "Hide typing indicator", "Hide read receipts", "Tap to play", "Picture-in-picture",
+                     "Keep playing in the background", "View stories anonymously", "Hide tab badges",
+                     "Block promotional notifications"}
+if not (required_glass | required_features).issubset(selected):
+    raise SystemExit("Required glass or selected feature hooks missing from selected patches")
 if ("GmsCore support" in selected) != (services_mode == "microhub"):
     raise SystemExit("GmsCore patch selection disagrees with services mode")
 expected = 127 if services_mode == "google" else 128'''
