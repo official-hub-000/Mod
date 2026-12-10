@@ -27,6 +27,7 @@ java -Xmx4g -jar "$work/apktool.jar" d -f -r "$hush" -o "$work/decoded" 2>&1 | t
 python3 "$scripts/check-hush-custom-overlap.py" "$work/decoded" "$out/hush-custom-overlap.json" | tee "$out/hush-overlap.log"
 python3 "$scripts/apply-custom-with-hush.py" "$work/decoded" "$out" "$out/hush-custom-overlap.json" | tee "$out/custom-patch.log"
 python3 "$scripts/rename-hush-menu-entry.py" "$work/decoded" | tee "$out/hub-row.log"
+python3 "$scripts/brand-hub-settings-header.py" "$work/decoded" | tee "$out/hub-header.log"
 java -Xmx4g -jar "$work/apktool.jar" b "$work/decoded" -o "$work/combined-unsigned.apk" 2>&1 | tee "$out/encode.log"
 
 # Compare original Facebook base + density-split entries against the combined
@@ -45,6 +46,7 @@ grep -q "application-label:'HubBook'" "$out/metadata.txt"
 "$tools/zipalign" -c -p 4 "$out/HubBook-MicroHub-experimental.apk"
 java -Xmx4g -jar "$work/apktool.jar" d -f -r "$out/HubBook-MicroHub-experimental.apk" -o "$work/verify" > "$out/verify-decode.log" 2>&1
 python3 "$scripts/verify-microhub-hubbook.py" "$work/verify" "$out/route-verification.json"
+python3 "$scripts/brand-hub-settings-header.py" --verify "$work/verify" | tee -a "$out/hub-header.log"
 python3 "$scripts/verify-preserved-client-actions.py" "$work/verify" | tee "$out/preserved-client-actions.log"
 (cd "$out" && sha256sum HubBook-MicroHub-experimental.apk > SHA256SUMS)
 echo 'Built experimental combined candidate; device and push delivery are not verified.'

@@ -1,0 +1,72 @@
+name: Build experimental Hub settings branding
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-settings-branding.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  branding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run targeted tests
+        run: python3 -m unittest discover -s scripts -p 'test*.py' -v
+      - name: Download pinned experimental input
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p input output
+          gh release download hubbook-microhub-experimental-d741ae2b1a25 -p HubBook-MicroHub-experimental.apk -D input
+          echo '7b7c17ebdcb054748723dfc193f463afc05b2d8f454f0c4a631be0ffb7967f6c  input/HubBook-MicroHub-experimental.apk' | sha256sum -c
+          curl -fsSL --retry 3 -o /tmp/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+          echo 'dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  /tmp/apktool.jar' | sha256sum -c
+      - name: Rebrand only the visible settings header
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -Xmx4g -jar /tmp/apktool.jar d -f -r input/HubBook-MicroHub-experimental.apk -o /tmp/decoded > output/decode.log 2>&1
+          python3 scripts/brand-hub-settings-header.py /tmp/decoded | tee output/branding.log
+          java -Xmx4g -jar /tmp/apktool.jar b /tmp/decoded -o /tmp/unsigned.apk > output/build.log 2>&1
+          python3 scripts/verify-branding-resources.py input/HubBook-MicroHub-experimental.apk /tmp/unsigned.apk | tee output/resource-check.log
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -p -f 4 /tmp/unsigned.apk /tmp/aligned.apk
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore /tmp/experimental.p12 -storepass experimental -keypass experimental -alias hubbook -dname 'CN=HubBook Experimental, O=Mod Studio, C=BD' -validity 3650 -keyalg RSA -keysize 2048 > /dev/null 2>&1
+          "$tools/apksigner" sign --ks /tmp/experimental.p12 --ks-key-alias hubbook --ks-pass pass:experimental --key-pass pass:experimental --out output/HubBook-settings-branding-experimental.apk /tmp/aligned.apk
+          "$tools/apksigner" verify --verbose --print-certs output/HubBook-settings-branding-experimental.apk > output/signer.txt
+          "$tools/zipalign" -c -p 4 output/HubBook-settings-branding-experimental.apk
+          "$tools/aapt" dump badging output/HubBook-settings-branding-experimental.apk > output/metadata.txt
+          grep -q "package: name='com.facebook.hub'" output/metadata.txt
+          grep -q "application-label:'HubBook'" output/metadata.txt
+          python3 scripts/verify-branding-resources.py input/HubBook-MicroHub-experimental.apk output/HubBook-settings-branding-experimental.apk | tee -a output/resource-check.log
+          java -Xmx4g -jar /tmp/apktool.jar d -f -r output/HubBook-settings-branding-experimental.apk -o /tmp/verify > output/verify-decode.log 2>&1
+          python3 scripts/brand-hub-settings-header.py --verify /tmp/verify | tee -a output/branding.log
+          python3 scripts/verify-microhub-hubbook.py /tmp/verify output/route-verification.json
+          python3 scripts/verify-preserved-client-actions.py /tmp/verify | tee output/preserved-client-actions.log
+          (cd output && sha256sum HubBook-settings-branding-experimental.apk > SHA256SUMS)
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hubbook-settings-branding-diagnostics
+          path: |
+            output/*.log
+            output/*.json
+            output/*.txt
+            output/SHA256SUMS
+          if-no-files-found: warn
+      - name: Publish test build
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "hubbook-settings-branding-${GITHUB_SHA::12}" output/HubBook-settings-branding-experimental.apk output/SHA256SUMS output/branding.log output/resource-check.log output/route-verification.json output/preserved-client-actions.log \
+            --target "$GITHUB_SHA" --prerelease --title 'HubBook settings branding — experimental test' \
+            --notes 'EXPERIMENTAL TEST: This changes only the Hush-derived settings page header text to Hub. It does NOT implement the approved glass UI or complete the requested custom modules. The remainder of the settings page is still provided by Hushfacebook and may retain Hush branding. Based on the opt-in MicroHub build; login, coexistence, push, alerts, security and on-device display are untested. Do not rely on this APK for important messages or real accounts. This APK uses a new disposable signing key, so it cannot update an earlier HubBook and uninstalling may erase data. The paired MicroHub is unchanged. Attribution and licenses remain in the source repository.'
