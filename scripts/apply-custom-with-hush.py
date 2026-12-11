@@ -74,7 +74,6 @@ report = json.loads(p.read_text())
 hush_report = json.loads((out / 'hush/patch-report.json').read_text())
 report['hushPatchesApplied'] = len(hush_report['appliedPatches'])
 report['hushExcluded'] = ['Clone install under another package name (custom clone used instead)',
-                          'Material You theme (would change original resource values)',
                           'AMOLED black theme (would change original resource values)',
                           'Disable Play Store updates (max version code prevents normal switching and future updates)']
 service_mode = os.environ.get('HUBBOOK_SERVICES_MODE', 'microhub')
@@ -99,7 +98,7 @@ p.write_text(json.dumps(report, indent=2) + '\n')
 # claim of zero Hush patches or its pre-overlap status counts.
 md = ['# Experimental combined HubBook custom patch report', '',
       f"- Hush patches reported applied: {report['hushPatchesApplied']}.",
-      '- Hush clone excluded in favor of custom clone; Material You and AMOLED excluded to preserve resource values.',
+      '- Hush clone excluded in favor of custom clone; AMOLED excluded to preserve resource values. The adapted HubBook runtime colour patch does not invoke Material You resource rewriting.',
       f'- Services mode: {service_mode}; GmsCore support is excluded for Google mode.',
       '- Runtime and push delivery are untested.',
       '- Custom method replacements skipped to preserve Hush: ' + str(len(conflicts)), '', '## Module status', '']
