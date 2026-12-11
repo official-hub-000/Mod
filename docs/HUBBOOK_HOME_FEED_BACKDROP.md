@@ -1,0 +1,7 @@
+# HubBook Home feed backdrop — work in progress
+
+`scripts/prepare-glass-feed.py` installs `HubGlassFeed.java` into the pinned Hush source and adds one guarded fallback to its existing Home feed picture painter. When translucent bars are enabled, Facebook has reported whether its theme is dark or light, and no personal Home feed picture is selected, the painter can draw a cached cool-blue gradient behind Home's feed. A selected picture takes priority. Turning off translucent bars or leaving Home makes the existing painter restore the original backgrounds. Failure to create the gradient falls back to Facebook's own background.
+
+This is actual app-source work, not a mockup. It uses an opaque gradient, not a live blur, and does not alter Facebook resource files or redesign feed cards, other pages or their controls. Hush identifies the feed list dynamically; whether the backdrop appears, how it interacts with feed rows, scrolling, touch targets, color contrast, screen readers, Android themes and user accounts must be checked on devices. Do not rely on this change as proof that the approved full-app design is implemented.
+
+The adapter verifies the exact pinned source and refuses an unexpected or already-modified painter. The build requires the existing tab-bar and dark-mode hooks. Local tests exercise adaptation and fail-closed checks only. No production key or released APK is provided by this change.

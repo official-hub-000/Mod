@@ -37,7 +37,7 @@ all_names = {patch["name"] for patch in catalog["patches"]}
 if not excluded.issubset(all_names):
     raise SystemExit("An expected exclusion is missing from the Hush patch catalog")
 selected = [patch["name"] for patch in catalog["patches"] if patch["name"] not in excluded]
-required_glass = {"Tab bar at the bottom", "Post menu items", "Home header text"}
+required_glass = {"Tab bar at the bottom", "Post menu items", "Home header text", "Force dark mode"}
 required_features = {"Hide Reels in the feed", "Hide Stories tray", "Hide suggested stories",
                      "Block background-return feed refresh", "Allow screenshots", "Block screenshot detection",
                      "Hide typing indicator", "Hide read receipts", "Tap to play", "Picture-in-picture",
