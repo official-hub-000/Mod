@@ -1,0 +1,73 @@
+name: Audit experimental MicroHub APK routing
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-apk-routing-audit.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download the previously built experimental service
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p input
+          gh release download microhub-experimental-c5f5ba21a258 -p MicroHub-experimental.apk -p SHA256SUMS -D input
+          (cd input && sha256sum -c SHA256SUMS)
+      - name: Inspect compiled manifest and record evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree input/MicroHub-experimental.apk AndroidManifest.xml > /tmp/microhub-manifest.txt
+          python3 - /tmp/microhub-manifest.txt <<'PY'
+          import hashlib, pathlib, re, sys
+          lines = pathlib.Path(sys.argv[1]).read_text().splitlines()
+          # Select the registration service/receiver subtrees by indentation, not by
+          # searching the entire manifest for an unrelated action with the same name.
+          wanted = ('org.microg.gms.gcm.PushRegisterService', 'org.microg.gms.gcm.PushRegisterReceiver')
+          subtrees = {}
+          starts = [i for i, line in enumerate(lines) if re.search(r'\bE: (service|receiver)\b', line)]
+          for start in starts:
+              indent = len(lines[start]) - len(lines[start].lstrip())
+              end = start + 1
+              while end < len(lines):
+                  line = lines[end]
+                  if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                      break
+                  end += 1
+              block = lines[start:end]
+              for name in wanted:
+                  if any(name in line for line in block):
+                      if name in subtrees:
+                          raise SystemExit('Duplicate component ' + name)
+                      subtrees[name] = block
+          if set(subtrees) != set(wanted):
+              raise SystemExit(f'Missing component(s): {set(wanted) - set(subtrees)}')
+          apk = pathlib.Path('input/MicroHub-experimental.apk')
+          sha = hashlib.file_digest(apk.open('rb'), 'sha256').hexdigest()
+          report = ['# MicroHub built APK routing audit', '',
+              'This inspects the compiled manifest of the previously built experimental debug APK.',
+              'It does not verify DEX behavior, push delivery, security alerts, or HubBook integration.', '',
+              f'APK SHA-256: `{sha}`', '', '## Compiled manifest component blocks', '']
+          for name in wanted:
+              report.extend([f'### `{name}`', '', '```', *subtrees[name], '```', ''])
+          pathlib.Path('docs/MICROHUB_APK_ROUTING_AUDIT.md').write_text('\n'.join(report))
+          PY
+      - name: Commit audit report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/MICROHUB_APK_ROUTING_AUDIT.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record built MicroHub push routing manifest'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

@@ -1,0 +1,4161 @@
+[1/10] Fetching pinned decoder source and Apktool
+[2/10] Building the desktop Superpack decoder
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.9.2-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as configuration cache cannot be reused due to --write-verification-metadata
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :startScripts
+> Task :installDist
+
+BUILD SUCCESSFUL in 19s
+4 actionable tasks: 4 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
+[3/10] Extracting the base APK, split APK, Superpack store, metadata, and ARM64 decoder
+[4/10] Decoding and verifying every secondary DEX
+Unhandled SIGSEGV at rip 0x00007cd8f02ff922
+[main]W/Superpack: Could not get file descriptor from spo file.
+OK secondary-1.dex 12677796 72a60ad698b752fbc39648395780ba8e0261acac
+OK secondary-2.dex 4172740 d1d3d1d589c9e59c466af9d42eb77a73db1d59f2
+OK secondary-3.dex 11319800 4ba70eb3859d42dd0f5a9c68d623e8b15ff68814
+OK secondary-4.dex 655524 b5b0223bdb038448ea31556e2154adb077ed4fe4
+OK secondary-5.dex 10026120 525b30fa225c4aba43bb013c2e3c2bada8813465
+OK secondary-6.dex 11391640 50c69d3b87c6fde61619333a09199d4258d0fc56
+OK secondary-7.dex 9963232 2ddb4ddc0e5ef465639960447b0152c1c9aa2823
+OK secondary-8.dex 2025176 0f57dd7784ba4f0398dc2f9701bcee73b62e5d82
+OK secondary-9.dex 3487280 878e57f5d49ed1aaadf9aa8b4c7cc311f04b3a83
+OK secondary-10.dex 8766460 3c543c3e1ba9a75ad0ef90eb7b0a8d5d5edfcb84
+OK secondary-11.dex 6414596 8968e93f3a0b5441df4d7bd8782e74796e13576a
+OK secondary-12.dex 9428028 62d151e46dd58721521766ee2e197647336d0450
+OK secondary-13.dex 4931352 d4a67449f5ef6c7e027007ebc552679129645124
+OK secondary-14.dex 9315268 689da632bf9b286b29674c0e4a9faa07562d0fec
+OK secondary-15.dex 6307404 2521d73d77200ab00513c080c6912b13a04ebd70
+OK secondary-16.dex 8735104 aab4e44599b379d281bcfea431e8f08ff9234ee2
+OK secondary-17.dex 9876136 06fc78bfef27d1c387ef09749cc7c361c7372966
+OK secondary-18.dex 9944900 19c46885beaecb16ada19d2f179792d221a8f9c0
+OK secondary-19.dex 6934924 555f80795a5fa3a45a00ccb0b2a14ec824a4b4d8
+OK secondary-20.dex 7353824 9071d3771a1484ca81b2300ae1e3856bf5313d9f
+OK secondary-21.dex 9320472 93e6f0a5e32d763190e6dea4376349a5176415e8
+OK secondary-22.dex 8490080 c7848a363495cb26cbe18d813587209942fe59f1
+OK secondary-23.dex 8928348 0db4cfbbbcd87881d9071c86280da44250b08c8d
+OK secondary-24.dex 9164748 4e8c8876d61395fd7372f4a684d35c00920bb6e6
+OK secondary-25.dex 251028 a79bbbb539fe017d29a141a11d55a3d7bdb7e7b0
+VERIFIED 25 ok, 0 bad, 22987 ms
+[5/10] Producing a store-less APKM and extracting its base APK
+[storeless] base.apk: 25 DEX files from store-0.dex.spo (38307055 bytes) now classes2.dex to classes26.dex -> facebook-storeless.apkm, 133881065 bytes
+[6/10] Decoding base code while preserving compiled resources
+I: Using Apktool 3.0.3 on storeless-base.apk with 4 threads
+I: Baksmaling classes.dex...
+I: Baksmaling classes2.dex...
+I: Baksmaling classes3.dex...
+I: Copying raw resources.arsc...
+I: Copying raw AndroidManifest.xml...
+I: Baksmaling classes4.dex...
+I: Baksmaling classes5.dex...
+I: Baksmaling classes6.dex...
+I: Baksmaling classes7.dex...
+I: Baksmaling classes8.dex...
+I: Baksmaling classes9.dex...
+I: Baksmaling classes10.dex...
+I: Baksmaling classes11.dex...
+I: Baksmaling classes12.dex...
+I: Baksmaling classes13.dex...
+I: Baksmaling classes14.dex...
+I: Baksmaling classes15.dex...
+I: Baksmaling classes16.dex...
+I: Baksmaling classes17.dex...
+I: Baksmaling classes18.dex...
+I: Baksmaling classes19.dex...
+I: Baksmaling classes20.dex...
+I: Baksmaling classes21.dex...
+I: Baksmaling classes22.dex...
+I: Baksmaling classes23.dex...
+I: Baksmaling classes24.dex...
+I: Baksmaling classes25.dex...
+I: Baksmaling classes26.dex...
+I: Copying original files...
+I: Copying assets...
+I: Copying lib...
+I: Copying unknown files...
+[7/10] Applying custom HubBook modules
+[8/10] Rebuilding base code with original resources
+I: Using Apktool 3.0.3 on storeless-base.apk with 4 threads
+I: Smaling smali folder into classes.dex...
+I: Smaling smali_classes11 folder into classes11.dex...
+I: Smaling smali_classes10 folder into classes10.dex...
+I: Copying raw AndroidManifest.xml...
+I: Copying raw resources.arsc...
+I: Smaling smali_classes12 folder into classes12.dex...
+I: Smaling smali_classes13 folder into classes13.dex...
+I: Smaling smali_classes14 folder into classes14.dex...
+I: Smaling smali_classes15 folder into classes15.dex...
+I: Smaling smali_classes16 folder into classes16.dex...
+I: Smaling smali_classes17 folder into classes17.dex...
+I: Smaling smali_classes18 folder into classes18.dex...
+I: Smaling smali_classes19 folder into classes19.dex...
+I: Smaling smali_classes2 folder into classes2.dex...
+I: Smaling smali_classes20 folder into classes20.dex...
+I: Smaling smali_classes21 folder into classes21.dex...
+I: Smaling smali_classes22 folder into classes22.dex...
+I: Smaling smali_classes23 folder into classes23.dex...
+I: Smaling smali_classes24 folder into classes24.dex...
+I: Smaling smali_classes25 folder into classes25.dex...
+I: Smaling smali_classes26 folder into classes26.dex...
+I: Smaling smali_classes3 folder into classes3.dex...
+I: Smaling smali_classes4 folder into classes4.dex...
+I: Smaling smali_classes5 folder into classes5.dex...
+I: Smaling smali_classes6 folder into classes6.dex...
+I: Smaling smali_classes7 folder into classes7.dex...
+I: Smaling smali_classes8 folder into classes8.dex...
+I: Smaling smali_classes9 folder into classes9.dex...
+I: Building apk file...
+I: Importing assets...
+I: Importing lib...
+I: Importing unknown files...
+I: Built apk into: /tmp/modstudio-custom-facebook.Pu8FeM/base-unsigned.apk
+Verified 4067 original Facebook resource files and resources.arsc
+[9/10] Signing base and split
+00.000 I: [MERGE] Using: APKEditor version 1.4.9, ARSCLib version 1.3.9
+            -clean-meta = true                                                  
+      -validate-modules = true                                                  
+                     -i = /home/runner/work/Mod/Mod/output/apks                 
+                     -o = /tmp/modstudio-custom-facebook.Pu8FeM/standalone-unsig
+                        = ned.apk                                               
+ ______________________________________________________________________________ 
+00.007 I: [MERGE] Searching apk files ...
+00.014 I: [MERGE] Found apk files: 2
+00.219 I: [MERGE] Found modules: 2
+00.331 I: [MERGE] Merging: base
+00.334 I: [MERGE] Added [base] classes.dex -> classes.dex
+00.334 I: [MERGE] Added [base] classes2.dex -> classes2.dex
+00.334 I: [MERGE] Added [base] classes3.dex -> classes3.dex
+00.334 I: [MERGE] Added [base] classes4.dex -> classes4.dex
+00.334 I: [MERGE] Added [base] classes5.dex -> classes5.dex
+00.334 I: [MERGE] Added [base] classes6.dex -> classes6.dex
+00.334 I: [MERGE] Added [base] classes7.dex -> classes7.dex
+00.335 I: [MERGE] Added [base] classes8.dex -> classes8.dex
+00.335 I: [MERGE] Added [base] classes9.dex -> classes9.dex
+00.335 I: [MERGE] Added [base] classes10.dex -> classes10.dex
+00.335 I: [MERGE] Added [base] classes11.dex -> classes11.dex
+00.335 I: [MERGE] Added [base] classes12.dex -> classes12.dex
+00.335 I: [MERGE] Added [base] classes13.dex -> classes13.dex
+00.335 I: [MERGE] Added [base] classes14.dex -> classes14.dex
+00.335 I: [MERGE] Added [base] classes15.dex -> classes15.dex
+00.335 I: [MERGE] Added [base] classes16.dex -> classes16.dex
+00.335 I: [MERGE] Added [base] classes17.dex -> classes17.dex
+00.335 I: [MERGE] Added [base] classes18.dex -> classes18.dex
+00.335 I: [MERGE] Added [base] classes19.dex -> classes19.dex
+00.336 I: [MERGE] Added [base] classes20.dex -> classes20.dex
+00.336 I: [MERGE] Added [base] classes21.dex -> classes21.dex
+00.336 I: [MERGE] Added [base] classes22.dex -> classes22.dex
+00.336 I: [MERGE] Added [base] classes23.dex -> classes23.dex
+00.336 I: [MERGE] Added [base] classes24.dex -> classes24.dex
+00.336 I: [MERGE] Added [base] classes25.dex -> classes25.dex
+00.336 I: [MERGE] Added [base] classes26.dex -> classes26.dex
+01.189 I: [MERGE] Merging: split_config.xxhdpi
+01.603 I: [MERGE] Clearing META-INF ...
+01.609 I: [MERGE] Sanitizing manifest ...
+01.805 I: [MERGE] Applying: extractNativeLibs=true
+01.806 I: [MERGE] Writing apk ...
+01.828 I: [MERGE] Buffering compress changed files ...
+10.677 I: [MERGE] Writing files: 14418
+11.406 I: [MERGE] Saved to: /tmp/modstudio-custom-facebook.Pu8FeM/standalone-unsigned.apk
+Verified resource configurations: {'base': 52045, 'split': 7782}; startup logo resolves
+12-08 21:04:44.029  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.030  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.031  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.031  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.031  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.031  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.031  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.031  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.032  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.032  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.032  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.032  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.032  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.032  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.033  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.034  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.035  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.036  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.037  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.038  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.039  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.040  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.040  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.040  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.040  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.048  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.048  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.048  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.050  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.051  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.052  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.053  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.054  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.055  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.056  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.057  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.058  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.059  2859  2859 W zip     : WARNING: header mismatch
+
+12-08 21:04:44.060  2859  2859 W zip     : WARNING: header mismatch
+
+[10/10] Verifying and packaging HubBook
+Standalone APK still requires a split

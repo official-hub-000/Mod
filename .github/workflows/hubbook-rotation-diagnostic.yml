@@ -1,0 +1,36 @@
+name: Record rotation fixture diagnostics
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-rotation-diagnostic.yml"]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record sanitized fixture failure log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run view 48512711329 --log > "$RUNNER_TEMP/rotation-log.txt"
+          {
+            echo '# Signing rotation fixture diagnostic'
+            echo
+            echo 'Run 48512711329 used throwaway keys and isolated emulators; no production keys or user devices were used. This is not a test of the HubBook APK or Facebook login.'
+            echo
+            echo '```'
+            grep -E 'old-key-only update|Old-key-only update|Fixture lineage update' "$RUNNER_TEMP/rotation-log.txt"
+            echo '```'
+            echo
+            echo 'These results do not establish that all old-key attacks are blocked, or that an installed HubBook can be updated in place. Version codes, exact signer, device version, server-side checks and lineage security remain unresolved.'
+          } > docs/HUBBOOK_ROTATION_FIXTURE_DIAGNOSTIC.md
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/HUBBOOK_ROTATION_FIXTURE_DIAGNOSTIC.md
+          if ! git diff --cached --quiet; then git commit -m 'Record rotation fixture diagnostics'; git push origin "HEAD:${GITHUB_REF_NAME}"; fi

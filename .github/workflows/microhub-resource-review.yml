@@ -1,0 +1,31 @@
+name: Review combined candidate resource differences
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/microhub-resource-review.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Retrieve and record resource verification report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 48388164373 -n experimental-microhub-hubbook-diagnostics -D /tmp/diagnostics
+          report=$(find /tmp/diagnostics -name original-resource-integrity.json -print)
+          [[ $(echo "$report" | wc -l) == 1 && -f "$report" ]]
+          { echo '# Experimental combined APK resource differences'; echo; echo 'The build failed this static check; no combined APK was published.'; echo; echo '```json'; cat "$report"; echo '```'; } > docs/MICROHUB_COMBINED_RESOURCES.md
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/MICROHUB_COMBINED_RESOURCES.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record combined candidate resource differences'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

@@ -1,0 +1,51 @@
+# Google services glass integration check
+
+Internal CI check only. No APK or test key was published. It does not verify appearance or device behavior.
+
+Run: https://github.com/official-hub-000/Mod/actions/runs/48598853738
+Build step outcome: success
+
+## Static glass check
+```
+Settings gradient constants present; visual appearance and runtime unverified
+```
+
+## Google manifest check
+```json
+{
+  "protectedPushComponents": 28,
+  "googleActionsPreserved": [
+    "com.google.android.c2dm.intent.RECEIVE",
+    "com.google.android.gms.actions.SEARCH_ACTION",
+    "com.google.android.gms.auth.api.phone.SMS_RETRIEVED",
+    "com.google.android.gms.gcm.ACTION_TASK_READY",
+    "com.google.android.gms.wallet.callback.PAYMENT_DATA_CALLBACKS"
+  ],
+  "googlePermissionsPreserved": [
+    "com.google.android.c2dm.permission.RECEIVE"
+  ],
+  "preservedContactsCalendar": [
+    "android.permission.READ_CALENDAR",
+    "android.permission.READ_CONTACTS",
+    "android.permission.WRITE_CALENDAR",
+    "android.permission.WRITE_CONTACTS"
+  ],
+  "runtimeValidated": false,
+  "warning": "Manifest comparison only: delivery, security, login and runtime behavior are unverified."
+}
+```
+
+## Resource check
+```json
+{
+  "checkedConfigurations": {
+    "base": 52045,
+    "split": 7782
+  },
+  "complexEntriesPresenceOnly": 6688,
+  "startupLogoResolved": true,
+  "errors": [],
+  "errorCount": 0,
+  "runtimeValidated": false
+}
+```

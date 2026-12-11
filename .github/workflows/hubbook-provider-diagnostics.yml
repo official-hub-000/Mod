@@ -1,0 +1,58 @@
+name: Diagnose HubBook provider routing
+on:
+  push:
+    branches: ["arena/594a7691-mod"]
+    paths: [".github/workflows/hubbook-provider-diagnostics.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Inspect the reported provider caller
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+          echo 'dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  /tmp/apktool.jar' | sha256sum -c
+          curl -fsSL --retry 3 -o /tmp/hubbook.apk https://github.com/official-hub-000/Mod/releases/download/hubbook-707827135-333cac15d753/HubBook-standalone.apk
+          echo 'fc081828b3ec942eee2b57706a947ab9a182710899421a1b8a5282d237c82257  /tmp/hubbook.apk' | sha256sum -c
+          java -Xmx4g -jar /tmp/apktool.jar d -f -r /tmp/hubbook.apk -o /tmp/hubbook >/dev/null
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path('/tmp/hubbook')
+          files = list(root.glob('smali*/X/0ARY.smali'))
+          assert len(files) == 1, files
+          lines = ['# HubBook provider crash investigation', '', '## Reported class', '', '```smali', files[0].read_text(), '```', '', '## Provider references', '']
+          for glob in ('smali*/X/085T.smali', 'smali*/com/facebook/messaging/push/dedup/provider/ClientMessagePushDedupInfoProvider$Impl.smali'):
+              found = list(root.glob(glob))
+              assert len(found) == 1, found
+              contents = found[0].read_text()
+              if 'Impl.smali' in glob:
+                  contents = contents.split('.end method', 1)[0] + '\n.end method'
+              lines += [f'## {glob}', '', '```smali', contents, '```', '']
+          terms = ('ClientMessagePushDedupInfoProvider', 'FB_APP_COMMUNICATION', 'LX/085T;->A03')
+          for path in root.glob('smali*/**/*.smali'):
+              text = path.read_text(encoding='utf-8', errors='replace')
+              matches = [line.strip() for line in text.splitlines() if any(t in line for t in terms)]
+              if matches:
+                  lines.append(f'### {path.relative_to(root)}')
+                  lines.extend(f'- `{line}`' for line in matches[:40])
+          pathlib.Path('docs/HUBBOOK_PROVIDER_DIAGNOSTIC.md').write_text('\n'.join(lines) + '\n')
+          PY
+      - name: Save diagnostic
+        run: |
+          git config user.name 'HubBook Build Bot'
+          git config user.email 'hubbook@users.noreply.github.com'
+          git add docs/HUBBOOK_PROVIDER_DIAGNOSTIC.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record HubBook provider crash diagnostics'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
