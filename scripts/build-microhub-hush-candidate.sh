@@ -36,7 +36,15 @@ if services_mode == "google":
 all_names = {patch["name"] for patch in catalog["patches"]}
 if not excluded.issubset(all_names):
     raise SystemExit("An expected exclusion is missing from the Hush patch catalog")
-selected = [patch["name"] for patch in catalog["patches"] if patch["name"] not in excluded]
+# The base builder reads the pinned upstream catalog, not the catalog generated
+# with our adapted bundle. Map the one renamed patch explicitly and fail closed
+# if the pinned catalog changes; the patcher also rejects a missing bundle name.
+old_theme = "Material You theme"
+new_theme = "HubBook glass colors (runtime)"
+if sum(patch["name"] == old_theme for patch in catalog["patches"]) != 1 or new_theme in all_names:
+    raise SystemExit("Unexpected upstream runtime theme catalog")
+selected = [new_theme if patch["name"] == old_theme else patch["name"]
+            for patch in catalog["patches"] if patch["name"] not in excluded]
 required_glass = {"Tab bar at the bottom", "Post menu items", "Home header text", "Force dark mode", "HubBook glass colors (runtime)"}
 required_features = {"Hide Reels in the feed", "Hide Stories tray", "Hide suggested stories",
                      "Block background-return feed refresh", "Allow screenshots", "Block screenshot detection",

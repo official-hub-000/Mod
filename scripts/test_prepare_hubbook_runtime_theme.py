@@ -69,6 +69,48 @@ class RuntimeThemeTests(unittest.TestCase):
             mod.adapt(self.root, self.report)
         self.assertEqual(path.read_text(), EXTENSION)
 
+class CandidateSelectionTests(unittest.TestCase):
+    """Exercise the exact selection code embedded in the combined builder."""
+    def setUp(self):
+        import ast
+        source = Path(__file__).with_name('build-microhub-hush-candidate.sh').read_text()
+        start = source.index("    new_select = '''") + len("    new_select = '''")
+        end = source.index("'''", start)
+        self.code = source[start:end]
+        tree = ast.parse(self.code)
+        sets = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                if node.targets[0].id in ('excluded', 'required_glass', 'required_features'):
+                    sets[node.targets[0].id] = ast.literal_eval(node.value)
+        names = set.union(*sets.values())
+        names.remove('HubBook glass colors (runtime)')
+        names.update(('Material You theme', 'GmsCore support'))
+        self.catalog = {'patches': [{'name': name} for name in sorted(names)]}
+
+    def select(self, service):
+        import os
+        with patch.dict(os.environ, {'HUBBOOK_SERVICES_MODE': service}):
+            namespace = {'catalog': self.catalog, 'mode': 'all'}
+            exec(self.code, namespace)
+        return namespace['selected'], namespace['expected']
+
+    def test_upstream_name_is_mapped_in_both_service_modes(self):
+        for service in ('google', 'microhub'):
+            selected, expected = self.select(service)
+            self.assertEqual(selected.count('HubBook glass colors (runtime)'), 1)
+            self.assertNotIn('Material You theme', selected)
+            self.assertEqual('GmsCore support' in selected, service == 'microhub')
+            self.assertEqual(expected, 128 if service == 'google' else 129)
+
+    def test_missing_or_duplicate_upstream_theme_fails_closed(self):
+        self.catalog['patches'] = [p for p in self.catalog['patches'] if p['name'] != 'Material You theme']
+        with self.assertRaises(SystemExit):
+            self.select('google')
+        self.catalog['patches'].extend([{'name': 'Material You theme'}] * 2)
+        with self.assertRaises(SystemExit):
+            self.select('google')
+
 
 if __name__ == '__main__':
     unittest.main()
