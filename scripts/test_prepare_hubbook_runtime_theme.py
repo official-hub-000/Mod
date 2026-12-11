@@ -86,6 +86,7 @@ class CandidateSelectionTests(unittest.TestCase):
         names = set.union(*sets.values())
         names.remove('HubBook glass colors (runtime)')
         names.update(('Material You theme', 'GmsCore support'))
+        names.update(f'Fixture patch {i}' for i in range(132 - len(names)))
         self.catalog = {'patches': [{'name': name} for name in sorted(names)]}
 
     def select(self, service):
@@ -102,6 +103,7 @@ class CandidateSelectionTests(unittest.TestCase):
             self.assertNotIn('Material You theme', selected)
             self.assertEqual('GmsCore support' in selected, service == 'microhub')
             self.assertEqual(expected, 128 if service == 'google' else 129)
+            self.assertEqual(len(selected), expected)
 
     def test_missing_or_duplicate_upstream_theme_fails_closed(self):
         self.catalog['patches'] = [p for p in self.catalog['patches'] if p['name'] != 'Material You theme']
