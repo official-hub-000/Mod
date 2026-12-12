@@ -1,0 +1,102 @@
+# Save as .github/workflows/pocket.yml alongside Pocket.kt at the repository root.
+# Manual build only. The job takes no APK, keystore, Facebook account or custom secret.
+name: Build Pocket UI
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Read the Kotlin file from your project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /Pocket.kt
+          sparse-checkout-cone-mode: false
+
+      - name: Get the pinned build files in a separate directory
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MorpheApp/morphe-patches-template
+          ref: c15f7faa7e0695c96fd2130f0daf8e3a0b6820ca
+          path: upstream
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare a resource-only project
+        shell: bash
+        run: |
+          set -eu
+          test -s Pocket.kt && test ! -L Pocket.kt || { echo 'Add Pocket.kt at the repository root first.'; exit 1; }
+          here=lesson/patches/src/main/kotlin
+          mkdir -p "$here/dev/pocket/ui"
+          cp -R upstream/{gradle,gradlew,gradle.properties,settings.gradle.kts,build.gradle.kts,LICENSE,NOTICE} lesson/
+          cp upstream/patches/build.gradle.kts lesson/patches/
+          cp -R upstream/patches/src/main/kotlin/util "$here/"
+          cp Pocket.kt "$here/dev/pocket/ui/"
+          chmod +x lesson/gradlew
+          sed -i "s/^version = .*/version = 1.0.$GITHUB_RUN_NUMBER/" lesson/gradle.properties
+          sed -i -e 's/app\.template/dev.pocket.ui/' -e 's/UserXYZ Patches/Pocket UI/' \
+            -e 's/Patches for apps I like/Experimental local Android resource edits/' \
+            -e 's|git@github.com:UserXYZ/morphe-patches.git|Local build|' \
+            -e 's/Awesome dev/Personal build/' lesson/patches/build.gradle.kts
+
+      - name: Build the Android bundle and load its patch catalog
+        working-directory: lesson
+        run: ./gradlew --no-daemon --no-parallel :patches:buildAndroid :patches:generatePatchesList
+
+      - name: Check the actual archive and exported definitions
+        shell: bash
+        run: |
+          set -eu
+          mkdir export
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, zipfile
+          from pathlib import Path
+          root = Path('lesson')
+          version = '1.0.' + os.environ['GITHUB_RUN_NUMBER']
+          bundle = root / f'patches/build/libs/patches-{version}.mpp'
+          with zipfile.ZipFile(bundle) as z:
+              assert z.testzip() is None
+              assert z.read('classes.dex').startswith(b'dex\n')
+              assert b'PocketKt' in z.read('META-INF/morphe/patch-classes')
+              assert b'Patcher-Version: 2.9.0' in z.read('META-INF/MANIFEST.MF')
+              assert not any(n.endswith('.mpe') for n in z.namelist())
+          catalog = root / 'patches-list.json'
+          data = json.loads(catalog.read_text())
+          assert data['version'] == version
+          expected = {'Pocket - Launcher', 'Pocket - Navigation text',
+                      'Pocket - Navigation color', 'Pocket - Static Reels view'}
+          assert len(data['patches']) == 4 and {p['name'] for p in data['patches']} == expected
+          for patch in data['patches']:
+              app, = patch['compatiblePackages']
+              assert app['packageName'] == 'com.facebook.katana' and not patch['default']
+              assert app['targets'][0]['isExperimental']
+              assert any(o['key'] == 'pick' and o['default'] == 'SCAN' for o in patch['options'])
+          out = Path('export') / f'Pocket-UI-{version}.mpp'
+          shutil.copyfile(bundle, out)
+          shutil.copyfile(catalog, out.parent / catalog.name)
+          digest = hashlib.sha256(out.read_bytes()).hexdigest()
+          (out.parent / 'SHA256SUMS').write_text(f'{digest}  {out.name}\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print(f'**{out.name}** · SHA-256 `{digest}`', file=summary)
+              print('Four opt-in definitions loaded. No Facebook APK or device tested.', file=summary)
+          PY
+
+      - name: Download this artifact from the completed run
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Pocket-UI
+          path: export/
+          if-no-files-found: error
+          retention-days: 7
