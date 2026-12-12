@@ -1,0 +1,254 @@
+{
+  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
+  "version": "1.0.2",
+  "patches": [
+    {
+      "name": "Pocket - Launcher",
+      "description": "Label one launcher entry with a Lab suffix. Optionally give it a colored pocket icon.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.katana",
+          "name": "Facebook",
+          "description": "Experimental local resource edits. Inspect this build before making changes.",
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "pick",
+          "title": "Pick",
+          "description": "SCAN lists candidates. Use one 8-digit selection from the log to edit the original. Use CHECK followed by a space and the same digits on the exported file to verify.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "SCAN",
+          "values": null
+        },
+        {
+          "key": "label",
+          "title": "Name",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "আমার ফিড",
+          "values": null
+        },
+        {
+          "key": "badge",
+          "title": "Icon",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "keep",
+          "values": {
+            "Keep existing": "keep",
+            "Teal": "#12695D",
+            "Indigo": "#4C46A6",
+            "Berry": "#A52F61"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pocket - Navigation color",
+      "description": "Edit one literal navigation color, retaining its opacity. Does not replace the app theme.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.katana",
+          "name": "Facebook",
+          "description": "Experimental local resource edits. Inspect this build before making changes.",
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "pick",
+          "title": "Pick",
+          "description": "SCAN lists candidates. Use one 8-digit selection from the log to edit the original. Use CHECK followed by a space and the same digits on the exported file to verify.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "SCAN",
+          "values": null
+        },
+        {
+          "key": "folder",
+          "title": "Theme",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "values",
+          "values": {
+            "Default": "values",
+            "Night": "values-night"
+          }
+        },
+        {
+          "key": "contains",
+          "title": "Part of resource name",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "tab",
+          "values": null
+        },
+        {
+          "key": "shade",
+          "title": "New RGB (#RRGGBB)",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "#12695D",
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Pocket - Navigation text",
+      "description": "Change one plain navigation string in one language. Shared uses of that resource also change.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.katana",
+          "name": "Facebook",
+          "description": "Experimental local resource edits. Inspect this build before making changes.",
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "pick",
+          "title": "Pick",
+          "description": "SCAN lists candidates. Use one 8-digit selection from the log to edit the original. Use CHECK followed by a space and the same digits on the exported file to verify.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "SCAN",
+          "values": null
+        },
+        {
+          "key": "folder",
+          "title": "Language",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "values",
+          "values": {
+            "Default": "values",
+            "বাংলা": "values-bn",
+            "বাংলা (BD)": "values-bn-rBD",
+            "English": "values-en"
+          }
+        },
+        {
+          "key": "original",
+          "title": "Current word",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "Reels",
+          "values": {
+            "Reels": "Reels",
+            "Home": "Home",
+            "Feeds": "Feeds",
+            "Friends": "Friends",
+            "Groups": "Groups",
+            "Menu": "Menu",
+            "Videos": "Videos",
+            "রিলস": "রিলস",
+            "হোম": "হোম",
+            "ফিড": "ফিড",
+            "বন্ধুরা": "বন্ধুরা",
+            "গ্রুপ": "গ্রুপ",
+            "মেনু": "মেনু",
+            "ভিডিও": "ভিডিও"
+          }
+        },
+        {
+          "key": "replacement",
+          "title": "New word",
+          "description": null,
+          "required": true,
+          "type": "kotlin.String",
+          "default": "ছোট ভিডিও",
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Pocket - Static Reels view",
+      "description": "Hide one clearly named XML tab, shortcut or shelf if present. Not a feed filter.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.katana",
+          "name": "Facebook",
+          "description": "Experimental local resource edits. Inspect this build before making changes.",
+          "apkFileType": null,
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "pick",
+          "title": "Pick",
+          "description": "SCAN lists candidates. Use one 8-digit selection from the log to edit the original. Use CHECK followed by a space and the same digits on the exported file to verify.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "SCAN",
+          "values": null
+        }
+      ]
+    }
+  ]
+}
